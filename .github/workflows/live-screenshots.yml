@@ -6,7 +6,7 @@ on:
     branches: [claude/project-thread-rfwlru]
     paths: ['.github/workflows/live-screenshots.yml', '.github/live-shots/**']
 permissions:
-  contents: read
+  contents: write
 jobs:
   shoot:
     runs-on: ubuntu-latest
@@ -19,8 +19,9 @@ jobs:
       - name: Install a browser in its own folder
         run: mkdir -p /tmp/pw && cp .github/live-shots/shoot.mjs /tmp/pw/ && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1.49.1 && npx playwright install --with-deps chromium
       - run: node /tmp/pw/shoot.mjs
-      - uses: actions/upload-artifact@v4
-        with:
-          name: live-shots
-          path: live-shots/
-          retention-days: 7
+      - name: Save the screenshots on this branch so they can be fetched with git
+        run: |
+          rm -rf live-shots-out && mv live-shots live-shots-out
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add live-shots-out && git commit -m "Live site screenshots (temporary)" && git push origin HEAD:${{ github.ref_name }}

@@ -6,6 +6,6 @@ mkdirSync('live-shots',{recursive:true});
 const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,locale:'ar'});
 let i=0;for(const p of paths){const page=await ctx.newPage();i++;
  try{await page.goto('https://www.septlion.com'+p,{waitUntil:'networkidle',timeout:30000})}catch(e){console.log('slow',p)}
- await page.waitForTimeout(2000);const name=String(i).padStart(2,'0')+'-'+(p.replace(/[^a-z-]/g,'')||'home')+'.png';
- await page.screenshot({path:'live-shots/'+name,fullPage:true});console.log('saved',name,page.url());await page.close()}
+ await page.waitForTimeout(2000);const name=String(i).padStart(2,'0')+'-'+(p.replace(/[^a-z-]/g,'')||'home')+'.jpg';
+ await page.screenshot({path:'live-shots/'+name,fullPage:true,type:'jpeg',quality:70});console.log('saved',name,page.url());await page.close()}
 await b.close();
