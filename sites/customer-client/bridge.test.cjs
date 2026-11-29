@@ -162,3 +162,14 @@ test('sea and land delivery reads "بحر أو بر" on the card', () => {
   assert.equal(f.v, 'بحر أو بر');
   assert.equal(f.zv, 'FOB مصر أو CIF ميناؤك أو DAP براً');
 });
+
+test('a buyer who confirmed WhatsApp by code may send without email, and the intake reference is kept', () => {
+  const x = { id: 'RFQ-77', kind: 'sku', productId: 'asasi50', title: 'زولانا أساسي — 50 كجم', dest: 'السودان', port: 'بورتسودان', qty: 2, incoterm: 'CIF', payment: 'TT — تحويل بنكي' };
+  const c = { ...contact, email: '', viaPhone: true, intakeReference: 'SD-24117' };
+  const i = B.buildInput(x, c, {}, catalog);
+  assert.equal(i.buyer.email, '');
+  assert.equal(i.sourceContext.intakeReference, 'SD-24117');
+  assert.match(i.idempotencyKey, /wa249912345678$/);
+  assert.throws(() => B.buildInput(x, { ...contact, email: '' }, {}, catalog), /بريد/, 'without the code, email stays required');
+  assert.throws(() => B.buildInput(x, { ...c, email: 'bad' }, {}, catalog), /بريد/, 'a typed email must still be valid');
+});

@@ -82,10 +82,12 @@
     };
     if (!buyer.name) throw new Error('اكتب اسمك.');
     if (!buyer.company) throw new Error('اكتب اسم الشركة، أو اسمك إن لم تكن شركة.');
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(buyer.email)) throw new Error('اكتب بريدًا إلكترونيًا صحيحًا.');
+    // Email is needed only when the buyer proves ownership by email; a buyer who confirmed the
+    // WhatsApp number by a code (contact.viaPhone) may leave it empty.
+    if ((buyer.email || !contact.viaPhone) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(buyer.email)) throw new Error('اكتب بريدًا إلكترونيًا صحيحًا.');
     if (!/^[1-9]\d{7,14}$/.test(buyer.whatsapp)) throw new Error('اكتب رقم واتساب صحيحًا مع رمز الدولة.');
-    const key = 'web-' + String(x.id || '').replace(/[^A-Za-z0-9-]/g, '') + '-' + buyer.email.replace(/[^a-z0-9]/g, '').slice(0, 24);
-    const base = { buyer, idempotencyKey: key.slice(0, 100), sourceContext: { channel: 'septlion.com', localId: x.id, buyer } };
+    const key = 'web-' + String(x.id || '').replace(/[^A-Za-z0-9-]/g, '') + '-' + (buyer.email ? buyer.email.replace(/[^a-z0-9]/g, '') : 'wa' + buyer.whatsapp).slice(0, 24);
+    const base = { buyer, idempotencyKey: key.slice(0, 100), sourceContext: Object.assign({ channel: 'septlion.com', localId: x.id, buyer }, contact.intakeReference ? { intakeReference: clean(contact.intakeReference, 40) } : {}) };
     if (x.kind === 'sku') {
       const n = Number(x.qty);
       if (!Number.isSafeInteger(n) || n < 1) throw new Error('حدد عدد الحاويات.');
@@ -380,6 +382,26 @@
     if (!r.ok || !b || !b.access_token) throw new Error('الرمز غير صحيح أو انتهت صلاحيته.');
     saveSession(b); return b;
   }
+  // WhatsApp code sign-in (Supabase Auth phone OTP, channel whatsapp): the same flow the platform
+  // uses. The server trusts only the number Auth confirmed (trade-api phone-input.ts).
+  const e164 = w => '+' + digits(w).replace(/[\s()+-]/g, '').replace(/^00/, '');
+  async function sendPhoneCode(phone) {
+    const r = await fetch(SUPABASE_URL + '/auth/v1/otp', { method: 'POST', headers: headers(), body: JSON.stringify({ phone, channel: 'whatsapp', create_user: true }) });
+    if (!r.ok) throw new Error(r.status === 429 ? 'طلبت رموزًا كثيرة. انتظر دقيقة ثم أعد المحاولة.' : 'تعذر إرسال الرمز على واتساب الآن. طلبك وصلنا، وسنتابع معك على واتساب.');
+  }
+  async function verifyPhoneCode(phone, code) {
+    const r = await fetch(SUPABASE_URL + '/auth/v1/verify', { method: 'POST', headers: headers(), body: JSON.stringify({ phone, token: code, type: 'sms' }) });
+    const b = await body(r), u = b && b.user;
+    if (!r.ok || !b || !b.access_token) throw new Error('الرمز غير صحيح أو انتهت صلاحيته.');
+    if (!u || !u.phone_confirmed_at || digits(u.phone).replace(/^\+/, '') !== phone.slice(1)) throw new Error('لم نتمكن من تأكيد الرقم. أعد المحاولة.');
+    saveSession(b); return store.get(SESSION_KEY, null);
+  }
+  async function confirmedPhoneOf(session) {
+    if (!session) return null;
+    const r = await fetch(SUPABASE_URL + '/auth/v1/user', { headers: headers(session.access_token) });
+    const u = await body(r);
+    return r.ok && u && u.phone && u.phone_confirmed_at ? '+' + String(u.phone).replace(/^\+/, '') : null;
+  }
   async function fetchCatalog() {
     try {
       const r = await fetch(SUPABASE_URL + '/functions/v1/trade-api', { method: 'POST', headers: headers(), body: JSON.stringify({ action: 'catalog.public' }) });
@@ -483,6 +505,7 @@
     sheet.innerHTML = '<div class="sheet-head"><strong id="sbTitle">أرسل طلبك إلى سبتليون</strong><button class="x" data-act="close-sheet" aria-label="إغلاق">×</button></div><div class="sheet-body"><form id="sbForm" novalidate></form></div>';
     document.body.appendChild(sheet);
     sheet.querySelector('#sbForm').addEventListener('submit', onSubmit);
+    sheet.addEventListener('click', e => { const fw = e.target.closest('[data-fw]'); if (fw) followAct(fw.dataset.fw); });
     sheet.addEventListener('click', e => { if (e.target.closest('[data-sb="wa"]') && current && page().sendWA) { track('/e/request-whatsapp'); page().sendWA(current); } if (e.target.closest('[data-sb="back"]')) { step = 'contact'; render(); } });
     return sheet;
   }
@@ -522,7 +545,9 @@
   function showErr(m) { const e = sheet.querySelector('#sbErr'); if (e) e.textContent = m; const w = sheet.querySelector('[data-sb="wa"]'); if (w && m) w.hidden = false; }
 
   async function onSubmit(e) {
-    e.preventDefault(); showErr(''); busy(true);
+    e.preventDefault();
+    if (follow) return followAct(follow.state === 'code' ? 'verify' : 'send');
+    showErr(''); busy(true);
     try {
       if (step === 'contact') {
         const contact = { name: val('sbName'), company: val('sbCompany'), whatsapp: val('sbWa'), email: val('sbEmail') };
@@ -535,6 +560,8 @@
         const email = contact.email.trim().toLowerCase();
         const session = email ? await currentSession().catch(() => null) : null;
         if (session && await confirmedEmailOf(session).catch(() => null) === email) return await finish(session);
+        const ps = await currentSession().catch(() => null);
+        if (ps && await confirmedPhoneOf(ps).catch(() => null) === e164(contact.whatsapp)) { api._pending.contact = Object.assign({}, contact, { viaPhone: true }); return await finish(ps); }
         const res = await sendIntake(intake);
         done(res && res.reference ? String(res.reference) : '');
       } else {
@@ -551,9 +578,42 @@
     const catalog = await fetchCatalog();
     const input = buildInput(current, api._pending.contact, api._pending.extra, catalog);
     const res = await createRequirement(session, input);
-    done(res && res.rfq && res.rfq.reference ? String(res.rfq.reference) : '');
+    done(res && res.rfq && res.rfq.reference ? String(res.rfq.reference) : '', res && res.rfq && res.rfq.id);
   }
-  function done(ref) {
+
+  // After a request sent without an account: "follow it on the platform" with a WhatsApp code.
+  // The code opens (or creates) the buyer's account; the same request is then saved there
+  // with the intake reference, so it shows with its stages in «طلباتي».
+  let follow = null;
+  function followRender(msg) {
+    const el = sheet && sheet.querySelector('#dFollow'); if (!el || !follow) return;
+    const n = '<bdi dir="ltr"><b>' + escH(follow.display || follow.phone) + '</b></bdi>';
+    el.innerHTML = follow.state === 'ok'
+      ? '<p class="fok">✓ طلبك الآن في حسابك. تتابع مراحله من «طلباتي» في المنصة.</p><a class="btn btn-ghost" href="' + (follow.rfqId ? '/request?id=' + encodeURIComponent(follow.rfqId) : '/my-septlion') + '">افتح طلبك في المنصة</a>'
+      : follow.state === 'code'
+        ? '<p>أرسلنا رمزاً على واتساب إلى ' + n + '. اكتبه هنا:</p><input class="input sb-code" id="fwCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" aria-label="رمز واتساب"><button type="button" class="btn btn-primary" data-fw="verify">تأكيد ومتابعة الطلب</button><button type="button" class="sb-alt" data-fw="send">إعادة إرسال الرمز</button>'
+        : '<p><b>تابع طلبك في المنصة</b><br>نرسل رمزاً على واتساب إلى ' + n + '، فترى مراحل طلبك في «طلباتي» دون كلمة مرور.</p><button type="button" class="btn btn-ghost" data-fw="send">أرسل الرمز على واتساب</button>';
+    if (msg) el.insertAdjacentHTML('beforeend', '<p class="err" role="alert">' + escH(msg) + '</p>');
+    const c = el.querySelector('#fwCode'); if (c) c.focus();
+  }
+  async function followAct(act) {
+    if (!follow || follow.busy) return;
+    follow.busy = true; const b = sheet.querySelector('[data-fw="' + act + '"]'); if (b) b.disabled = true;
+    try {
+      if (act === 'send') { await sendPhoneCode(follow.phone); follow.state = 'code'; track('/e/follow-code'); followRender(); return; }
+      const code = digits((sheet.querySelector('#fwCode') || {}).value || '').replace(/\D/g, '');
+      if (!/^\d{6,10}$/.test(code)) throw new Error('اكتب الرمز كما وصلك.');
+      const s = await verifyPhoneCode(follow.phone, code);
+      const contact = Object.assign({}, follow.contact, { viaPhone: true, intakeReference: follow.ref });
+      if (!clean(contact.company)) contact.company = contact.name;
+      const input = buildInput(follow.x, contact, follow.extra, await fetchCatalog());
+      const res = await createRequirement(s, input);
+      follow.rfqId = res && res.rfq && res.rfq.id; follow.state = 'ok'; track('/e/follow-linked'); followRender();
+    } catch (err) { followRender(err && err.message ? err.message : 'حدث خطأ. حاول مجددًا.'); }
+    finally { if (follow) follow.busy = false; }
+  }
+
+  function done(ref, rfqId) {
     track('/e/request-sent');
     markSent(current.id, ref);
     // Confirmation screen (expert council): reference, summary, when and from where we reply,
@@ -568,12 +628,15 @@
         (sum ? '<p class="dsum">' + escH(sum) + '</p>' : '') +
         '<p>نرد عليك عبر واتساب' + (wa ? ' على <b dir="ltr">' + escH(wa) + '</b>' : '') + ' ' + REPLY_TIME + ' (' + WORK_HOURS + ')، ونرسل عرض السعر الرسمي ' + QUOTE_TIME + (mail ? ' على واتساب وبريدك' : '') + '.</p>' +
         '<ol class="dsteps"><li>يراجع فريقنا الكمية والوجهة والشروط.</li><li>نرسل لك عرض السعر الرسمي مع مدة صلاحيته.</li><li>بعد موافقتك نصدر الفاتورة المبدئية ونحدد مواعيد الشحن.</li></ol>' +
+        (rfqId ? '<div class="dfollow"><p class="fok">✓ طلبك محفوظ في حسابك، وتتابع مراحله من «طلباتي».</p><a class="btn btn-ghost" href="/request?id=' + encodeURIComponent(rfqId) + '">افتح طلبك في المنصة</a></div>' : /^\+[1-9]\d{7,14}$/.test(e164(wa)) ? '<div class="dfollow" id="dFollow"></div>' : '') +
         '<p class="dwarn"><b>للأمان:</b> لن نغيّر بياناتنا البنكية أبداً عبر واتساب أو البريد. بيانات الدفع تصلك فقط في الفاتورة المبدئية الرسمية، واتصل بنا للتأكد قبل أي تحويل.</p>' +
-        (OFFICIAL_WA ? '<a class="btn btn-primary" target="_blank" rel="noopener" href="https://wa.me/' + OFFICIAL_WA + '?text=' + encodeURIComponent('مرحباً، رقم طلبي ' + (ref || '')) + '">راسلنا على واتساب الآن</a><button class="btn btn-ghost" data-go="orders">طلباتي</button>' : '<button class="btn btn-primary" data-go="orders" style="margin-top:12px">طلباتي</button>') +
-        '<button class="btn btn-ghost" data-go="home">تصفح أصنافاً أخرى</button></div>';
+        (OFFICIAL_WA ? '<a class="btn btn-primary" target="_blank" rel="noopener" href="https://wa.me/' + OFFICIAL_WA + '?text=' + encodeURIComponent('مرحباً، رقم طلبي ' + (ref || '')) + '">راسلنا على واتساب الآن</a><button type="button" class="btn btn-ghost" data-go="orders">طلباتي</button>' : '<button type="button" class="btn btn-primary" data-go="orders" style="margin-top:12px">طلباتي</button>') +
+        '<button type="button" class="btn btn-ghost" data-go="home">تصفح أصنافاً أخرى</button></div>';
       const cp = box.querySelector('.dcopy');
       if (cp) cp.addEventListener('click', () => { try { navigator.clipboard.writeText(cp.dataset.copy); cp.textContent = 'تم النسخ'; } catch (e) { /* no clipboard */ } });
       box.scrollTop = 0;
+      follow = !rfqId && box.querySelector('#dFollow') ? { state: 'start', phone: e164(wa), display: wa, ref, x: current, contact: c, extra: (api._pending && api._pending.extra) || {} } : null;
+      if (follow) followRender();
     } else if (page().toast) page().toast('تم استلام طلبك' + (ref ? ' — رقم الطلب ' + ref : ''), { label: 'طلباتي', go: 'orders' });
     step = 'contact'; current = null;
   }
@@ -613,7 +676,7 @@
   };
 
   api.submit = function (x) {
-    current = x; step = 'contact'; ensureSheet(); render(); track('/e/request-open');
+    current = x; step = 'contact'; follow = null; ensureSheet(); render(); track('/e/request-open');
     if (page().open) page().open(sheet, document.activeElement);
     else { sheet.inert = false; sheet.setAttribute('aria-hidden', 'false'); sheet.classList.add('open'); }
   };
