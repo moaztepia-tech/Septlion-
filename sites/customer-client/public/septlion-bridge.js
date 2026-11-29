@@ -581,41 +581,56 @@
     done(res && res.rfq && res.rfq.reference ? String(res.rfq.reference) : '', res && res.rfq && res.rfq.id);
   }
 
-  // After a request sent without an account: "follow it on the platform" with a WhatsApp code.
-  // The code opens (or creates) the buyer's account; the same request is then saved there
-  // with the intake reference, so it shows with its stages in «طلباتي».
+  // After a request sent without an account (founder's choice, expert council): a code goes to
+  // the buyer's WhatsApp at once and its field opens on the same screen. The code opens (or
+  // creates) the buyer's account; the request is then saved there with the intake reference,
+  // so it shows with its stages in «طلباتي». The step survives a reload (the buyer leaves for
+  // WhatsApp to read the code), and if the code does not come the team still replies on WhatsApp.
+  const FOLLOW_KEY = 'septlion.follow', FOLLOW_TTL = 30 * 60 * 1000;
   let follow = null;
+  const followSave = () => { try { if (follow && follow.state !== 'ok') localStorage.setItem(FOLLOW_KEY, JSON.stringify(Object.assign({}, follow, { busy: false, at: follow.at || Date.now() }))); else localStorage.removeItem(FOLLOW_KEY); } catch (e) { /* private mode */ } };
+  const FALLBACK = 'لا مشكلة، طلبك وصلنا وسيتواصل فريقنا معك على واتساب ' + REPLY_TIME + '.';
   function followRender(msg) {
     const el = sheet && sheet.querySelector('#dFollow'); if (!el || !follow) return;
     const n = '<bdi dir="ltr"><b>' + escH(follow.display || follow.phone) + '</b></bdi>';
+    const wait = Math.max(0, Math.ceil(((follow.sentAt || 0) + 60000 - Date.now()) / 1000));
+    const resend = '<button type="button" class="sb-alt" data-fw="send"' + (wait ? ' disabled' : '') + '>' + (wait ? 'إعادة الإرسال بعد ' + wait + ' ثانية' : 'لم يصلك؟ أعد إرسال الرمز') + '</button>';
     el.innerHTML = follow.state === 'ok'
       ? '<p class="fok">✓ طلبك الآن في حسابك. تتابع مراحله من «طلباتي» في المنصة.</p><a class="btn btn-ghost" href="' + (follow.rfqId ? '/request?id=' + encodeURIComponent(follow.rfqId) : '/my-septlion') + '">افتح طلبك في المنصة</a>'
-      : follow.state === 'code'
-        ? '<p>أرسلنا رمزاً على واتساب إلى ' + n + '. اكتبه هنا:</p><input class="input sb-code" id="fwCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" aria-label="رمز واتساب"><button type="button" class="btn btn-primary" data-fw="verify">تأكيد ومتابعة الطلب</button><button type="button" class="sb-alt" data-fw="send">إعادة إرسال الرمز</button>'
-        : '<p><b>تابع طلبك في المنصة</b><br>نرسل رمزاً على واتساب إلى ' + n + '، فترى مراحل طلبك في «طلباتي» دون كلمة مرور.</p><button type="button" class="btn btn-ghost" data-fw="send">أرسل الرمز على واتساب</button>';
+      : follow.state === 'failed'
+        ? '<p>' + escH(FALLBACK) + '</p><button type="button" class="sb-alt" data-fw="send">حاول إرسال رمز المتابعة مرة أخرى</button>'
+        : follow.state === 'sending'
+          ? '<p><b>تابع طلبك في المنصة</b><br>نرسل الآن رمزاً على واتساب إلى ' + n + '…</p>'
+          : '<p><b>تابع طلبك في المنصة</b><br>أرسلنا رمزاً على واتساب إلى ' + n + '. اكتبه هنا لترى مراحل طلبك في «طلباتي» دون كلمة مرور:</p><input class="input sb-code" id="fwCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" aria-label="رمز واتساب"><button type="button" class="btn btn-primary" data-fw="verify">تأكيد ومتابعة الطلب</button>' + resend;
     if (msg) el.insertAdjacentHTML('beforeend', '<p class="err" role="alert">' + escH(msg) + '</p>');
-    const c = el.querySelector('#fwCode'); if (c) c.focus();
+    if (follow.state === 'code' && wait) { clearTimeout(follow.tick); const tick = () => { const b = el.querySelector('[data-fw="send"]'); if (b && follow && follow.state === 'code') { const w = Math.max(0, Math.ceil((follow.sentAt + 60000 - Date.now()) / 1000)); b.disabled = !!w; b.textContent = w ? 'إعادة الإرسال بعد ' + w + ' ثانية' : 'لم يصلك؟ أعد إرسال الرمز'; if (w) follow.tick = setTimeout(tick, 1000); } }; follow.tick = setTimeout(tick, 1000); }
   }
   async function followAct(act) {
     if (!follow || follow.busy) return;
     follow.busy = true; const b = sheet.querySelector('[data-fw="' + act + '"]'); if (b) b.disabled = true;
     try {
-      if (act === 'send') { await sendPhoneCode(follow.phone); follow.state = 'code'; track('/e/follow-code'); followRender(); return; }
+      if (act === 'send') {
+        follow.state = 'sending'; followRender();
+        try { await sendPhoneCode(follow.phone); }
+        catch (err) { follow.sendFails = (follow.sendFails || 0) + 1; follow.state = 'failed'; track('/e/follow-code-failed'); followSave(); return followRender(); }
+        follow.state = 'code'; follow.sentAt = Date.now(); track('/e/follow-code'); followSave(); return followRender();
+      }
       const code = digits((sheet.querySelector('#fwCode') || {}).value || '').replace(/\D/g, '');
       if (!/^\d{6,10}$/.test(code)) throw new Error('اكتب الرمز كما وصلك.');
-      const s = await verifyPhoneCode(follow.phone, code);
+      let s;
+      try { s = await verifyPhoneCode(follow.phone, code); }
+      catch (err) { follow.wrong = (follow.wrong || 0) + 1; followSave(); throw new Error(follow.wrong >= 2 ? err.message + ' ' + FALLBACK : err.message); }
       const contact = Object.assign({}, follow.contact, { viaPhone: true, intakeReference: follow.ref });
       if (!clean(contact.company)) contact.company = contact.name;
       const input = buildInput(follow.x, contact, follow.extra, await fetchCatalog());
       const res = await createRequirement(s, input);
-      follow.rfqId = res && res.rfq && res.rfq.id; follow.state = 'ok'; track('/e/follow-linked'); followRender();
+      follow.rfqId = res && res.rfq && res.rfq.id; follow.state = 'ok'; track('/e/follow-linked'); followSave(); followRender();
     } catch (err) { followRender(err && err.message ? err.message : 'حدث خطأ. حاول مجددًا.'); }
     finally { if (follow) follow.busy = false; }
   }
 
-  function done(ref, rfqId) {
-    track('/e/request-sent');
-    markSent(current.id, ref);
+  function done(ref, rfqId, restored) {
+    if (!restored) { track('/e/request-sent'); markSent(current.id, ref); }
     // Confirmation screen (expert council): reference, summary, when and from where we reply,
     // the bank-details warning, next steps.
     const box = sheet && sheet.querySelector('#sbForm'), c = (api._pending && api._pending.contact) || {}, mail = String(c.email || '').trim(), wa = String(c.whatsapp || '').trim();
@@ -635,8 +650,9 @@
       const cp = box.querySelector('.dcopy');
       if (cp) cp.addEventListener('click', () => { try { navigator.clipboard.writeText(cp.dataset.copy); cp.textContent = 'تم النسخ'; } catch (e) { /* no clipboard */ } });
       box.scrollTop = 0;
-      follow = !rfqId && box.querySelector('#dFollow') ? { state: 'start', phone: e164(wa), display: wa, ref, x: current, contact: c, extra: (api._pending && api._pending.extra) || {} } : null;
-      if (follow) followRender();
+      follow = restored || (!rfqId && box.querySelector('#dFollow') ? { state: 'sending', phone: e164(wa), display: wa, ref, x: current, contact: c, extra: (api._pending && api._pending.extra) || {}, at: Date.now() } : null);
+      if (follow && restored) { follow.busy = false; followRender(); }
+      else if (follow) followAct('send'); // the code goes at once: no extra tap
     } else if (page().toast) page().toast('تم استلام طلبك' + (ref ? ' — رقم الطلب ' + ref : ''), { label: 'طلباتي', go: 'orders' });
     step = 'contact'; current = null;
   }
@@ -648,7 +664,17 @@
     if (page().renderOrders) try { page().renderOrders(); } catch (e) { /* view not mounted */ }
   }
 
-  const hookPage = () => enhancePhone(document.getElementById('fPhone'));
+  // The buyer left for WhatsApp to read the code and the browser reloaded the page: bring the
+  // confirmation back with the code field still waiting (for 30 minutes).
+  function restoreFollow() {
+    let f = null; try { f = JSON.parse(localStorage.getItem(FOLLOW_KEY) || 'null'); } catch (e) { return; }
+    if (!f || !f.x || !f.phone || !(Date.now() - (f.at || 0) < FOLLOW_TTL)) { try { localStorage.removeItem(FOLLOW_KEY); } catch (e) { /* ignore */ } return; }
+    if (f.state === 'sending') f.state = 'code';
+    current = f.x; api._pending = { contact: f.contact || {}, extra: f.extra || {} }; ensureSheet();
+    done(f.ref || '', null, f);
+    if (page().open) page().open(sheet, null); else { sheet.inert = false; sheet.setAttribute('aria-hidden', 'false'); sheet.classList.add('open'); }
+  }
+  const hookPage = () => { enhancePhone(document.getElementById('fPhone')); setTimeout(() => { try { restoreFollow(); } catch (e) { /* never break the page */ } }, 600); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hookPage); else hookPage();
   // Visitor counter: no cookies, nothing stored, the server never keeps the IP address.
   // Steps of a request are counted as paths under /e/ so the team sees where buyers stop.
