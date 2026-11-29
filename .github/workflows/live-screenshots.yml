@@ -16,8 +16,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
-      - run: node .github/live-shots/shoot.mjs
+      - name: Install a browser in its own folder
+        run: mkdir -p /tmp/pw && cp .github/live-shots/shoot.mjs /tmp/pw/ && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: node /tmp/pw/shoot.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: live-shots
