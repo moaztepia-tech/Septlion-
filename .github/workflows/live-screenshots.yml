@@ -1,0 +1,25 @@
+name: Live site screenshots
+# Read-only: takes phone screenshots of public pages on www.septlion.com. Changes nothing on the site.
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-rfwlru]
+    paths: ['.github/workflows/live-screenshots.yml', '.github/live-shots/**']
+permissions:
+  contents: read
+jobs:
+  shoot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: node .github/live-shots/shoot.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: live-shots
+          path: live-shots/
+          retention-days: 7
