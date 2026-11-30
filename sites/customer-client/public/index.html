@@ -636,6 +636,8 @@ mark{background:#8fa6d638;color:#e4ecfb;border-radius:3px;padding:0 1px}
 .gcard{display:grid;gap:8px;padding:8px;align-content:start;background:linear-gradient(160deg,#143056,#0b1f40);border:1px solid var(--line-soft);border-radius:14px;animation:enter .3s var(--ease) both;transition:border-color .2s}
 .gcard:hover{border-color:var(--line-hi)}
 .gthumb{display:grid;place-items:center;width:100%;height:150px;border-radius:10px;overflow:hidden;background:radial-gradient(circle at 50% 40%,#2a4b7a,#0a1a36)}
+/* The product's own photo, in the same white frame on every tile, so all tiles match. */
+.gthumb:has(.gphoto){display:block;background:#fff}.gthumb .gphoto{display:block;box-sizing:border-box;width:100%;height:100%;object-fit:contain;padding:8px}
 .gthumb .sack{height:90%;border-width:2px;box-shadow:6px 8px 12px #0007}
 .gthumb .sack-logo{width:34px;height:34px;font-size:18px;border-width:1.5px}
 .gthumb .sack-brand{font-size:9px;margin:5px 0 2px}.gthumb .sack-title{font-size:10px}.gthumb .sack-size{font-size:11px;margin-top:4px}.gthumb .sack-foot{display:none}
@@ -1117,7 +1119,7 @@ function slideHTML(p,i,arr,lazy){const n=arr?arr.length:0,hasB=p.brand!==NO_BRAN
     ${fieldsHTML(p)}</header>
     <div class="visual" data-act="zoom" data-id="${esc(p.id)}">${galleryHTML(p)}${dots}${multi?'<button class="garr prev" data-act="gnav" data-d="-1" aria-label="الصورة السابقة">›</button><button class="garr next" data-act="gnav" data-d="1" aria-label="الصورة التالية">‹</button>':''}<button class="vzoom" data-act="zoom" data-id="${esc(p.id)}" aria-label="تكبير صور ${esc(p.name)} ${esc(p.size)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button></div>
     <button class="btn btn-primary" data-act="request" data-id="${esc(p.id)}">اطلب هذا الصنف <span class="arrow">←</span></button></div></article>`}
-function gcardHTML(p){return `<article class="gcard" data-id="${esc(p.id)}"><div class="gmeta"><strong>${esc(p.name)}</strong><small>${esc([p.type,p.size].filter(Boolean).join(' · '))}</small></div><button class="gthumb" data-act="open-card" data-id="${esc(p.id)}" aria-label="عرض ${esc(p.name)} ${esc(p.size)} بالتفصيل">${art(p)}</button><button class="btn btn-primary sm" data-act="request" data-id="${esc(p.id)}">اطلب <span class="arrow">←</span></button></article>`}
+function gcardHTML(p){return `<article class="gcard" data-id="${esc(p.id)}"><div class="gmeta"><strong>${esc(p.name)}</strong><small>${esc([p.type,p.size].filter(Boolean).join(' · '))}</small></div><button class="gthumb" data-act="open-card" data-id="${esc(p.id)}" aria-label="عرض ${esc(p.name)} ${esc(p.size)} بالتفصيل">${p.imgs&&p.imgs[0]?`<img class="gphoto" src="${esc(p.imgs[0])}" alt="" loading="lazy" decoding="async">`:art(p)}</button><button class="btn btn-primary sm" data-act="request" data-id="${esc(p.id)}">اطلب <span class="arrow">←</span></button></article>`}
 function renderSectors(){
   const cats=['الكل',...new Set(PRODUCTS.map(p=>p.cat))];
   $('#toolbar').hidden=cats.length<3;
