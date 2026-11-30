@@ -795,6 +795,26 @@ details.opt.lv>:not(summary){margin-inline:0}
 #home .home-sign{margin:auto 0 0;padding-top:8px;text-align:center;font-size:10px;color:var(--dim);line-height:1.6}#home .home-sign span{display:block;font-size:11px;font-weight:700;color:#c3d1ee}#home .home-sign b{font:700 10px var(--latin);letter-spacing:.12em;color:#c3d1ee}
 @media(max-height:800px){#home .hero h1{font-size:26px;margin-bottom:8px}#home .hero-in{padding:14px 14px}#home .ask small{display:none}#home .cta-txt small{display:none}#home .cta-btn{min-height:48px}}
 @media(max-height:700px){#home .step small{display:none}#home .commit p{display:none}#home .mast{padding:6px 2px 4px}#home .hero-in{padding:12px 13px}#home .hero h1{font-size:24px;margin-bottom:6px}#home .ask label{font-size:12px}#home .ask textarea{min-height:40px;line-height:1.6}#home .ask small{display:none}#home .cta-btn{min-height:46px}#home .cta-txt small{display:none}#home .way{margin-top:8px}#home .step{padding:7px}#home .commit{margin-top:7px;padding:8px 10px}#home .commit p{font-size:10px;line-height:1.55}#home .contact{margin-top:7px}#home .cbtn{min-height:44px}}
+
+/* Polish: one 16px gutter, one rhythm of space that grows with the screen, matching surfaces. */
+#home{--hgap:clamp(5px,1.1vh,12px)}#home.active{padding-bottom:6px}
+@media(max-height:800px){#home .home-sign span{display:none}#home .home-sign i{display:none}#home .step small{font-size:9.5px}}
+@media(max-height:700px){#home .hero h1{font-size:22px}#home .hero-in{padding:10px 12px}#home .cbtn{min-height:42px;padding:5px 8px}#home .cbtn .ci{width:28px;height:28px}}
+@media(max-height:660px){#home .mast{display:none}#home .hero{margin-top:4px}#home .ask textarea{min-height:36px}#home .cta-btn{min-height:42px}#home .step{padding:7px 8px}}
+@media(max-height:700px){#home .commit .mk{width:26px;height:26px;font-size:14px}#home .home-sign{font-size:9.5px}}
+#home .way,#home .commit,#home .contact{margin-top:var(--hgap)}
+#home .steps{gap:8px}
+#home .step{position:relative;padding:9px 10px;border-radius:14px;background:linear-gradient(180deg,#10264a,#0b1d3b);border-color:#24406b;min-height:0}
+#home .step b{display:inline-grid;place-items:center;height:18px;padding:0 6px;border-radius:999px;background:#1b3560;border:1px solid #3d5c8c;font:800 10.5px var(--latin);letter-spacing:.06em;color:#dbe6fa;margin-bottom:3px}
+#home .step strong{font-size:12px;line-height:1.45;white-space:nowrap}#home .step small{color:#9fb3d1}
+#home .commit{align-items:center;background:linear-gradient(120deg,#163152,#0e2342);border-color:#3f5f88;border-radius:14px}
+#home .commit .mk{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:11px;background:#1d3a63;border:1px solid #46699a;font-size:17px}
+#home .cbtn,#home .cbtn.pri{background:#0e2140;color:var(--text);border-color:#2b4772;border-radius:14px}
+#home .cbtn.pri .ct small,#home .cbtn .ct small{color:#9fb3d1}
+#home .cbtn.wa{border-color:#2f6b52}
+#home .home-sign{display:block;padding-top:var(--hgap)}
+#home .home-sign i{display:block;width:36px;height:1px;background:#3d5885;margin:0 auto 6px}
+#home .home-sign span{font-size:11.5px}
 </style>
 </head>
 <body>
@@ -816,7 +836,7 @@ details.opt.lv>:not(summary){margin-inline:0}
   <div class="hero">
     <div class="hero-in">
       <h1>من احتياجك<em>إلى تنفيذه.</em></h1>
-      <form class="ask" id="askForm" novalidate><label for="askInput">اكتب ما تحتاجه بكلامك</label><div class="ask-box"><textarea id="askInput" rows="2" maxlength="4000" enterkeyhint="send" placeholder="مثال: أحتاج 5 حاويات دقيق مخابز بتعبئة 50 كجم إلى كوتونو، بنين"></textarea><button class="ask-send" type="submit" aria-label="ابدأ الطلب">←</button></div><small>نفهم طلبك ونسألك سؤالًا واحدًا في كل مرة، ثم يصلك عرض واحد من سبتليون.</small></form>
+      <form class="ask" id="askForm" novalidate><label for="askInput">اكتب ما تحتاجه بكلامك</label><div class="ask-box"><textarea id="askInput" rows="2" maxlength="4000" enterkeyhint="send" placeholder="مثال: أحتاج 5 حاويات دقيق مخابز بتعبئة 50 كجم إلى كوتونو، بنين"></textarea><button class="ask-send" type="submit" aria-label="ابدأ الطلب">←</button></div><small>نسألك سؤالًا واحدًا كل مرة، ثم يصلك عرض واحد.</small></form>
       <div class="cta">
         <button class="cta-btn main" data-go="discover"><span class="cta-ico"><svg class="ico" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></span><span class="cta-txt"><strong>استكشف المنتجات</strong><small>ابدأ من المنتجات المعروضة</small></span><span class="arrow">←</span></button>
       </div>
@@ -824,9 +844,9 @@ details.opt.lv>:not(summary){margin-inline:0}
   </div>
   <div class="way" aria-label="كيف نعمل">
     <div class="steps">
-      <div class="step"><b>01</b><div><strong>حدّد ما تحتاجه</strong><small>اختر منتجًا أو اكتب احتياجك.</small></div></div>
-      <div class="step"><b>02</b><div><strong>راجع عرض السعر</strong><small>المواصفات والكمية والوجهة والشروط.</small></div></div>
-      <div class="step"><b>03</b><div><strong>تابع التنفيذ</strong><small>وفق التزامات تعاقدية واضحة.</small></div></div>
+      <div class="step"><b>01</b><div><strong>حدّد ما تحتاجه</strong><small>اختر منتجًا أو اكتب طلبك.</small></div></div>
+      <div class="step"><b>02</b><div><strong>راجع عرض السعر</strong><small>المواصفات والكمية والشروط.</small></div></div>
+      <div class="step"><b>03</b><div><strong>تابع التنفيذ</strong><small>وفق التزامات تعاقدية.</small></div></div>
     </div>
   </div>
   <div class="commit"><div class="mk">◈</div><div><strong>أكثر من مجرد العثور على مورد.</strong><p>تعمل SEPTLION طرفًا تجاريًا مسؤولًا ضمن نطاق الاتفاق، وتنسّق التوريد والعلامات والخدمات اللوجستية.</p></div></div>
@@ -834,7 +854,7 @@ details.opt.lv>:not(summary){margin-inline:0}
     <a class="cbtn pri wa" href="https://wa.me/249123667159" target="_blank" rel="noopener"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4.2A8 8 0 1 1 8.4 18.8z"/><path d="M9.3 8.8c.2 2.6 3.1 5.4 5.9 5.9l1-1.3-2-1-.9.7c-.9-.4-1.7-1.2-2.1-2.1l.7-.9-1-2z"/></svg></span><span class="ct"><small>واتساب</small><b class="ltr" dir="ltr">+249 12 366 7159</b></span><span class="go" aria-hidden="true">←</span></a>
     <a class="cbtn ml" href="mailto:info@septlion.com"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7.5 8 6 8-6"/></svg></span><span class="ct"><small>البريد الإلكتروني</small><b class="ltr" dir="ltr">info@septlion.com</b></span><span class="go" aria-hidden="true">←</span></a>
   </section>
-  <p class="home-sign"><span>أتقن الخطوات، قصّر المسافات</span><b>SEPTLION LLC</b> · شركة مسجلة في الولايات المتحدة</p>
+  <p class="home-sign"><i aria-hidden="true"></i><span>أتقن الخطوات، قصّر المسافات</span><b>SEPTLION LLC</b> · شركة مسجلة في الولايات المتحدة</p>
 </section>
 
 <!-- اكتشف -->
