@@ -144,3 +144,14 @@ body:has(.customer-composer){background:radial-gradient(ellipse 110% 640px at 50
 [dir=rtl] .customer-composer .chat-msg.assistant,.customer-composer[dir=rtl] .chat-msg.assistant{border-radius:14px 14px 4px 14px!important}
 .customer-composer .chat-msg.user{border-radius:14px 14px 14px 4px!important}
 .customer-composer .composer-product{border-radius:14px!important;background:linear-gradient(180deg,#10264a,#0b1d3b)!important;border-color:#24406b!important}
+
+/* Tighter conversation, calmer buyer bubble, clear send and final step. */
+.customer-composer .chat-thread{gap:10px!important}
+.customer-composer .chat-msg{margin:6px 0!important}
+.customer-composer .composer-product{margin:6px 0!important}
+.customer-composer .chat-msg.user{background:#1d3f73!important;border:1px solid #5b7db3!important;color:#fff!important;font-weight:600}
+.customer-composer .chat-send:disabled{opacity:1!important;background:#16325c!important;border-color:#5b7db3!important;color:#cfe0ff!important}
+.customer-composer .chat-send:disabled .label{color:#cfe0ff!important}
+.customer-composer .composer-next{display:flex!important;align-items:center;justify-content:center;gap:10px;min-height:56px;margin:8px 0 4px!important;border-radius:14px!important;font-size:15px!important;font-weight:800;box-shadow:0 0 0 3px #b5c7e62e,0 12px 30px #0006!important}
+.customer-composer .composer-next .label::after{content:"←";display:inline-block;margin-inline-start:10px;font-weight:800}
+.customer-composer[dir=ltr] .composer-next .label::after,[dir=ltr] .customer-composer .composer-next .label::after{content:"→"}
