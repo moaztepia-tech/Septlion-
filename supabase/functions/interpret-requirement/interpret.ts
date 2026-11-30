@@ -1,7 +1,11 @@
 // Pure request interpretation logic for the interpret-requirement Edge Function.
 // No Deno or network globals here so the Node test suite can load it directly.
 
-export const MODEL = 'claude-haiku-5-5';
+// Most capable everyday model (founder, 2026-11-30: «أقصى ذكاء»). CLAUDE_MODEL / CLAUDE_EFFORT can override it.
+export const MODEL = 'claude-opus-5-5';
+export const EFFORT = 'medium';
+export const efforts = ['low', 'medium', 'high'] as const;
+type Effort = (typeof efforts)[number];
 export const MAX_LENGTH = 4000;
 export const fields = ['product', 'quantity', 'destination', 'packing', 'incoterm', 'payment'] as const;
 export type Field = (typeof fields)[number];
@@ -51,12 +55,13 @@ export function contextualMessage(text: string, context?: Context) {
   return lines.join('\n');
 }
 
-export function buildRequest(text: string, context?: Context) {
+export function buildRequest(text: string, context?: Context, model: string = MODEL, effort: string = EFFORT) {
+  const level: Effort = (efforts as readonly string[]).includes(effort) ? effort as Effort : EFFORT;
   return {
-    model: MODEL,
-    max_tokens: 1024,
+    model: /^claude-[a-z0-9-]+$/.test(model) ? model : MODEL,
+    max_tokens: 8000,
     system: SYSTEM_PROMPT,
-    output_config: { effort: 'low' as const, format: { type: 'json_schema' as const, schema: OUTPUT_SCHEMA } },
+    output_config: { effort: level, format: { type: 'json_schema' as const, schema: OUTPUT_SCHEMA } },
     messages: [{ role: 'user' as const, content: contextualMessage(text, context) }],
   };
 }

@@ -1,18 +1,20 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import Anthropic from "npm:@anthropic-ai/sdk@1.6.0";
-import { type Context, GEMINI_MODEL, buildGeminiRequest, buildRequest, cleanContext, createRateLimiter, interpretGeminiResponse, interpretResponse, validInput } from "./interpret.ts";
+import { type Context, EFFORT, GEMINI_MODEL, MODEL, buildGeminiRequest, buildRequest, cleanContext, createRateLimiter, interpretGeminiResponse, interpretResponse, validInput } from "./interpret.ts";
 
 // Optional AI guidance for the public request composer. The browser's local parser stays
 // authoritative: any failure here returns no result and the buyer keeps the local answer.
-// Provider: Google Gemini (free tier) when GEMINI_API_KEY is set, otherwise Claude when
-// ANTHROPIC_API_KEY is set. Contact details are removed before the text leaves SEPTLION.
+// Provider: Claude (claude-opus-5-5 by default) when ANTHROPIC_API_KEY is set; Google Gemini
+// (free tier) when GEMINI_API_KEY is set, used alone or when Claude cannot answer. Contact details are removed before the text leaves SEPTLION.
 const allowedOrigins = new Set(["https://septlion.com", "https://www.septlion.com"]);
 for (const value of (Deno.env.get("SEPTLION_ALLOWED_ORIGINS") || "").split(",")) {
   try { const u = new URL(value.trim()); if (u.protocol === "https:" && u.origin === value.trim()) allowedOrigins.add(u.origin); } catch {}
 }
 const withinLimit = createRateLimiter(6);
 const apiKey = Deno.env.get("ANTHROPIC_API_KEY") || "";
-const client = apiKey ? new Anthropic({ apiKey, timeout: 12000, maxRetries: 1 }) : null;
+const client = apiKey ? new Anthropic({ apiKey, timeout: 20000, maxRetries: 1 }) : null;
+const claudeModel = Deno.env.get("CLAUDE_MODEL") || MODEL;
+const claudeEffort = Deno.env.get("CLAUDE_EFFORT") || EFFORT;
 const geminiKey = Deno.env.get("GEMINI_API_KEY") || "";
 const geminiModel = (Deno.env.get("GEMINI_MODEL") || GEMINI_MODEL).replace(/[^a-z0-9.\-]/gi, "");
 
@@ -51,23 +53,22 @@ Deno.serve(async (req) => {
   try { const raw = await req.text(); if (raw.length > 16000) return out({ error: "Request too large" }, 413); const body = JSON.parse(raw); text = body?.text; context = cleanContext(body?.context); }
   catch { return out({ error: "بيانات غير صالحة" }, 400); }
   if (!validInput(text)) return out({ error: "اكتب وصفًا لا يتجاوز ٤٠٠٠ حرف" }, 400);
+  if (client) {
+    try {
+      const interpreted = interpretResponse(await client.messages.create(buildRequest(text, context, claudeModel, claudeEffort)));
+      if (interpreted) return out(interpreted);
+    } catch (error) {
+      const status = error instanceof Anthropic.APIError ? error.status : "network";
+      console.error("[Septlion interpreter] Claude request failed:", status);
+    }
+  }
   if (geminiKey) {
     try {
       const interpreted = await askGemini(text, context);
-      return interpreted ? out(interpreted) : out({ result: null, mode: "unavailable" }, 503);
+      if (interpreted) return out(interpreted);
     } catch {
       console.error("[Septlion interpreter] Gemini request failed");
-      return out({ result: null, mode: "unavailable" }, 503);
     }
   }
-  if (!client) return out({ result: null, mode: "unavailable" }, 503);
-  try {
-    const message = await client.messages.create(buildRequest(text, context));
-    const interpreted = interpretResponse(message);
-    return interpreted ? out(interpreted) : out({ result: null, mode: "unavailable" }, 503);
-  } catch (error) {
-    const status = error instanceof Anthropic.APIError ? error.status : "network";
-    console.error("[Septlion interpreter] provider request failed:", status);
-    return out({ result: null, mode: "unavailable" }, 503);
-  }
+  return out({ result: null, mode: "unavailable" }, 503);
 });

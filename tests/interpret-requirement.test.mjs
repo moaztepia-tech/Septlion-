@@ -8,9 +8,10 @@ const m=await import('data:text/javascript;base64,'+Buffer.from(js).toString('ba
 const reply=(obj,stop='end_turn')=>({stop_reason:stop,content:[{type:'text',text:JSON.stringify(obj)}]});
 const all={product:'دقيق قمح',quantity:'2 FCL',destination:'مومباسا',packing:'',incoterm:'',payment:''};
 
-test('request uses Claude Haiku with a strict JSON schema and the buyer text as data',()=>{
+test('request uses Claude Opus 5.5 at medium effort with a strict JSON schema and the buyer text as data',()=>{
  const r=m.buildRequest('  أحتاج حاويتين دقيق إلى مومباسا ');
- assert.equal(r.model,'claude-haiku-5-5');
+ assert.equal(r.model,'claude-opus-5-5');assert.equal(r.output_config.effort,'medium');
+ assert.equal(m.buildRequest('x',undefined,'bad model!','huge').model,'claude-opus-5-5');assert.equal(m.buildRequest('x',undefined,'claude-sonnet-5-5','low').output_config.effort,'low');
  assert.equal(r.output_config.format.type,'json_schema');
  assert.deepEqual(r.output_config.format.schema.required,['product','quantity','destination','packing','incoterm','payment','reply','intent','changed']);
  assert.equal(r.output_config.format.schema.additionalProperties,false);
