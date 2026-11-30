@@ -78,7 +78,7 @@ export function RequirementComposer({reviewOnly=false}: {reviewOnly?:boolean}) {
     // interpret-requirement function. It fills empty fields only; local parsing stays authoritative.
     if (needsAI(draft,answered,submitted)) {
       const guidance = new AbortController();
-      const guidanceTimeout = setTimeout(()=>guidance.abort(),12000);
+      const guidanceTimeout = setTimeout(()=>guidance.abort(),20000);
       setThinking(true);
       void publicFunction('interpret-requirement', {text:submitted, context:aiContext(draft)}, guidance.signal)
         .then(async response=>{
