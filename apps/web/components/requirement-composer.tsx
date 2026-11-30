@@ -7,6 +7,7 @@ import {supplyPlanProblem} from '../lib/supply-plan';
 import {quantityDetails} from '../lib/composer-draft';
 import {FormEvent, useEffect, useRef, useState} from 'react';
 import {SeptlionSymbol} from './septlion-symbol';
+import {SeptlionWordmark} from './septlion-wordmark';
 import {edge, hasSession, publicFunction, sessionUserId} from '../lib/api';
 import {createTradeRequirement} from '../lib/trade-data';
 import {usePublicCatalog} from '../lib/use-public-catalog';
@@ -202,7 +203,7 @@ export function RequirementComposer({reviewOnly=false}: {reviewOnly?:boolean}) {
     {/* The home page's screen frame, so the conversation sits in the same device outline. */}
     <svg className="composer-frame" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 390 850"><defs><linearGradient id="composer-edge" x1="0" x2="0" y1="0" y2="1"><stop stopColor="#8FA6D6"/><stop offset=".25" stopColor="#3D5185"/><stop offset=".5" stopColor="#051945"/><stop offset=".8" stopColor="#3D5185"/><stop offset="1" stopColor="#8FA6D6"/></linearGradient></defs><path d="M195 3 L386 14 L386 828 L374 847 L16 847 L4 828 L4 14 Z"/><path className="inner" d="M195 10 L379 21 L379 825 L370 840 L20 840 L11 825 L11 21 Z"/></svg>
     <header className="composer-top">
-      <a href="/" className="composer-brand" aria-label={ar?'سبتليون — الرئيسية':'Septlion — Home'}><SeptlionSymbol/></a>
+      <a href="/" className="composer-brand" aria-label={ar?'سبتليون — الرئيسية':'Septlion — Home'}><SeptlionWordmark/></a>
       <div className="composer-top-actions"><button type="button" className="composer-icon" disabled={saving} onClick={reset} aria-label={ar?'طلب جديد':'New request'} title={ar?'طلب جديد':'New request'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" className="composer-icon" onClick={()=>setLang(ar?'en':'ar')} aria-label={ar?'Switch to English':'التبديل إلى العربية'}>{ar?'EN':'ع'}</button><a href="/" className="composer-icon composer-home" aria-label={ar?'الرئيسية':'Home'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg></a></div>
     </header>
     <section className={'chat-stage '+(draft.messages.length?'has-chat':'')} aria-labelledby="composer-title">
