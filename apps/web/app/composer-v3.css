@@ -88,3 +88,16 @@ body:has(.customer-composer){background:radial-gradient(ellipse 110% 640px at 50
 .customer-composer .chat-msg.thinking span:nth-child(2){animation-delay:.15s}.customer-composer .chat-msg.thinking span:nth-child(3){animation-delay:.3s}
 @keyframes composer-dot{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
 @media(prefers-reduced-motion:reduce){.customer-composer .chat-msg.thinking span{animation:none}}
+
+/* A product we list, shown when the buyer names it (founder, 2026-11-30) */
+.customer-composer .composer-product{display:grid;grid-template-columns:88px minmax(0,1fr);gap:14px;align-items:center;margin:14px 0;padding:12px;border-radius:16px;background:linear-gradient(153deg,#16345c 0%,#0d2342 100%);border:1px solid #4d6d95;box-shadow:0 8px 24px #0004;animation:composer-product-in .35s ease-out}
+.customer-composer .composer-product img,.customer-composer .composer-product-ph{width:88px;height:88px;border-radius:12px;object-fit:cover;background:#f3f6fd;display:grid;place-items:center;color:#0f2744}
+.customer-composer .composer-product-ph svg{width:44px;height:44px}
+.customer-composer .composer-product small{display:block;color:#9fd3b8;font-size:11px;font-weight:700}
+.customer-composer .composer-product b{display:block;color:#fff;font-size:16px;font-weight:800;line-height:1.6;margin:2px 0 6px}
+.customer-composer .composer-product ul{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0 0 6px;padding:0}
+.customer-composer .composer-product li{font-size:12px;color:#eaf1fb;border:1px solid #6584a7;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.customer-composer .composer-product span{display:block;color:var(--c-dim);font-size:11px}
+.customer-composer .composer-next{margin:10px 0}
+@keyframes composer-product-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.customer-composer .composer-product{animation:none}}

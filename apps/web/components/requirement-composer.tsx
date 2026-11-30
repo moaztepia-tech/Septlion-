@@ -9,7 +9,9 @@ import {FormEvent, useEffect, useRef, useState} from 'react';
 import {SeptlionSymbol} from './septlion-symbol';
 import {edge, hasSession, publicFunction, sessionUserId} from '../lib/api';
 import {createTradeRequirement} from '../lib/trade-data';
-import {COMPOSER_DRAFT_KEY, ComposerDraft, RequirementField, answerRequirement, applyGuidance, displayRequirementValue, needsAI, aiContext, draftFromFeed, emptyComposerDraft, isFeedContext, missingComposerFields, requirementFields, reorderPayload, requirementPayload, requirementQuestion, restoreComposerDraft} from '../lib/composer-draft';
+import {usePublicCatalog} from '../lib/use-public-catalog';
+import {matchCatalogProduct} from '../lib/catalog-match';
+import {COMPOSER_DRAFT_KEY, ComposerDraft, RequirementField, answerRequirement, applyGuidance, needsAI, aiContext, draftFromFeed, emptyComposerDraft, isFeedContext, missingComposerFields, requirementFields, reorderPayload, requirementPayload, requirementQuestion, restoreComposerDraft} from '../lib/composer-draft';
 
 const labels = {
   ar: {product:'المنتج', application:'الاستخدام', quantity:'الكمية والوحدة', packing:'التعبئة', destination:'الدولة أو الميناء', incoterm:'شرط التجارة', payment:'طريقة الدفع'},
@@ -122,6 +124,10 @@ export function RequirementComposer({reviewOnly=false}: {reviewOnly?:boolean}) {
     finally {busy.current=false;setSaving(false);}
   }
   const lastReply=draft.messages.filter(m=>m.role==='assistant').at(-1)?.text;
+  // When the buyer names something we list, it appears as its catalog card under the conversation.
+  const {products:catalog}=usePublicCatalog();
+  const shown=!reviewOnly&&draft.messages.length?matchCatalogProduct(catalog,draft.data.product,draft.messages.filter(m=>m.role==='user').at(-1)?.text):null;
+  const packs=shown?[...new Set(shown.skus.map(k=>k.specifications?.packing||k.name).filter(Boolean))].slice(0,4):[];
   return <main className="chat-ai customer-composer" dir={ar?'rtl':'ltr'} lang={lang}>
     <header className="composer-top">
       <a href="/" className="composer-brand" aria-label={ar?'سبتليون — الرئيسية':'Septlion — Home'}><SeptlionSymbol/></a>
@@ -139,7 +145,8 @@ export function RequirementComposer({reviewOnly=false}: {reviewOnly?:boolean}) {
           {draft.messages.map((message,i)=>thinking&&i===draft.messages.length-1&&message.role==='assistant'?<div key={i} className="chat-msg assistant thinking" aria-label={ar?'يكتب…':'Typing…'}><div><span/><span/><span/></div></div>:<div key={i} className={'chat-msg '+message.role}><div>{message.text}</div></div>)}
         </div>}
         <span className="sr-only" aria-live="polite">{lastReply}</span>
-        {hydrated&&Object.keys(draft.data).length>0&&!reviewOnly&&<div className="composer-inline-summary" aria-label={ar?'ملخص الطلب':'Request summary'}><div><strong>{ar?'ما عرفناه عن طلبك':'What we know so far'}</strong><span>{ready?(ar?'الأساسيات مكتملة':'Essentials complete'):(ar?missing.length+' تفاصيل متبقية':missing.length+' details remaining')}</span></div><dl>{requirementFields.filter(k=>!!draft.data[k]).map(k=><div key={k}><dt>{labels[lang][k]}</dt><dd>{displayRequirementValue(k,draft.data[k]||'',lang)}</dd></div>)}</dl>{storageError?<p role="alert" className="workspace-error">{ar?'تعذر حفظ المسودة؛ لا تنتقل قبل حل مشكلة التخزين.':'Could not save your draft; resolve storage before continuing.'}</p>:<DesignLink className="primary-link" href="/review">{ar?'مراجعة التفاصيل وإرسال الطلب':'Review details and send request'}</DesignLink>}</div>}
+        {shown&&<article className="composer-product" aria-label={ar?'من كتالوج سبتليون':'From the Septlion catalog'}>{shown.image?<img src={shown.image} alt="" loading="lazy"/>:<span className="composer-product-ph" aria-hidden="true"><SeptlionSymbol/></span>}<div><small>{ar?'من كتالوج سبتليون':'From the Septlion catalog'}{shown.sector?.name?' · '+shown.sector.name:''}</small><b>{shown.name}</b>{packs.length>0&&<ul>{packs.map(x=><li key={x}>{x}</li>)}</ul>}<span>{ar?'السعر والتوفر في عرضك المكتوب':'Price and availability in your written offer'}</span></div></article>}
+        {hydrated&&Object.keys(draft.data).length>0&&!reviewOnly&&(storageError?<p role="alert" className="workspace-error">{ar?'تعذر حفظ المسودة؛ لا تنتقل قبل حل مشكلة التخزين.':'Could not save your draft; resolve storage before continuing.'}</p>:<DesignLink className="primary-link composer-next" href="/review">{ar?'مراجعة التفاصيل وإرسال الطلب':'Review details and send request'}</DesignLink>)}
         {hydrated&&Object.keys(draft.data).length>0&&reviewOnly&&<section className="composer-review layer-4" aria-labelledby="review-title"><DesignLayers sheen/><div className="card-content">
           <div className="composer-review-head"><div><small>{ar?'تفاصيل الطلب':'REQUEST DETAILS'}</small><h2 id="review-title">{ar?'راجع ما سنرسله':'Review what we will send'}</h2></div><span>{ready?(ar?'الأساسيات مكتملة':'Essentials complete'):(ar?missing.length+' معلومات متبقية':missing.length+' details remaining')}</span></div>
           <p>{draft.reorder?(ar?'يمكنك تعديل الكمية بوحدة '+draft.reorder.unit+'. لبقية التغييرات، ابدأ طلبًا جديدًا.':'Change the quantity in '+draft.reorder.unit+'. Start a new request for other changes.'):(ar?'يمكنك تعديل أي حقل مباشرة. التعبئة غير المحددة تبقى للمناقشة، ولا نعتمد مواصفة نيابةً عنك.':'Edit any field directly. Unconfirmed packing remains to be agreed with you.')}</p>
