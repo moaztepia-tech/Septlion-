@@ -10,8 +10,9 @@ await shot('discover');
 const btn=page.locator('[data-act=request]').first();
 try{await btn.click({timeout:8000})}catch(e){console.log('no request button',e.message);try{await page.getByText('اطلب هذا الصنف').first().click({timeout:5000})}catch(e2){console.log('no text button')}}
 await shot('sheet-top');
-// Scroll inside the open sheet step by step without filling or sending anything.
-for(let s=1;s<=5;s++){await page.evaluate(()=>{const el=[...document.querySelectorAll('*')].filter(e=>e.scrollHeight>e.clientHeight+20&&getComputedStyle(e).overflowY!='visible'&&e.clientHeight>200).pop();if(el)el.scrollBy(0,500);else window.scrollBy(0,500)});await shot('sheet-scroll'+s)}
-const next=page.locator('[data-act=submit-rfq]').first();
-if(await next.count()){try{await next.click({timeout:4000});await shot('sheet-contact');}catch(e){console.log('no contact step')}}
+// Pick a destination from the list, then open the contact step. The final send button is never pressed.
+const dest=page.locator('#destQ').first();
+try{await dest.click({timeout:5000});await shot('destination-list',true)}catch(e){console.log('no destQ')}
+try{await dest.fill('السودان');await page.waitForTimeout(600);await dest.press('Enter');await shot('destination-chosen')}catch(e){console.log('fill fail',e.message)}
+try{await page.locator('[data-act=submit-rfq]').first().click({timeout:5000});await shot('contact-step');await shot('contact-step-full',true)}catch(e){console.log('no contact step',e.message)}
 await b.close();
