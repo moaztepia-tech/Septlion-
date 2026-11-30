@@ -178,3 +178,4 @@ body:has(.customer-composer){background:radial-gradient(ellipse 110% 640px at 50
 .customer-composer .composer-progress i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1.5px solid #3b5780;background:#0b1d3b;font-style:normal;font-size:12px;line-height:1}
 .customer-composer .composer-progress li.done{color:#eaf1fb}
 .customer-composer .composer-progress li.done i{background:linear-gradient(135deg,#f1f6fc,#b9cde3);border-color:#fff;color:#0f2744;font-weight:800}
+.customer-composer .composer-progress li{text-align:center;line-height:1.3}
