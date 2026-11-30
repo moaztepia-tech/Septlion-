@@ -144,7 +144,7 @@ export function answerRequirement(draft: ComposerDraft, text: string, lang: 'ar'
   }
   const missing = missingRequirementFields(data);
   const reply = missing.length ? requirementQuestion(missing[0], lang, draft.feed)
-    : lang === 'ar' ? 'اكتملت الأساسيات. راجع ملخص الطلب وعدّل أي معلومة قبل إرساله لإعداد العرض.' : 'The essentials are complete. Review and correct the summary before sending it for an offer.';
+    : lang === 'ar' ? 'اكتملت الأساسيات. بقي أن تخبرنا أين نرسل لك العرض.' : 'The essentials are complete. Tell us where to send your offer.';
   const salam = lang === 'ar' && /^\s*(?:ال)?سلام عليكم/.test(answer) ? 'وعليكم السلام. ' : '';
   return {...draft, data, input: '', messages: [...draft.messages, {role: 'user' as const, text: answer}, {role: 'assistant' as const, text: salam + reply}].slice(-100)};
 }
@@ -230,7 +230,7 @@ export function applyGuidance(draft: ComposerDraft, fields: unknown, lang: 'ar' 
   if (!changed && !answer) return draft;
   const missing = missingRequirementFields(data);
   const question = missing.length ? requirementQuestion(missing[0], lang, draft.feed)
-    : lang === 'ar' ? 'اكتملت الأساسيات. راجع ملخص الطلب وعدّل أي معلومة قبل إرساله لإعداد العرض.' : 'The essentials are complete. Review and correct the summary before sending it for an offer.';
+    : lang === 'ar' ? 'اكتملت الأساسيات. بقي أن تخبرنا أين نرسل لك العرض.' : 'The essentials are complete. Tell us where to send your offer.';
   return {...draft, data, messages: [...draft.messages.slice(0, -1), {role: 'assistant' as const, text: !answer ? question : /[?؟]|جاهز|ready/i.test(answer) ? answer : answer + '\n\n' + question}]};
 }
 
