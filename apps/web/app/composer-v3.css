@@ -182,3 +182,18 @@ body:has(.customer-composer){background:radial-gradient(ellipse 110% 640px at 50
 /* Top bar starts at the top of the screen. */
 .customer-shell:has(.customer-composer){padding-top:env(safe-area-inset-top,0px)!important}
 .customer-composer .composer-top{padding-top:24px!important}
+/* Expert pass: term hints, soft review link until complete, blue selected pack, readable steps. */
+.customer-composer .composer-hint{display:block;margin-top:8px;padding-top:8px;border-top:1px solid #24406b;color:#a9bce3;font-size:12px;line-height:1.8;font-weight:600}
+.customer-composer .composer-next.is-soft{min-height:44px;background:transparent!important;color:#cfe0ff!important;border:1px solid #3b5780!important;box-shadow:none!important;font-size:13px!important}
+.customer-composer .composer-next.is-soft .label{color:#cfe0ff!important}
+.customer-composer .composer-packs button[aria-pressed=true]{background:#2a5596!important;color:#fff!important;border-color:#cfe0ff!important}
+.customer-composer .composer-packs button[aria-pressed=true]::before{content:"✓";margin-inline-end:6px;font-weight:800}
+.customer-composer .composer-progress li{color:#a9bce3!important;font-size:12px!important}
+.customer-composer .composer-progress li.done{color:#fff!important}
+.customer-composer .composer-progress i{border-color:#6584a7!important}
+.customer-composer .composer-hint span{display:block}
+.customer-composer .composer-hint b{display:inline-block;min-width:34px;color:#fff;font-weight:800}
+.customer-composer .composer-packs{flex-wrap:wrap!important}
+.customer-composer .composer-packs small{width:100%!important}
+.customer-composer .composer-packs button{flex:1 1 0}
+.customer-composer .composer-progress li{white-space:nowrap;font-size:11.5px!important}
