@@ -31,3 +31,10 @@ test('buyers who name the goods, not the brand, see the closest product',()=>{
  assert.equal(matchCatalogProduct(Z,'أحتاج خبز'),null);
  assert.equal(matchCatalogProduct(Z,'أحتاج سكر'),null);
 });
+test('a general word shows every matching product, the closest first',async()=>{
+ const {matchCatalogProducts}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'));
+ const Z=[{name:'زولانا أساسي',description:'دقيق القمح متعدد الاستخدامات من ZOLLANA'},{name:'زولانا خبازو',description:'دقيق القمح للمخابز من ZOLLANA'},{name:'زولانا كامل',description:'دقيق القمح الكامل من ZOLLANA'},{name:'زيت عباد الشمس'}];
+ assert.deepEqual(matchCatalogProducts(Z,'ابغى دقيق').map(p=>p.name),['زولانا أساسي','زولانا خبازو','زولانا كامل']);
+ assert.deepEqual(matchCatalogProducts(Z,'دقيق مخابز').map(p=>p.name),['زولانا خبازو','زولانا أساسي','زولانا كامل']);
+ assert.deepEqual(matchCatalogProducts(Z,'سكر'),[]);
+});

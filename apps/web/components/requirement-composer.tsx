@@ -10,7 +10,7 @@ import {SeptlionSymbol} from './septlion-symbol';
 import {edge, hasSession, publicFunction, sessionUserId} from '../lib/api';
 import {createTradeRequirement} from '../lib/trade-data';
 import {usePublicCatalog} from '../lib/use-public-catalog';
-import {matchCatalogProduct} from '../lib/catalog-match';
+import {matchCatalogProducts, productKind} from '../lib/catalog-match';
 import {COMPOSER_DRAFT_KEY, ComposerDraft, RequirementField, answerRequirement, applyGuidance, needsAI, aiContext, draftFromFeed, emptyComposerDraft, isFeedContext, missingComposerFields, requirementFields, reorderPayload, requirementPayload, requirementQuestion, restoreComposerDraft} from '../lib/composer-draft';
 
 const labels = {
@@ -134,16 +134,31 @@ export function RequirementComposer({reviewOnly=false}: {reviewOnly?:boolean}) {
   const lastReply=draft.messages.filter(m=>m.role==='assistant').at(-1)?.text;
   // When the buyer names something we list, it appears as its catalog card under the conversation.
   const {products:catalog}=usePublicCatalog();
-  const shown=!reviewOnly&&draft.messages.length?matchCatalogProduct(catalog,draft.data.product,draft.messages.filter(m=>m.role==='user').at(-1)?.text):null;
-  // The same face as the product card on «اكتشف»: title with the price pill, key facts with icons, the photo.
-  const facts:{ic:keyof typeof ICONS;v:string}[]=[];
-  if(shown){
-    const packs=[...new Set(shown.skus.map(k=>k.specifications?.packing||k.name).filter(Boolean))];
-    if(packs.length)facts.push({ic:'pack',v:packs.join(' · ')});
-    const spec=(shown.skus[0]?.specifications||{}) as Record<string,unknown>;
-    for(const [k,v] of Object.entries(spec))if(facts.length<6&&typeof v==='string'&&v.trim()&&!/^(packing|sub|size|zoom|order|image|img|media|note)/i.test(k))facts.push({ic:/origin|منشأ/i.test(k)?'origin':/brand|علامة/i.test(k)?'brand':'type',v:v.trim()});
-    const moq=shown.skus[0]?.minimumOrderQty;if(facts.length<6&&moq)facts.push({ic:'moq',v:(ar?'أقل طلب ':'MOQ ')+moq+' '+(shown.skus[0]?.unit||'')});
+  // A product already chosen shows as its full card; a general word («دقيق») offers every matching type to tap.
+  const chosen=draft.data.product?catalog.find(p=>p.name.trim()===draft.data.product?.trim()):undefined;
+  const matches=!reviewOnly&&draft.messages.length&&!chosen?matchCatalogProducts(catalog,draft.data.product,draft.messages.filter(m=>m.role==='user').at(-1)?.text).slice(0,6):[];
+  const shown=chosen&&!reviewOnly?[chosen]:matches.length===1?matches:[];
+  const choices=matches.length>1?matches:[];
+  const packsOf=(p:typeof catalog[number])=>[...new Set(p.skus.map(k=>k.specifications?.packing||k.name).filter(Boolean))];
+  // Tapping a pack size answers the packing question, as if the buyer had typed it.
+  function pickPack(pack:string){
+    if(saving||draft.savedRequirementId)return;
+    setDraft(d=>{const a=answerRequirement({...d,data:{...d.data,packing:pack}},pack,lang);return {...a,data:{...a.data,packing:pack}};});
+    requestAnimationFrame(()=>end.current?.scrollIntoView({block:'nearest'}));
   }
+  function pick(name:string){
+    if(saving||draft.savedRequirementId)return;
+    setDraft(d=>{const a=answerRequirement({...d,data:{...d.data,product:name}},name,lang);return {...a,data:{...a.data,product:name}};});
+    requestAnimationFrame(()=>end.current?.scrollIntoView({block:'nearest'}));
+  }
+  // The same face as the product card on «اكتشف»: title with the price pill, key facts with icons, the photo.
+  const factsOf=(p:typeof catalog[number])=>{
+    const facts:{ic:keyof typeof ICONS;v:string}[]=[];
+    const spec=(p.skus[0]?.specifications||{}) as Record<string,unknown>;
+    for(const [k,v] of Object.entries(spec))if(facts.length<6&&typeof v==='string'&&v.trim()&&!/^(packing|sub|size|zoom|order|image|img|media|note)/i.test(k))facts.push({ic:/origin|منشأ/i.test(k)?'origin':/brand|علامة/i.test(k)?'brand':'type',v:v.trim()});
+    const moq=p.skus[0]?.minimumOrderQty;if(facts.length<6&&moq)facts.push({ic:'moq',v:(ar?'أقل طلب ':'MOQ ')+moq+' '+(p.skus[0]?.unit||'')});
+    return facts;
+  };
   return <main className="chat-ai customer-composer" dir={ar?'rtl':'ltr'} lang={lang}>
     <header className="composer-top">
       <a href="/" className="composer-brand" aria-label={ar?'سبتليون — الرئيسية':'Septlion — Home'}><SeptlionSymbol/></a>
@@ -161,7 +176,8 @@ export function RequirementComposer({reviewOnly=false}: {reviewOnly?:boolean}) {
           {draft.messages.map((message,i)=>thinking&&i===draft.messages.length-1&&message.role==='assistant'?<div key={i} className="chat-msg assistant thinking" aria-label={ar?'يكتب…':'Typing…'}><div><span/><span/><span/></div></div>:<div key={i} className={'chat-msg '+message.role}><div>{message.text}</div></div>)}
         </div>}
         <span className="sr-only" aria-live="polite">{lastReply}</span>
-        {shown&&<article className="composer-product" aria-label={shown.name}><header><h2>{shown.name}</h2><span className="composer-price"><small>{ar?'السعر':'Price'}</small><b>{ar?'حسب العرض':'On offer'}</b></span></header>{facts.length>0&&<ul>{facts.map(f=><li key={f.ic+f.v}><svg viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML={{__html:ICONS[f.ic]}}/><span dir="auto">{f.v}</span></li>)}</ul>}{shown.image&&<div className="composer-product-photo"><img src={shown.image} alt={shown.name} loading="lazy"/></div>}</article>}
+        {choices.length>0&&<div className="composer-choices" role="group" aria-label={ar?'اختر النوع':'Choose the type'}><small>{ar?'لدينا '+choices.length+' أنواع، اختر ما يناسبك':choices.length+' types available, choose one'}</small>{choices.map(p=><button key={p.id} type="button" disabled={saving||!!draft.savedRequirementId} onClick={()=>pick(p.name)}>{p.image?<img src={p.image} alt="" loading="lazy"/>:<span className="ph" aria-hidden="true"><SeptlionSymbol/></span>}<span><b>{p.name}</b>{p.description&&<em>{productKind(p.description)}</em>}</span><i aria-hidden="true">‹</i></button>)}</div>}
+        {shown.map(p=>{const facts=factsOf(p);return <article key={p.id} className="composer-product" aria-label={p.name}><header><h2>{p.name}</h2><span className="composer-price"><small>{ar?'السعر':'Price'}</small><b>{ar?'حسب العرض':'On offer'}</b></span></header>{p.description&&<p>{productKind(p.description)}</p>}{packsOf(p).length>0&&<div className="composer-packs" role="group" aria-label={ar?'التعبئة':'Pack size'}><small>{ar?'التعبئة':'Pack size'}</small>{packsOf(p).map(x=><button key={x} type="button" aria-pressed={draft.data.packing===x} disabled={saving||!!draft.savedRequirementId} onClick={()=>pickPack(x)}>{x}</button>)}</div>}{facts.length>0&&<ul>{facts.map(f=><li key={f.ic+f.v}><svg viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML={{__html:ICONS[f.ic]}}/><span dir="auto">{f.v}</span></li>)}</ul>}{p.image&&<div className="composer-product-photo"><img src={p.image} alt={p.name} loading="lazy"/></div>}</article>})}
         {hydrated&&Object.keys(draft.data).length>0&&!reviewOnly&&(storageError?<p role="alert" className="workspace-error">{ar?'تعذر حفظ المسودة؛ لا تنتقل قبل حل مشكلة التخزين.':'Could not save your draft; resolve storage before continuing.'}</p>:<DesignLink className="primary-link composer-next" href="/review">{ar?'مراجعة التفاصيل وإرسال الطلب':'Review details and send request'}</DesignLink>)}
         {hydrated&&Object.keys(draft.data).length>0&&reviewOnly&&<section className="composer-review layer-4" aria-labelledby="review-title"><DesignLayers sheen/><div className="card-content">
           <div className="composer-review-head"><div><small>{ar?'تفاصيل الطلب':'REQUEST DETAILS'}</small><h2 id="review-title">{ar?'راجع ما سنرسله':'Review what we will send'}</h2></div><span>{ready?(ar?'الأساسيات مكتملة':'Essentials complete'):(ar?missing.length+' معلومات متبقية':missing.length+' details remaining')}</span></div>

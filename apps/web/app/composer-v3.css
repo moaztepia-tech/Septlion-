@@ -103,6 +103,21 @@ body:has(.customer-composer){background:radial-gradient(ellipse 110% 640px at 50
 .customer-composer .composer-product li svg{flex:none;width:14px;height:14px;color:#8fa6d6;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .customer-composer .composer-product-photo{display:block;height:240px;background:#fff;border:1px solid #34507f;border-radius:14px;overflow:hidden}
 .customer-composer .composer-product-photo img{width:100%!important;height:100%!important;max-height:none!important;object-fit:contain!important;padding:8px;display:block}
+.customer-composer .composer-product>p{margin:-4px 4px 0;color:#b8cbe1;font-size:12px;line-height:1.7}
+.customer-composer .composer-choices{display:grid;gap:8px;margin:12px 0}
+.customer-composer .composer-choices>small{color:#9fd3b8;font-size:12px;font-weight:700;padding-inline:2px}
+.customer-composer .composer-choices button{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:72px;padding:8px 10px;text-align:start;color:#fff;background:linear-gradient(165deg,#12305c 0%,#0a1f45 100%);border:1px solid #3a5688;border-radius:14px;cursor:pointer;transition:border-color .15s,transform .12s}
+.customer-composer .composer-choices button:hover,.customer-composer .composer-choices button:focus-visible{border-color:#8fa6d6}
+.customer-composer .composer-choices button:active{transform:scale(.98)}
+.customer-composer .composer-choices img,.customer-composer .composer-choices .ph{width:56px!important;height:56px!important;border-radius:10px;background:#fff;object-fit:contain!important;padding:3px;display:grid;place-items:center;color:#0f2744}
+.customer-composer .composer-choices .ph svg{width:30px;height:30px}
+.customer-composer .composer-choices b{display:block;font-size:15px;font-weight:800;line-height:1.5}
+.customer-composer .composer-choices em{display:block;font-style:normal;font-size:12px;color:#b8cbe1;line-height:1.6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.customer-composer .composer-choices i{font-style:normal;font-size:22px;color:#8fa6d6}
+.customer-composer .composer-packs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-inline:4px}
+.customer-composer .composer-packs small{width:100%;color:#a9bce3;font-size:11px;font-weight:600}
+.customer-composer .composer-packs button{min-height:36px;padding:4px 14px;border-radius:99px;border:1px solid #5b7db3;background:#1d3f73;color:#fff;font-size:13px;font-weight:700;cursor:pointer}
+.customer-composer .composer-packs button[aria-pressed=true]{background:linear-gradient(135deg,#f1f6fc,#b9cde3);color:#0f2744;border-color:#fff}
 .customer-composer .composer-next{margin:10px 0}
 @keyframes composer-product-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.customer-composer .composer-product{animation:none}}
