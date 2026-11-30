@@ -343,6 +343,8 @@
   const REPLY_TIME = 'خلال 4 ساعات عمل', QUOTE_TIME = 'خلال يوم عمل', WORK_HOURS = 'السبت–الخميس', OFFICIAL_WA = '249123667759';
   // WhatsApp code after sending stays off until Septlion's WhatsApp Business number can confirm buyers (no paid codes).
   const PHONE_CODE = false;
+  // Google 'continue as …' fills the optional email in one tap. Empty until Septlion's Google Cloud Client ID is set; then it turns on by itself.
+  const GOOGLE_CLIENT_ID = '';
   const escH = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const headers = token => Object.assign({ 'Content-Type': 'application/json', apikey: SUPABASE_KEY }, token ? { Authorization: 'Bearer ' + token } : {});
   const body = async r => { try { return await r.json(); } catch (e) { return null; } };
@@ -428,7 +430,7 @@
   function ensureStyle() {
     if (styled) return; styled = true;
     const style = document.createElement('style');
-    style.textContent = '#sbVerify .sheet-body{padding-bottom:18px}#sbVerify .sb-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}#sbVerify .sb-seg{display:flex;gap:8px;flex-wrap:wrap}#sbVerify .sb-seg label{flex:1;min-width:72px;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:1px solid #3b5780;border-radius:11px;background:#0b2037;font-size:13px;cursor:pointer}#sbVerify .sb-seg input{accent-color:#b9cde3}#sbVerify .sb-seg label:has(input:checked){border-color:#b9cde3;background:#162d4d}#sbVerify .sb-code{letter-spacing:.4em;text-align:center;font-size:22px;direction:ltr}#sbVerify .sb-alt{display:block;margin:12px auto 0;background:none;border:0;color:var(--sky,#9db3d6);font-size:13px;text-decoration:underline;cursor:pointer}#sbVerify .err{margin-top:10px;font-size:12px}#sbVerify .sb-ok{font-size:13px;color:#cfe3c9;margin-top:10px}' + '.sb-phone{display:flex;gap:8px;direction:ltr}.sb-cc{position:relative;flex:0 0 auto;min-width:104px;display:flex;align-items:center;justify-content:center;gap:6px;min-height:50px;padding:0 12px;background:#0b2037;border:1px solid #3b5780;border-radius:11px;font-size:16px;font-variant-numeric:tabular-nums}.sb-cc:focus-within{border-color:#c1d6ff;box-shadow:0 0 0 3px #8fa6d62e}.sb-cc .sb-flag{font-size:20px;line-height:1}.sb-cc .sb-chev{opacity:.7;font-size:11px}.sb-cc select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}.sb-phone .sb-num{flex:1;min-width:0;letter-spacing:.04em;font-variant-numeric:tabular-nums}.sb-phone .sb-num[aria-invalid=true]{border-color:#e58b8b}.sb-phone-ok{position:absolute;inset-inline-end:12px;top:50%;transform:translateY(-50%);color:#9fd49a;font-size:16px;pointer-events:none;opacity:0;transition:opacity .2s}.sb-numwrap{position:relative;flex:1;min-width:0;display:flex}.sb-numwrap.ok .sb-phone-ok{opacity:1}.sb-phone-hint{margin:6px 0 4px;font-size:12px;color:#9db3d6}.sb-phone-hint.bad{color:#f0a3a3}' + '.sb-mail-chips{display:flex;gap:6px;flex-wrap:wrap;direction:ltr;margin:6px 0 2px}.sb-mail-chips button{min-height:34px;padding:0 12px;border-radius:99px;border:1px solid #3b5780;background:#0b2037;color:#dbe6f7;font-size:13px;cursor:pointer}.sb-mail-fix{margin:6px 0 2px;font-size:12px;color:#f3dfa6}.sb-mail-fix button{background:none;border:0;color:#f3dfa6;text-decoration:underline;font:inherit;cursor:pointer;padding:0}';
+    style.textContent = '#sbVerify .sheet-body{padding-bottom:18px}#sbVerify .sb-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}#sbVerify .sb-seg{display:flex;gap:8px;flex-wrap:wrap}#sbVerify .sb-seg label{flex:1;min-width:72px;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:1px solid #3b5780;border-radius:11px;background:#0b2037;font-size:13px;cursor:pointer}#sbVerify .sb-seg input{accent-color:#b9cde3}#sbVerify .sb-seg label:has(input:checked){border-color:#b9cde3;background:#162d4d}#sbVerify .sb-code{letter-spacing:.4em;text-align:center;font-size:22px;direction:ltr}#sbVerify .sb-alt{display:block;margin:12px auto 0;background:none;border:0;color:var(--sky,#9db3d6);font-size:13px;text-decoration:underline;cursor:pointer}#sbVerify .err{margin-top:10px;font-size:12px}#sbVerify .sb-ok{font-size:13px;color:#cfe3c9;margin-top:10px}' + '.sb-phone{display:flex;gap:8px;direction:ltr}.sb-cc{position:relative;flex:0 0 auto;min-width:104px;display:flex;align-items:center;justify-content:center;gap:6px;min-height:50px;padding:0 12px;background:#0b2037;border:1px solid #3b5780;border-radius:11px;font-size:16px;font-variant-numeric:tabular-nums}.sb-cc:focus-within{border-color:#c1d6ff;box-shadow:0 0 0 3px #8fa6d62e}.sb-cc .sb-flag{font-size:20px;line-height:1}.sb-cc .sb-chev{opacity:.7;font-size:11px}.sb-cc select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}.sb-phone .sb-num{flex:1;min-width:0;letter-spacing:.04em;font-variant-numeric:tabular-nums}.sb-phone .sb-num[aria-invalid=true]{border-color:#e58b8b}.sb-phone-ok{position:absolute;inset-inline-end:12px;top:50%;transform:translateY(-50%);color:#9fd49a;font-size:16px;pointer-events:none;opacity:0;transition:opacity .2s}.sb-numwrap{position:relative;flex:1;min-width:0;display:flex}.sb-numwrap.ok .sb-phone-ok{opacity:1}.sb-phone-hint{margin:6px 0 4px;font-size:12px;color:#9db3d6}.sb-phone-hint.bad{color:#f0a3a3}' + '.sb-mail-chips{display:flex;gap:6px;flex-wrap:wrap;direction:ltr;margin:6px 0 2px}.sb-mail-chips button{min-height:34px;padding:0 12px;border-radius:99px;border:1px solid #3b5780;background:#0b2037;color:#dbe6f7;font-size:13px;cursor:pointer}.sb-mail-fix{margin:6px 0 2px;font-size:12px;color:#f3dfa6}.sb-google{margin:8px 0 2px;min-height:0}.sb-mail-fix button{background:none;border:0;color:#f3dfa6;text-decoration:underline;font:inherit;cursor:pointer;padding:0}';
     document.head.appendChild(style);
   }
 
@@ -464,6 +466,28 @@
     input.addEventListener('input', sync);
     input.addEventListener('blur', () => { input.value = mailClean(input.value); sync(); });
     sync();
+    googleEmail(input, sync);
+  }
+  // Google Identity Services: the prompt and a small button offer the buyer's Google email. Only the email is used, to fill the field.
+  let gisLoad = null;
+  function loadGis() {
+    if (gisLoad) return gisLoad;
+    gisLoad = new Promise((ok, no) => { const t = document.createElement('script'); t.src = 'https://accounts.google.com/gsi/client'; t.async = true; t.onload = () => ok(root.google); t.onerror = no; document.head.appendChild(t); });
+    return gisLoad;
+  }
+  function jwtEmail(cred) {
+    try { const b = cred.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'); const j = JSON.parse(decodeURIComponent(escape(atob(b + '==='.slice((b.length + 3) % 4))))); return j.email_verified === false ? '' : mailClean(j.email); } catch (e) { return ''; }
+  }
+  function googleEmail(input, sync) {
+    if (!GOOGLE_CLIENT_ID || input.value) return;
+    const slot = document.createElement('div'); slot.className = 'sb-google'; input.insertAdjacentElement('afterend', slot);
+    loadGis().then(g => {
+      if (!g || !g.accounts || !document.body.contains(input)) return;
+      g.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, auto_select: false, cancel_on_tap_outside: true, use_fedcm_for_prompt: true, context: 'use',
+        callback: r => { const m = jwtEmail(r && r.credential); if (m && document.body.contains(input)) { input.value = m; sync(); slot.hidden = true; } } });
+      g.accounts.id.renderButton(slot, { type: 'standard', theme: 'outline', size: 'medium', text: 'continue_with', shape: 'pill', locale: 'ar' });
+      if (!input.value) g.accounts.id.prompt();
+    }).catch(() => { slot.remove(); });
   }
   function enhancePhone(input) {
     if (!input || input.dataset.sbPhone) return;
