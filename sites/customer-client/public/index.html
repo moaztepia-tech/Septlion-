@@ -815,6 +815,26 @@ details.opt.lv>:not(summary){margin-inline:0}
 #home .home-sign{display:block;padding-top:var(--hgap)}
 #home .home-sign i{display:block;width:36px;height:1px;background:#3d5885;margin:0 auto 6px}
 #home .home-sign span{font-size:11.5px}
+
+/* Seven-expert pass: a brighter headline accent, readable small text, an Arabic trust line,
+   and quick product buttons under the ask box. */
+#home .hero h1 em{color:#cfe0ff;text-shadow:0 0 24px #8fb4ff33}
+#home .hero h1::after{content:"";display:block;width:44px;height:2px;margin-top:8px;border-radius:2px;background:linear-gradient(90deg,#cfe0ff,#cfe0ff00)}
+#home .mast-ar{direction:rtl;justify-content:center;gap:7px;color:#c9d8ee}
+#home .mast-ar b{font:700 11px inherit;font-family:inherit;letter-spacing:0}
+#home .mast-ar i{width:3px;height:3px;border-radius:50%;background:#7f95b8}
+#home .mast-ar .dot{display:none}
+#home .ask-chips{display:flex;gap:6px;flex-wrap:wrap;min-height:30px}
+#home .ask-chips:empty{display:none}
+#home .ask-chips button{min-height:30px;padding:0 12px;border-radius:999px;border:1px solid #5d7fae;background:#12294b;color:#e6eefb;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+#home .ask-chips button:active{transform:scale(.97)}
+#home .ask-chips button:focus-visible{outline:2px solid #cfe0ff;outline-offset:2px}
+#home .step small,#home .commit p,#home .cbtn .ct small{font-size:11px}
+#home .home-sign{font-size:10.5px}
+@media(max-height:800px){#home .step small{font-size:10.5px}}
+@media(max-height:700px){#home .ask-chips button{min-height:28px;font-size:11.5px}#home .hero h1::after{display:none}}
+@media(max-width:370px){#home .hero h1::after{display:none}#home .step small{display:none}#home .step strong{font-size:11.5px}#home .commit p{font-size:10.5px;line-height:1.6}#home .cbtn .ct b{font-size:10.5px}#home .mast-ar b{font-size:10.5px}}
+@media(max-height:660px){#home .ask-chips{min-height:26px}#home .ask-chips button{min-height:26px}#home .ask{gap:4px;margin-bottom:6px}}
 </style>
 </head>
 <body>
@@ -832,11 +852,11 @@ details.opt.lv>:not(summary){margin-inline:0}
 
 <!-- الرئيسية -->
 <section class="page active" id="home" tabindex="-1" aria-label="الرئيسية">
-  <div class="mast"><span class="dot"></span><b>GLOBAL COMMERCE</b><span>EST. USA</span></div>
+  <div class="mast mast-ar"><span class="dot"></span><b>شركة أمريكية مسجلة</b><i></i><b>اعتماد مستندي</b><i></i><b>شحن CIF</b></div>
   <div class="hero">
     <div class="hero-in">
       <h1>من احتياجك<em>إلى تنفيذه.</em></h1>
-      <form class="ask" id="askForm" novalidate><label for="askInput">اكتب ما تحتاجه بكلامك</label><div class="ask-box"><textarea id="askInput" rows="2" maxlength="4000" enterkeyhint="send" placeholder="مثال: أحتاج 5 حاويات دقيق مخابز بتعبئة 50 كجم إلى كوتونو، بنين"></textarea><button class="ask-send" type="submit" aria-label="ابدأ الطلب">←</button></div><small>نسألك سؤالًا واحدًا كل مرة، ثم يصلك عرض واحد.</small></form>
+      <form class="ask" id="askForm" novalidate><label for="askInput">اكتب ما تحتاجه بكلامك</label><div class="ask-box"><textarea id="askInput" rows="2" maxlength="4000" enterkeyhint="send" placeholder="مثال: أحتاج 5 حاويات دقيق مخابز بتعبئة 50 كجم إلى كوتونو، بنين"></textarea><button class="ask-send" type="submit" aria-label="ابدأ الطلب">←</button></div><div class="ask-chips" id="askChips" aria-label="ابدأ بمنتج"></div></form>
       <div class="cta">
         <button class="cta-btn main" data-go="discover"><span class="cta-ico"><svg class="ico" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></span><span class="cta-txt"><strong>استكشف المنتجات</strong><small>ابدأ من المنتجات المعروضة</small></span><span class="arrow">←</span></button>
       </div>
@@ -1671,6 +1691,15 @@ if(PREVIEW){
   window.parent.postMessage({type:'septlion-ready'},'*');
 }else loadCatalog().then(applyData);
 /* service worker stays with /new-app/ */
+/* The ask box's example names the visitor's own port (guessed from the phone's time zone) and a real
+   product; quick buttons start a request for each catalog product with one tap. */
+(()=>{const box=document.getElementById('askInput');if(box){const c=typeof guessC==='string'?guessC:'';const port=(PORTS[c]&&PORTS[c][0]||c||'بورتسودان').split(' — ')[0];const sea='مثال: أحتاج 7 حاويات زولانا خبازو 50 كجم إلى '+port;box.placeholder=sea;
+  // Countries a mill in Egypt also reaches by truck (Sudan, Libya…) see the truck example too, in turn.
+  if(c&&LAND[c]){const land='مثال: أحتاج 7 شاحنات زولانا خبازو 50 كجم إلى '+(c==='السودان'?'الخرطوم':c);let k=0;setInterval(()=>{if(document.activeElement!==box&&!box.value)box.placeholder=(++k%2)?land:sea},4000)}}
+ const chips=document.getElementById('askChips');if(!chips)return;let tries=0;
+ const draw=()=>{const names=[...new Set((PRODUCTS||[]).map(p=>p.name))].slice(0,4);if(!names.length){if(++tries<40)setTimeout(draw,500);return}
+  chips.innerHTML=names.map(n=>`<button type="button" data-ask="${esc(n)}">${esc(n.replace(/^زولانا\s+/,''))}</button>`).join('')};
+ draw();chips.addEventListener('click',e=>{const b=e.target.closest('[data-ask]');if(b)openComposer('أحتاج '+b.dataset.ask)})})();
 window.SeptlionPage={open,closeSheets,toast,sendWA,REQ_KEY,renderOrders};
 })();
 </script>
