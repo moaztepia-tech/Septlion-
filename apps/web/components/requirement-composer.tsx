@@ -26,6 +26,8 @@ const ICONS={
   origin:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
   moq:'<path d="m3 9 4-2 4 2-4 2zM13 9l4-2 4 2-4 2zM8 15l4-2 4 2-4 2z"/>',
 };
+// Dial codes for the markets we serve: [code, name, words that identify the country, port or time zone].
+const DIAL:[string,string,string][]=[['+249','السودان','السودان|بورتسودان|سواكن|الخرطوم|Sudan|Khartoum'],['+966','السعودية','السعودية|جدة|الدمام|Saudi|Riyadh|Jeddah'],['+20','مصر','مصر|الإسكندرية|بورسعيد|Egypt|Cairo'],['+212','المغرب','المغرب|الدار البيضاء|طنجة|Morocco|Casablanca'],['+971','الإمارات','الإمارات|دبي|جبل علي|UAE|Dubai'],['+974','قطر','قطر|الدوحة|Qatar'],['+967','اليمن','اليمن|عدن|الحديدة|Yemen|Aden'],['+218','ليبيا','ليبيا|طرابلس|بنغازي|Libya|Tripoli'],['+235','تشاد','تشاد|Chad|Ndjamena'],['+211','جنوب السودان','جنوب السودان|جوبا|Juba'],['+251','إثيوبيا','إثيوبيا|Ethiopia|Addis'],['+253','جيبوتي','جيبوتي|Djibouti'],['+252','الصومال','الصومال|مقديشو|Somalia|Mogadishu'],['+255','تنزانيا','تنزانيا|دار السلام|Tanzania|Dar_es_Salaam'],['+254','كينيا','كينيا|مومباسا|Kenya|Nairobi'],['+962','الأردن','الأردن|العقبة|Jordan|Amman'],['+968','عُمان','عمان|صلالة|Oman|Muscat'],['+1','أمريكا','أمريكا|USA|America/']];
 export function RequirementComposer({reviewOnly=false}: {reviewOnly?:boolean}) {
   const [contact,setContact]=useState({name:'',company:'',email:'',phone:''}),[verifiedContact,setVerifiedContact]=useState('');
   const [lang,setLang] = useState<'ar'|'en'>('ar');
@@ -207,8 +209,15 @@ export function RequirementComposer({reviewOnly=false}: {reviewOnly?:boolean}) {
     const p=named[0],kg=kgOf(last),k=kg?p.skus.find(x=>kgOf((x.specifications?.packing||x.name).split(' · ')[0])===kg):undefined;
     setDraft(d=>applyGuidance(d,{product:p.name,...(k&&!d.data.packing?{packing:k.specifications?.packing||k.name}:{})},lang,last));
   },[hydrated,catalog,draft.messages,draft.data.product,draft.savedRequirementId,reviewOnly,lang]);
+  // WhatsApp: the country code is chosen for the buyer (from the delivery country, else the
+  // visitor's time zone), so they type only their local number; a leading 0 is dropped.
+  const dialFor=(t:string)=>DIAL.find(([,n,k])=>k.split('|').some(w=>w&&t.includes(w)))?.[0]||'';
+  const guessCode=()=>dialFor(draft.data.destination||'')||dialFor((()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone}catch{return ''}})())||'+249';
+  const split=(full:string)=>{const f=normalizePhone(full);const c=[...DIAL].sort((a,b)=>b[0].length-a[0].length).find(([c])=>f.startsWith(c))?.[0];return c?[c,f.slice(c.length)]:['',f]};
+  const [phoneCode,phoneLocal]=(()=>{const [c,l]=split(contact.phone);return contact.phone.startsWith('+')&&c?[c,l]:[guessCode(),contact.phone]})();
+  const setPhone=(code:string,local:string)=>{const l=normalizePhone(local).replace(/^\+/,'').replace(/^0+/,'');setContact(c=>({...c,phone:l?code+l:''}))};
   // Name, company, verified email and WhatsApp: where the offer is sent.
-  const contactFields=<><div className="composer-field-grid">{([['name',ar?'الاسم':'Name'],['company',ar?'الشركة':'Company'],['email',ar?'البريد الإلكتروني':'Email'],['phone',ar?'رقم واتساب مع رمز الدولة':'WhatsApp with country code']] as const).map(([key,label])=><label key={key}>{label}<DesignField><input disabled={saving} type={key==='email'?'email':key==='phone'?'tel':'text'} maxLength={key==='phone'?30:254} value={contact[key]} onChange={e=>setContact({...contact,[key]:e.target.value})}/></DesignField></label>)}</div><EmailVerification email={contact.email} onVerified={setVerifiedContact} disabled={saving}/></>;
+  const contactFields=<><div className="composer-field-grid">{([['name',ar?'الاسم':'Name'],['company',ar?'الشركة':'Company'],['email',ar?'البريد الإلكتروني':'Email']] as const).map(([key,label])=><label key={key}>{label}<DesignField><input disabled={saving} type={key==='email'?'email':'text'} maxLength={254} value={contact[key]} onChange={e=>setContact({...contact,[key]:e.target.value})}/></DesignField></label>)}<label className="composer-phone">{ar?'رقم واتساب':'WhatsApp number'}<span><select aria-label={ar?'رمز الدولة':'Country code'} disabled={saving} value={phoneCode} onChange={e=>setPhone(e.target.value,phoneLocal)}>{DIAL.map(([c,n])=><option key={c+n} value={c}>{c} {n}</option>)}</select><input disabled={saving} type="tel" inputMode="tel" dir="ltr" autoComplete="tel-national" maxLength={20} placeholder={ar?'رقمك بدون رمز الدولة':'Number without country code'} value={phoneLocal} onChange={e=>setPhone(phoneCode,e.target.value)}/></span></label></div><EmailVerification email={contact.email} onVerified={setVerifiedContact} disabled={saving}/></>;
   const canSend=hydrated&&!storageError&&ready&&!saving&&!!verifiedContact&&verifiedContact===normalizeEmail(contact.email);
   return <main className="chat-ai customer-composer" dir={ar?'rtl':'ltr'} lang={lang}>
     {/* The home page's screen frame, so the conversation sits in the same device outline. */}

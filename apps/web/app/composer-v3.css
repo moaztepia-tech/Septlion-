@@ -215,3 +215,7 @@ body:has(.customer-composer){background:radial-gradient(ellipse 110% 640px at 50
 .customer-composer .composer-contact .phone-verification button:disabled{opacity:.5}
 .customer-composer .composer-contact .phone-verification label{display:grid;gap:4px}
 .customer-composer .composer-contact h2{margin-bottom:-4px!important}
+.customer-composer .composer-phone{grid-column:1/-1}
+.customer-composer .composer-phone span{display:flex;gap:6px;direction:ltr}
+.customer-composer .composer-phone select{flex:none;width:auto;min-height:44px;padding:0 8px;background:#0b1f38;border:1px solid #3b5780;border-radius:11px;color:#fff;font:700 14px Cairo,system-ui,sans-serif}
+.customer-composer .composer-phone input{flex:1;min-width:0}
