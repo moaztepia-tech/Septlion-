@@ -876,6 +876,36 @@ details.opt.lv>:not(summary){margin-inline:0}
 #home .home-sign{font-size:10.5px}
 @media(max-height:800px){#home .step small{font-size:10.5px}}
 @media(max-height:700px){@media(max-width:370px){#home .hero h1::after{display:none}#home .step small{display:none}#home .step strong{font-size:11.5px}#home .commit p{font-size:10.5px;line-height:1.6}#home .cbtn .ct b{font-size:10.5px}#home .mast-ar b{font-size:10.5px}}}
+
+/* Expert layout: a complete first screen (headline, what we sell, the real sack, the request), then
+   the rest by scrolling. One frame (the screen); no cut card around the headline; one accent. */
+#home.active{display:block!important;overflow-y:auto!important;overflow-x:hidden!important;padding:0 18px 28px!important}
+#home.active>.hero{background:none!important;border:0!important;clip-path:none!important;box-shadow:none!important;overflow:visible!important;margin:0!important}
+#home.active>.hero::before{display:none!important}
+#home.active .hero-in{padding:22px 2px 6px!important}
+#home .hero-top{display:grid;grid-template-columns:minmax(0,1fr) 108px;gap:14px;align-items:center}
+#home.active .hero h1{font-size:34px!important;line-height:1.3!important;margin:0!important}
+#home.active .hero h1::after{display:block!important;margin-top:10px}
+#home .hero-sub{margin:10px 0 0;color:#c9d8ee;font-size:14px;line-height:1.75;font-weight:600}
+#home .hero-photo{margin:0;width:108px;aspect-ratio:3/4;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 14px 34px #0006}
+#home .hero-photo img{width:100%;height:100%;object-fit:contain;padding:6px;box-sizing:border-box;display:block}
+#home.active .ask{margin-top:24px!important}
+#home.active .ask label{font-size:13px!important;margin-bottom:8px}
+#home.active .cta{margin:14px 0 0!important;display:flex;justify-content:flex-start}
+#home .browse-link{background:none;border:0;padding:6px 0;color:#cfe0ff;font:700 14px Cairo,system-ui,sans-serif;cursor:pointer}
+#home .browse-link span{display:inline-block;margin-inline-start:4px}
+#home.active>.way{margin-top:44px!important;padding-top:28px;border-top:1px solid #1d355c}
+#home.active>.commit{margin-top:36px!important}
+#home.active>.contact{margin-top:32px!important}
+#home.active>.home-sign{margin-top:36px!important;padding-top:0!important}
+#home.active .steps .step strong{font-size:14px!important;white-space:normal!important}
+#home.active .steps .step small{font-size:12.5px!important;display:block!important}
+#home.active .commit strong{font-size:17px!important}
+#home.active .commit p{font-size:13.5px!important;display:block!important}
+#home.active .contact .cbtn .ct b{font-size:13px!important}
+#home.active .home-sign span{display:block!important;font-size:12px!important}
+#home.active .home-sign i{display:block!important}
+@media(max-width:370px){#home .hero-top{grid-template-columns:minmax(0,1fr) 92px}#home .hero-photo{width:92px}#home.active .hero h1{font-size:29px!important}#home.active .contact .cbtn .ct b{font-size:11.5px!important}}
 </style>
 </head>
 <body>
@@ -895,10 +925,10 @@ details.opt.lv>:not(summary){margin-inline:0}
 <section class="page active" id="home" tabindex="-1" aria-label="الرئيسية">
   <div class="hero">
     <div class="hero-in">
-      <h1>من احتياجك<em>إلى تنفيذه.</em></h1>
+      <div class="hero-top"><div><h1>من احتياجك<em>إلى تنفيذه.</em></h1><p class="hero-sub">دقيق القمح زولانا، توريد بالحاويات إلى موانئ أفريقيا والخليج.</p></div><figure class="hero-photo" id="heroPhoto" hidden></figure></div>
       <form class="ask" id="askForm" novalidate><label for="askInput">اكتب ما تحتاجه بكلامك</label><div class="ask-box"><textarea id="askInput" rows="2" maxlength="4000" enterkeyhint="send" placeholder="مثال: أحتاج 5 حاويات دقيق مخابز بتعبئة 50 كجم إلى كوتونو، بنين"></textarea><button class="ask-send" type="submit" aria-label="ابدأ الطلب">←</button></div></form>
       <div class="cta">
-        <button class="cta-btn main" data-go="discover"><span class="cta-ico"><svg class="ico" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></span><span class="cta-txt"><strong>استكشف المنتجات</strong><small>ابدأ من المنتجات المعروضة</small></span><span class="arrow">←</span></button>
+        <button class="browse-link" data-go="discover">أو تصفّح المنتجات <span aria-hidden="true">←</span></button>
       </div>
     </div>
   </div>
@@ -1688,8 +1718,10 @@ function normalize(d){
   const so=n=>{const i=sOrd.indexOf(n);return i<0?999:i},bo=(c,n)=>{const i=(subOrd[c]||[]).indexOf(n);return i<0?999:i};
   return list.map((p,i)=>({p,i})).sort((a,b)=>so(a.p.cat)-so(b.p.cat)||bo(a.p.cat,a.p.sub)-bo(b.p.cat,b.p.sub)||a.i-b.i).map(x=>x.p);
 }
+// The home photo: the real Zollana sack from the catalog (خبازو first), hidden if there is none.
+function renderHeroPhoto(){const el=document.getElementById('heroPhoto');if(!el)return;const p=PRODUCTS.find(p=>/خبازو/.test(p.name)&&p.imgs&&p.imgs[0])||PRODUCTS.find(p=>p.imgs&&p.imgs[0]);if(!p){el.hidden=true;return}el.innerHTML=`<img src="${esc(p.imgs[0])}" alt="${esc(p.name)}" decoding="async">`;el.hidden=false}
 function applyData(d){
-  PRODUCTS=normalize(d);hayCache.clear();buildVocab();
+  PRODUCTS=normalize(d);hayCache.clear();buildVocab();renderHeroPhoto();
   S.q='';S.cat=S.sub=S.brand=S.size='الكل';$('#q').value='';syncBtns('');
   renderFeed();
 }
