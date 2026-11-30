@@ -428,7 +428,7 @@
   function ensureStyle() {
     if (styled) return; styled = true;
     const style = document.createElement('style');
-    style.textContent = '#sbVerify .sheet-body{padding-bottom:18px}#sbVerify .sb-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}#sbVerify .sb-seg{display:flex;gap:8px;flex-wrap:wrap}#sbVerify .sb-seg label{flex:1;min-width:72px;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:1px solid #3b5780;border-radius:11px;background:#0b2037;font-size:13px;cursor:pointer}#sbVerify .sb-seg input{accent-color:#b9cde3}#sbVerify .sb-seg label:has(input:checked){border-color:#b9cde3;background:#162d4d}#sbVerify .sb-code{letter-spacing:.4em;text-align:center;font-size:22px;direction:ltr}#sbVerify .sb-alt{display:block;margin:12px auto 0;background:none;border:0;color:var(--sky,#9db3d6);font-size:13px;text-decoration:underline;cursor:pointer}#sbVerify .err{margin-top:10px;font-size:12px}#sbVerify .sb-ok{font-size:13px;color:#cfe3c9;margin-top:10px}' + '.sb-phone{display:flex;gap:8px;direction:ltr}.sb-cc{position:relative;flex:0 0 auto;min-width:104px;display:flex;align-items:center;justify-content:center;gap:6px;min-height:50px;padding:0 12px;background:#0b2037;border:1px solid #3b5780;border-radius:11px;font-size:16px;font-variant-numeric:tabular-nums}.sb-cc:focus-within{border-color:#c1d6ff;box-shadow:0 0 0 3px #8fa6d62e}.sb-cc .sb-flag{font-size:20px;line-height:1}.sb-cc .sb-chev{opacity:.7;font-size:11px}.sb-cc select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}.sb-phone .sb-num{flex:1;min-width:0;letter-spacing:.04em;font-variant-numeric:tabular-nums}.sb-phone .sb-num[aria-invalid=true]{border-color:#e58b8b}.sb-phone-ok{position:absolute;inset-inline-end:12px;top:50%;transform:translateY(-50%);color:#9fd49a;font-size:16px;pointer-events:none;opacity:0;transition:opacity .2s}.sb-numwrap{position:relative;flex:1;min-width:0;display:flex}.sb-numwrap.ok .sb-phone-ok{opacity:1}.sb-phone-hint{margin:6px 0 4px;font-size:12px;color:#9db3d6}.sb-phone-hint.bad{color:#f0a3a3}';
+    style.textContent = '#sbVerify .sheet-body{padding-bottom:18px}#sbVerify .sb-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}#sbVerify .sb-seg{display:flex;gap:8px;flex-wrap:wrap}#sbVerify .sb-seg label{flex:1;min-width:72px;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:1px solid #3b5780;border-radius:11px;background:#0b2037;font-size:13px;cursor:pointer}#sbVerify .sb-seg input{accent-color:#b9cde3}#sbVerify .sb-seg label:has(input:checked){border-color:#b9cde3;background:#162d4d}#sbVerify .sb-code{letter-spacing:.4em;text-align:center;font-size:22px;direction:ltr}#sbVerify .sb-alt{display:block;margin:12px auto 0;background:none;border:0;color:var(--sky,#9db3d6);font-size:13px;text-decoration:underline;cursor:pointer}#sbVerify .err{margin-top:10px;font-size:12px}#sbVerify .sb-ok{font-size:13px;color:#cfe3c9;margin-top:10px}' + '.sb-phone{display:flex;gap:8px;direction:ltr}.sb-cc{position:relative;flex:0 0 auto;min-width:104px;display:flex;align-items:center;justify-content:center;gap:6px;min-height:50px;padding:0 12px;background:#0b2037;border:1px solid #3b5780;border-radius:11px;font-size:16px;font-variant-numeric:tabular-nums}.sb-cc:focus-within{border-color:#c1d6ff;box-shadow:0 0 0 3px #8fa6d62e}.sb-cc .sb-flag{font-size:20px;line-height:1}.sb-cc .sb-chev{opacity:.7;font-size:11px}.sb-cc select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}.sb-phone .sb-num{flex:1;min-width:0;letter-spacing:.04em;font-variant-numeric:tabular-nums}.sb-phone .sb-num[aria-invalid=true]{border-color:#e58b8b}.sb-phone-ok{position:absolute;inset-inline-end:12px;top:50%;transform:translateY(-50%);color:#9fd49a;font-size:16px;pointer-events:none;opacity:0;transition:opacity .2s}.sb-numwrap{position:relative;flex:1;min-width:0;display:flex}.sb-numwrap.ok .sb-phone-ok{opacity:1}.sb-phone-hint{margin:6px 0 4px;font-size:12px;color:#9db3d6}.sb-phone-hint.bad{color:#f0a3a3}' + '.sb-mail-chips{display:flex;gap:6px;flex-wrap:wrap;direction:ltr;margin:6px 0 2px}.sb-mail-chips button{min-height:34px;padding:0 12px;border-radius:99px;border:1px solid #3b5780;background:#0b2037;color:#dbe6f7;font-size:13px;cursor:pointer}.sb-mail-fix{margin:6px 0 2px;font-size:12px;color:#f3dfa6}.sb-mail-fix button{background:none;border:0;color:#f3dfa6;text-decoration:underline;font:inherit;cursor:pointer;padding:0}';
     document.head.appendChild(style);
   }
 
@@ -437,6 +437,34 @@
    * the local number. The original input stays (hidden) and always holds the
    * full number, so the code that reads it does not change.
    */
+  // Email: optional, typed in as few taps as possible. Domain chips complete it; common typos get a one-tap fix.
+  const MAIL_DOMAINS = ['gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com'];
+  const MAIL_TYPOS = { 'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gamil.com': 'gmail.com', 'gmail.co': 'gmail.com', 'gmail.con': 'gmail.com', 'gmal.com': 'gmail.com', 'gnail.com': 'gmail.com', 'yaho.com': 'yahoo.com', 'yahoo.co': 'yahoo.com', 'yahoo.con': 'yahoo.com', 'hotmial.com': 'hotmail.com', 'hotmai.com': 'hotmail.com', 'hotmail.co': 'hotmail.com', 'hotmail.con': 'hotmail.com', 'outlok.com': 'outlook.com', 'outlook.co': 'outlook.com' };
+  function mailClean(v) { return String(v || '').replace(/\s+/g, '').replace(/[＠]/g, '@').toLowerCase(); }
+  function mailTypoFix(v) { const m = /^([^@]+)@(.+)$/.exec(v); return m && MAIL_TYPOS[m[2]] ? m[1] + '@' + MAIL_TYPOS[m[2]] : ''; }
+  function enhanceEmail(input) {
+    if (!input || input.dataset.sbMail) return; input.dataset.sbMail = '1';
+    input.setAttribute('autocapitalize', 'off'); input.setAttribute('autocorrect', 'off'); input.setAttribute('spellcheck', 'false');
+    const chips = document.createElement('div'); chips.className = 'sb-mail-chips'; chips.hidden = true;
+    const fix = document.createElement('p'); fix.className = 'sb-mail-fix'; fix.hidden = true; fix.setAttribute('aria-live', 'polite');
+    input.insertAdjacentElement('afterend', fix); input.insertAdjacentElement('afterend', chips);
+    function sync() {
+      const v = mailClean(input.value), at = v.indexOf('@');
+      const user = at < 0 ? v : v.slice(0, at), dom = at < 0 ? '' : v.slice(at + 1);
+      const list = user && !/\./.test(dom) ? MAIL_DOMAINS.filter(d => d.startsWith(dom) && d !== dom) : [];
+      chips.innerHTML = list.map(d => '<button type="button" data-mail="' + escH(user + '@' + d) + '">@' + escH(d) + '</button>').join('');
+      chips.hidden = !list.length;
+      const f = mailTypoFix(v);
+      fix.innerHTML = f ? 'هل تقصد <button type="button" data-mail="' + escH(f) + '" dir="ltr">' + escH(f) + '</button>؟' : '';
+      fix.hidden = !f;
+    }
+    function pick(e) { const b = e.target.closest('[data-mail]'); if (!b) return; input.value = b.dataset.mail; sync(); input.focus(); }
+    // Keep focus in the field while a chip is pressed, so blur does not redraw the chips before the click lands.
+    [chips, fix].forEach(el => { el.addEventListener('pointerdown', e => e.preventDefault()); el.addEventListener('mousedown', e => e.preventDefault()); el.addEventListener('click', pick); });
+    input.addEventListener('input', sync);
+    input.addEventListener('blur', () => { input.value = mailClean(input.value); sync(); });
+    sync();
+  }
   function enhancePhone(input) {
     if (!input || input.dataset.sbPhone) return;
     input.dataset.sbPhone = '1'; ensureStyle();
@@ -520,16 +548,15 @@
     if (step === 'contact') {
       h += '<p class="hint">يصل طلبك مباشرة إلى فريق سبتليون. نرد عليك عبر واتساب ' + REPLY_TIME + '، ونرسل عرض السعر الرسمي على بريدك أيضاً إن كتبته.</p>';
       h += field('sbName', 'الاسم', 'autocomplete="name" required', saved.name);
-      h += field('sbCompany', 'الشركة <small>أو اسمك إن لم تكن شركة</small>', 'autocomplete="organization" required', x.company || saved.company);
       h += field('sbWa', 'رقم واتساب', 'type="tel" inputmode="tel" dir="ltr" autocomplete="tel" required', x.phone || saved.whatsapp);
-      h += field('sbEmail', 'البريد الإلكتروني <small>اختياري</small>', 'type="email" inputmode="email" dir="ltr" autocomplete="email" placeholder="name@company.com"', saved.email);
+      h += field('sbCompany', 'الشركة <small>أو اسمك إن لم تكن شركة</small>', 'autocomplete="organization" required', x.company || saved.company);
+      h += field('sbEmail', 'البريد الإلكتروني <small>اختياري</small>', 'type="email" inputmode="email" dir="ltr" autocomplete="email" enterkeyhint="send" placeholder="name@gmail.com"', saved.email);
       if (need.includes('destination')) h += field('sbDest', 'بلد أو مدينة التسليم', 'autocomplete="off" required', '');
       if (need.includes('quantity')) h += '<div class="sb-row">' + field('sbAmount', 'الكمية', 'inputmode="decimal" dir="ltr" required', '') + '<div class="field"><label for="sbUnit">الوحدة</label><select class="input" id="sbUnit"><option value="FCL">حاوية</option><option value="MT">طن</option><option value="KG">كجم</option></select></div></div>';
       if (need.includes('incoterm')) h += seg('sbInco', 'التسليم', [['CIF', 'CIF · إلى ميناء الوصول'], ['CFR', 'CFR'], ['FOB', 'FOB · من ميناء الشحن']], saved.incoterm || 'CIF');
       if (need.includes('payment')) h += seg('sbPay', 'الدفع', [['LC', 'اعتماد مستندي'], ['TT', 'تحويل بنكي'], ['OTHER', 'نتفق لاحقًا']], saved.payment || 'OTHER');
       h += '<p class="err" id="sbErr" role="alert">' + escH(message || '') + '</p>';
       h += '<button class="btn btn-primary" type="submit" style="margin-top:14px">أرسل الطلب <span class="arrow">←</span></button>';
-      h += '<p class="sb-privacy">نستخدم بياناتك للرد على طلبك فقط، ولا نشاركها مع أي جهة خارج سبتليون.</p>';
     } else {
       h += '<p class="hint">أرسلنا رمزًا إلى <b dir="ltr">' + escH(api._pending.contact.email) + '</b>. اكتبه هنا. قد يصل إلى مجلد الرسائل غير المرغوبة.</p>';
       h += field('sbCode', 'رمز التحقق', 'class="input sb-code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required', '');
@@ -540,6 +567,7 @@
     h += '<button class="sb-alt" type="button" data-sb="wa"' + (message ? '' : ' hidden') + '>أو أرسل الطلب عبر واتساب</button>'; // only after a failure
     f.innerHTML = h;
     enhancePhone(f.querySelector('#sbWa'));
+    enhanceEmail(f.querySelector('#sbEmail'));
   }
   const val = id => { const el = sheet.querySelector('#' + id); return el ? el.value : ''; };
   const radio = name => { const el = sheet.querySelector('input[name="' + name + '"]:checked'); return el ? el.value : ''; };
@@ -552,7 +580,7 @@
     showErr(''); busy(true);
     try {
       if (step === 'contact') {
-        const contact = { name: val('sbName'), company: val('sbCompany'), whatsapp: val('sbWa'), email: val('sbEmail') };
+        const contact = { name: val('sbName'), company: val('sbCompany'), whatsapp: val('sbWa'), email: mailClean(val('sbEmail')) };
         const extra = { destination: val('sbDest'), amount: val('sbAmount'), unit: val('sbUnit'), incoterm: radio('sbInco'), payment: radio('sbPay') };
         const intake = buildIntake(current, contact, extra); // validates before anything is sent
         store.set('septlion.bridge.contact', { countryIso: (store.get('septlion.bridge.contact', {}) || {}).countryIso, name: contact.name, company: contact.company, whatsapp: contact.whatsapp, email: contact.email.trim().toLowerCase(), incoterm: extra.incoterm, payment: extra.payment });
