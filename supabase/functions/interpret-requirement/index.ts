@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import Anthropic from "npm:@anthropic-ai/sdk@1.6.0";
-import { type Context, GEMINI_MODEL, buildGeminiRequest, buildRequest, cleanContext, createRateLimiter, interpretGeminiResponse, interpretResponse, validInput } from "./interpret.ts";
+import { type Context, GEMINI_MODEL, buildGeminiRequest, catalogSummary, buildRequest, cleanContext, createRateLimiter, interpretGeminiResponse, interpretResponse, validInput } from "./interpret.ts";
 
 // Optional AI guidance for the public request composer. The browser's local parser stays
 // authoritative: any failure here returns no result and the buyer keeps the local answer.
@@ -16,12 +16,25 @@ const client = apiKey ? new Anthropic({ apiKey, timeout: 12000, maxRetries: 1 })
 const geminiKey = Deno.env.get("GEMINI_API_KEY") || "";
 const geminiModel = (Deno.env.get("GEMINI_MODEL") || GEMINI_MODEL).replace(/[^a-z0-9.\-]/gi, "");
 
+// The public catalog, read from trade-api and kept for 10 minutes, so the reader knows what SEPTLION offers.
+let catalogCache = { text: "", until: 0 };
+async function catalog() {
+  if (Date.now() < catalogCache.until) return catalogCache.text;
+  try {
+    const base = Deno.env.get("SUPABASE_URL") || "", key = Deno.env.get("SUPABASE_ANON_KEY") || "";
+    const res = await fetch(`${base}/functions/v1/trade-api`, { method: "POST", headers: { "Content-Type": "application/json", apikey: key }, body: JSON.stringify({ action: "catalog.public" }), signal: AbortSignal.timeout(3000) });
+    const body = res.ok ? await res.json() : null;
+    catalogCache = { text: catalogSummary(body?.items), until: Date.now() + 600000 };
+  } catch { catalogCache = { text: catalogCache.text, until: Date.now() + 60000 }; }
+  return catalogCache.text;
+}
+
 async function askGemini(text: string, context: Context) {
   const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": geminiKey },
-    body: JSON.stringify(buildGeminiRequest(text, context)),
-    signal: AbortSignal.timeout(12000),
+    body: JSON.stringify(buildGeminiRequest(text, context, await catalog())),
+    signal: AbortSignal.timeout(20000),
   });
   if (!res.ok) { console.error("[Septlion interpreter] Gemini status:", res.status); return null; }
   return interpretGeminiResponse(await res.json());

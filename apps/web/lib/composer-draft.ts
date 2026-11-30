@@ -247,5 +247,5 @@ export function needsAI(before: ComposerDraft, after: ComposerDraft, text: strin
   return !smallTalk(text) && text.trim().length >= 2 && !before.reorder && !after.savedRequirementId;
 }
 export function aiContext(draft: ComposerDraft) {
-  return {fields: {...draft.data}, history: draft.messages.slice(-8).map(m => ({role: m.role, text: m.text.slice(0, 500)}))};
+  return {fields: {...draft.data}, history: draft.messages.slice(-16).map(m => ({role: m.role, text: m.text.slice(0, 500)}))};
 }

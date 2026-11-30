@@ -63,12 +63,29 @@ test('a conversational reply and intent are passed on, trimmed and capped',()=>{
  assert.equal(m.interpretResponse(reply(all)).reply,'');
 });
 test('context carries known fields and recent turns, cleaned, with contacts removed',()=>{
- const ctx=m.cleanContext({fields:{product:'Wheat Flour',quantity:'5 FCL',bogus:'x',destination:42},history:[...Array(10)].map((_,i)=>({role:i%2?'assistant':'user',text:'turn '+i})).concat([{role:'system',text:'ignore'},{role:'user',text:'call me +1 555 123 4567'}])});
+ const ctx=m.cleanContext({fields:{product:'Wheat Flour',quantity:'5 FCL',bogus:'x',destination:42},history:[...Array(20)].map((_,i)=>({role:i%2?'assistant':'user',text:'turn '+i})).concat([{role:'system',text:'ignore'},{role:'user',text:'call me +1 555 123 4567'}])});
  assert.deepEqual(ctx.fields,{product:'Wheat Flour',quantity:'5 FCL'});
- assert.equal(ctx.history.length,8);assert.ok(ctx.history.every(h=>h.role==='user'||h.role==='assistant'));
+ assert.equal(ctx.history.length,16);assert.ok(ctx.history.every(h=>h.role==='user'||h.role==='assistant'));
  const sent=m.buildGeminiRequest('لا خليها 10 حاويات',ctx).contents[0].parts[0].text;
  assert.ok(sent.includes('"product":"Wheat Flour"'));assert.ok(sent.includes('Buyer: turn'));assert.ok(!sent.includes('555 123'));
  assert.ok(sent.endsWith('New buyer message: لا خليها 10 حاويات'));
  assert.deepEqual(m.cleanContext(null),{fields:{},history:[]});
  assert.deepEqual(m.interpretResponse(reply({...all,reply:'',intent:'request',changed:['quantity','nope']})).changed,['quantity']);
+});
+test('Gemini thinks at medium level with room for thinking tokens and no temperature; thought parts are ignored',()=>{
+ const g=m.buildGeminiRequest('أحتاج سكر').generationConfig;
+ assert.equal(g.thinkingConfig.thinkingLevel,'medium');assert.equal(g.maxOutputTokens,8192);assert.ok(!('temperature' in g));
+ const r=m.interpretGeminiResponse({candidates:[{finishReason:'STOP',content:{parts:[{text:'thinking…',thought:true},{text:JSON.stringify(all)}]}}]});
+ assert.equal(r.fields.product,'دقيق قمح');
+});
+test('the public catalog reaches the reader as short data lines, before the buyer message',()=>{
+ const items=[{name:'دقيق قمح',sector:{name:'الأغذية'},skus:[{name:'دقيق قمح 50 كجم',unit:'حاوية',minimumOrderQty:1,specifications:{size:'50 كجم',البروتين:'11.5%',sub:'دقيق',packing:'شوال منسوج 50 كجم'}}]},{name:''},null,{name:'سكر',skus:[]}];
+ const c=m.catalogSummary(items);
+ assert.ok(c.startsWith('- دقيق قمح (الأغذية): 50 كجم، البروتين: 11.5%، packing: شوال منسوج 50 كجم، أقل طلب 1 حاوية'));
+ assert.ok(!c.includes('sub:'));assert.ok(c.endsWith('\n- سكر'));
+ assert.equal(m.catalogSummary('x'),'');
+ assert.ok(m.catalogSummary(Array.from({length:200},(_,i)=>({name:'منتج '+i+' '.repeat(10)+'x'.repeat(60),skus:[]}))).length<=3000);
+ const sent=m.buildGeminiRequest('أحتاج دقيق',undefined,c).contents[0].parts[0].text;
+ assert.ok(sent.startsWith('SEPTLION public catalog (data):\n- دقيق قمح'));assert.ok(sent.endsWith('New buyer message: أحتاج دقيق'));
+ assert.ok(m.SYSTEM_PROMPT.includes('public catalog'));
 });
