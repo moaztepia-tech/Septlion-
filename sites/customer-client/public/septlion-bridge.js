@@ -340,7 +340,7 @@
   const page = () => root.SeptlionPage || {};
   // Reply promise shown to the buyer (expert council; founder's choice), and the official
   // WhatsApp Business number (empty until the founder gives it: the button stays hidden).
-  const REPLY_TIME = 'خلال 4 ساعات عمل', QUOTE_TIME = 'خلال يوم عمل', WORK_HOURS = 'الأحد–الخميس، بتوقيت القاهرة', OFFICIAL_WA = '';
+  const REPLY_TIME = 'خلال 4 ساعات عمل', QUOTE_TIME = 'خلال يوم عمل', WORK_HOURS = 'الأحد–الخميس، بتوقيت القاهرة', OFFICIAL_WA = '249123667759';
   const escH = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const headers = token => Object.assign({ 'Content-Type': 'application/json', apikey: SUPABASE_KEY }, token ? { Authorization: 'Bearer ' + token } : {});
   const body = async r => { try { return await r.json(); } catch (e) { return null; } };
@@ -645,7 +645,7 @@
         '<ol class="dsteps"><li>يراجع فريقنا الكمية والوجهة والشروط.</li><li>نرسل لك عرض السعر الرسمي مع مدة صلاحيته.</li><li>بعد موافقتك نصدر الفاتورة المبدئية ونحدد مواعيد الشحن.</li></ol>' +
         (rfqId ? '<div class="dfollow"><p class="fok">✓ طلبك محفوظ في حسابك، وتتابع مراحله من «طلباتي».</p><a class="btn btn-ghost" href="/request?id=' + encodeURIComponent(rfqId) + '">افتح طلبك في المنصة</a></div>' : /^\+[1-9]\d{7,14}$/.test(e164(wa)) ? '<div class="dfollow" id="dFollow"></div>' : '') +
         '<p class="dwarn"><b>للأمان:</b> لن نغيّر بياناتنا البنكية أبداً عبر واتساب أو البريد. بيانات الدفع تصلك فقط في الفاتورة المبدئية الرسمية، واتصل بنا للتأكد قبل أي تحويل.</p>' +
-        (OFFICIAL_WA ? '<a class="btn btn-primary" target="_blank" rel="noopener" href="https://wa.me/' + OFFICIAL_WA + '?text=' + encodeURIComponent('مرحباً، رقم طلبي ' + (ref || '')) + '">راسلنا على واتساب الآن</a><button type="button" class="btn btn-ghost" data-go="orders">طلباتي</button>' : '<button type="button" class="btn btn-primary" data-go="orders" style="margin-top:12px">طلباتي</button>') +
+        (OFFICIAL_WA ? '<a class="btn btn-primary" target="_blank" rel="noopener" href="https://wa.me/' + OFFICIAL_WA + '?text=' + encodeURIComponent('مرحباً، رقم طلبي ' + (ref || '')) + '" style="text-decoration:none">راسلنا على واتساب <bdi dir="ltr">+249 123 667 759</bdi></a><button type="button" class="btn btn-ghost" data-go="orders">طلباتي</button>' : '<button type="button" class="btn btn-primary" data-go="orders" style="margin-top:12px">طلباتي</button>') +
         '<button type="button" class="btn btn-ghost" data-go="home">تصفح أصنافاً أخرى</button></div>';
       const cp = box.querySelector('.dcopy');
       if (cp) cp.addEventListener('click', () => { try { navigator.clipboard.writeText(cp.dataset.copy); cp.textContent = 'تم النسخ'; } catch (e) { /* no clipboard */ } });
