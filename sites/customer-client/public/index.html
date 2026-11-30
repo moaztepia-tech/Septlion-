@@ -56,7 +56,27 @@
 #home .contact .cbtn .ci{width:30px!important;height:30px!important;background:#16325c!important;color:#cfe0ff!important;border:0!important}
 #home .contact .cbtn .go{display:none!important}
 #home .steps .step,#home .contact .cbtn{border-radius:0!important}
-#home .commit{margin-block:auto!important}
+
+/* Ordered home: one right edge for all text (the hero's inner edge), equal spacing between the
+   blocks under the hero, and one type scale: titles 14px, body 12px. */
+#home>.way,#home>.commit,#home>.contact,#home>.home-sign{margin-top:auto!important;margin-bottom:0!important}
+#home>.home-sign{padding-top:0!important}
+#home .steps{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:0!important}
+#home .steps .step{display:block!important;padding:0 8px!important;text-align:start;min-width:0}
+#home .steps .step:first-child{padding-inline-start:19px!important}
+#home .steps .step b{display:block;font-size:11px!important;margin-bottom:2px}
+#home .steps .step strong{display:block;font-size:13px!important;line-height:1.5;white-space:nowrap}
+#home .steps .step small{display:block;font-size:11.5px!important;line-height:1.6;color:#a9bce3!important}
+#home .commit{display:block!important;padding:0 19px!important;text-align:start!important}
+#home .commit strong{display:block;font-size:14px!important;line-height:1.6}
+#home .commit strong::after{content:"";display:block;width:36px;height:2px;margin:6px 0 6px;border-radius:2px;background:linear-gradient(90deg,#cfe0ff,#cfe0ff00)}
+#home .commit p{margin:0;font-size:12px!important;line-height:1.7}
+#home .contact{display:grid!important;grid-template-columns:1fr 1fr;padding:0 7px!important}
+#home .contact .cbtn{justify-content:flex-start!important;gap:8px!important;padding:2px 12px!important}
+#home .contact .cbtn .ct small{font-size:11px!important}
+#home .contact .cbtn .ct b{font-size:12px!important}
+#home .contact .cbtn:last-child{padding-inline-end:4px!important}
+@media(max-width:370px){#home .steps .step strong{font-size:12px!important}#home .steps .step{padding:0 6px!important}#home .contact .cbtn .ct b{font-size:11px!important}#home .contact .cbtn{padding:2px 6px!important;gap:6px!important}#home .contact .cbtn .ci{width:26px!important;height:26px!important}}
 </style>
 <style>
 /* =========================================================
