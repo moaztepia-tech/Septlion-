@@ -156,11 +156,14 @@ export function RequirementComposer({reviewOnly=false}: {reviewOnly?:boolean}) {
   // The same facts as the product card on «اكتشف», for the pack the buyer picked (or the first):
   // brand, grade or protein, origin, certificate, trade terms, payment, the pack, and the minimum
   // load on its own full line ("أقل طلب: حاوية 20 قدماً · 450 شوالاً · 22.5 طن"). Nothing is cut short.
+  // The SKU of the pack the buyer named: the exact label, or the same weight («50 كجم» → «شوال منسوج 50 كجم»).
+  const kgOf=(t='')=>(t.replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).match(/(\d+(?:\.\d+)?)\s*(?:كجم|كغ|كيلو|kg)/i)||[])[1]||'';
+  const skuFor=(p:typeof catalog[number],packing=draft.data.packing||'')=>{if(!packing)return undefined;const label=(k:typeof p.skus[number])=>k.specifications?.packing||k.name;return p.skus.find(k=>label(k)===packing)||(kgOf(packing)?p.skus.find(k=>kgOf(label(k).split(' · ')[0])===kgOf(packing)):undefined)};
   // The photo of the pack the buyer picked, else the product's first photo.
-  const imageOf=(p:typeof catalog[number])=>(p.skus.find(k=>(k.specifications?.packing||k.name)===draft.data.packing)?.media||[]).filter(m=>m.type==='IMAGE'&&/^https:\/\//.test(m.url)).sort((a,b)=>a.sortOrder-b.sortOrder)[0]?.url||p.image;
+  const imageOf=(p:typeof catalog[number])=>(skuFor(p)?.media||[]).filter(m=>m.type==='IMAGE'&&/^https:\/\//.test(m.url)).sort((a,b)=>a.sortOrder-b.sortOrder)[0]?.url||p.image;
   const factsOf=(p:typeof catalog[number])=>{
     const facts:{ic:keyof typeof ICONS;v:string;wide?:boolean}[]=[];
-    const sku=p.skus.find(k=>(k.specifications?.packing||k.name)===draft.data.packing)||p.skus[0];
+    const sku=skuFor(p)||p.skus[0];
     const spec=(sku?.specifications||{}) as Record<string,unknown>;
     const val=(k:string)=>typeof spec[k]==='string'?String(spec[k]).trim():'';
     const brand=val('brand')||(p.description||'').match(/(?:^|\s)(?:من|from)\s+([A-Z][A-Z0-9&\- ]{1,30}[A-Z0-9])/)?.[1]||'';
@@ -184,6 +187,15 @@ export function RequirementComposer({reviewOnly=false}: {reviewOnly?:boolean}) {
     if(load)facts.push({ic:'moq',v:(ar?'أقل طلب: ':'Minimum: ')+load,wide:true});
     return facts;
   };
+  // A catalog product the buyer names in full («زولانا خبازو») fills the product, and the pack weight
+  // they gave picks its pack, as the AI would; the next question follows. Nothing is overwritten.
+  useEffect(()=>{
+    if(!hydrated||reviewOnly||draft.savedRequirementId||draft.data.product||!catalog.length)return;
+    const last=draft.messages.filter(m=>m.role==='user').at(-1)?.text||'';if(!last||draft.messages.at(-1)?.role!=='assistant')return;
+    const named=catalog.filter(p=>last.includes(p.name));if(named.length!==1)return;
+    const p=named[0],kg=kgOf(last),k=kg?p.skus.find(x=>kgOf((x.specifications?.packing||x.name).split(' · ')[0])===kg):undefined;
+    setDraft(d=>applyGuidance(d,{product:p.name,...(k&&!d.data.packing?{packing:k.specifications?.packing||k.name}:{})},lang,last));
+  },[hydrated,catalog,draft.messages,draft.data.product,draft.savedRequirementId,reviewOnly,lang]);
   return <main className="chat-ai customer-composer" dir={ar?'rtl':'ltr'} lang={lang}>
     <header className="composer-top">
       <a href="/" className="composer-brand" aria-label={ar?'سبتليون — الرئيسية':'Septlion — Home'}><SeptlionSymbol/></a>
@@ -202,7 +214,7 @@ export function RequirementComposer({reviewOnly=false}: {reviewOnly?:boolean}) {
         </div>}
         <span className="sr-only" aria-live="polite">{lastReply}</span>
         {choices.length>0&&<div className="composer-choices" role="group" aria-label={ar?'اختر النوع':'Choose the type'}><small>{ar?'لدينا '+choices.length+' أنواع، اختر ما يناسبك':choices.length+' types available, choose one'}</small>{choices.map(p=><button key={p.id} type="button" disabled={saving||!!draft.savedRequirementId} onClick={()=>pick(p.name)}>{p.image?<img src={p.image} alt="" loading="lazy"/>:<span className="ph" aria-hidden="true"><SeptlionSymbol/></span>}<span><b>{p.name}</b>{p.description&&<em>{productKind(p.description)}</em>}</span><i aria-hidden="true">‹</i></button>)}</div>}
-        {shown.map(p=>{const facts=factsOf(p);return <article key={p.id} className="composer-product" aria-label={p.name}><header><h2>{p.name}</h2><span className="composer-price"><small>{ar?'السعر':'Price'}</small><b>{ar?'حسب العرض':'On offer'}</b></span></header>{p.description&&<p>{productKind(p.description)}</p>}{packsOf(p).length>0&&<div className="composer-packs" role="group" aria-label={ar?'التعبئة':'Pack size'}><small>{ar?'التعبئة':'Pack size'}</small>{packsOf(p).map(x=><button key={x} type="button" aria-pressed={draft.data.packing===x} disabled={saving||!!draft.savedRequirementId} onClick={()=>pickPack(x,p.name)}>{x}</button>)}</div>}{facts.length>0&&<ul>{facts.map(f=><li key={f.ic+f.v} className={f.wide?'wide':undefined}><svg viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML={{__html:ICONS[f.ic]}}/><span dir="auto">{f.v}</span></li>)}</ul>}{imageOf(p)&&<div className="composer-product-photo"><img src={imageOf(p)} alt={p.name} loading="lazy"/></div>}</article>})}
+        {shown.map(p=>{const facts=factsOf(p);return <article key={p.id} className="composer-product" aria-label={p.name}><header><h2>{p.name}</h2><span className="composer-price"><small>{ar?'السعر':'Price'}</small><b>{ar?'حسب العرض':'On offer'}</b></span></header>{p.description&&<p>{productKind(p.description)}</p>}{packsOf(p).length>0&&<div className="composer-packs" role="group" aria-label={ar?'التعبئة':'Pack size'}><small>{ar?'التعبئة':'Pack size'}</small>{packsOf(p).map(x=><button key={x} type="button" aria-pressed={(skuFor(p)?.specifications?.packing||skuFor(p)?.name)===x} disabled={saving||!!draft.savedRequirementId} onClick={()=>pickPack(x,p.name)}>{x}</button>)}</div>}{facts.length>0&&<ul>{facts.map(f=><li key={f.ic+f.v} className={f.wide?'wide':undefined}><svg viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML={{__html:ICONS[f.ic]}}/><span dir="auto">{f.v}</span></li>)}</ul>}{imageOf(p)&&<div className="composer-product-photo"><img src={imageOf(p)} alt={p.name} loading="lazy"/></div>}</article>})}
         {hydrated&&Object.keys(draft.data).length>0&&!reviewOnly&&(storageError?<p role="alert" className="workspace-error">{ar?'تعذر حفظ المسودة؛ لا تنتقل قبل حل مشكلة التخزين.':'Could not save your draft; resolve storage before continuing.'}</p>:<DesignLink className="primary-link composer-next" href="/review">{ar?'مراجعة التفاصيل وإرسال الطلب':'Review details and send request'}</DesignLink>)}
         {hydrated&&Object.keys(draft.data).length>0&&reviewOnly&&<section className="composer-review layer-4" aria-labelledby="review-title"><DesignLayers sheen/><div className="card-content">
           <div className="composer-review-head"><div><small>{ar?'تفاصيل الطلب':'REQUEST DETAILS'}</small><h2 id="review-title">{ar?'راجع ما سنرسله':'Review what we will send'}</h2></div><span>{ready?(ar?'الأساسيات مكتملة':'Essentials complete'):(ar?missing.length+' معلومات متبقية':missing.length+' details remaining')}</span></div>
