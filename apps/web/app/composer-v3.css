@@ -100,6 +100,9 @@ body:has(.customer-composer){background:radial-gradient(ellipse 110% 640px at 50
 .customer-composer .composer-product ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;margin:0;padding:0 4px;list-style:none}
 .customer-composer .composer-product li{display:flex;align-items:center;gap:6px;min-width:0;font-size:12px;font-weight:600;color:#e4ecfb;line-height:20px}
 .customer-composer .composer-product li span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.customer-composer .composer-product li.wide{grid-column:1/-1;align-items:flex-start}
+.customer-composer .composer-product li.wide span{white-space:normal;overflow:visible}
+.customer-composer .composer-product li.wide svg{margin-top:3px}
 .customer-composer .composer-product li svg{flex:none;width:14px;height:14px;color:#8fa6d6;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .customer-composer .composer-product-photo{display:block;height:240px;background:#fff;border:1px solid #34507f;border-radius:14px;overflow:hidden}
 .customer-composer .composer-product-photo img{width:100%!important;height:100%!important;max-height:none!important;object-fit:contain!important;padding:8px;display:block}

@@ -16,13 +16,16 @@ export function matchCatalogProducts<T extends MatchableProduct>(products: T[], 
   for (const text of texts) {
     if (!text || !text.trim()) continue;
     const said = new Set(words(text));
-    const found: Array<{p: T; s: number; i: number}> = [];
+    const found: Array<{p: T; s: number; i: number; full: boolean}> = [];
     products.forEach((p, i) => {
       const name = words(p.name), type = words(kind(p.description));
       // The product itself must be named: the first word of its name («زولانا») or of its kind («دقيق»).
       if (!(name[0] && said.has(name[0])) && !(type[0] && said.has(type[0]))) return;
-      found.push({p, i, s: 2 * name.filter(w => said.has(w)).length + type.filter(w => said.has(w)).length});
+      found.push({p, i, full: name.every(w => said.has(w)), s: 2 * name.filter(w => said.has(w)).length + type.filter(w => said.has(w)).length});
     });
+    // «زولانا خبازو» names one product in full: show that one, not every «زولانا».
+    const full = found.filter(f => f.full);
+    if (full.length === 1) return [full[0].p];
     if (found.length) return found.sort((a, b) => b.s - a.s || a.i - b.i).map(f => f.p);
   }
   return [];
