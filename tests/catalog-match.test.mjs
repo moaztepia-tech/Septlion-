@@ -22,3 +22,12 @@ test('the extracted product is tried before the buyer\'s last message',()=>{
  assert.equal(matchCatalogProduct(P,'زيت عباد الشمس','عندكم سكر؟')?.name,'زيت عباد الشمس');
  assert.equal(matchCatalogProduct(P,'أرز','عندكم سكر؟')?.name,'سكر أبيض ICUMSA 45');
 });
+test('buyers who name the goods, not the brand, see the closest product',()=>{
+ const Z=[{name:'زولانا أساسي',description:'دقيق القمح متعدد الاستخدامات من ZOLLANA، للطهي والخبز.'},{name:'زولانا خبازو',description:'دقيق القمح للمخابز من ZOLLANA، للخبز والمخبوزات.'},{name:'زولانا كامل',description:'دقيق القمح الكامل من ZOLLANA، للخبز الكامل.'}];
+ assert.equal(matchCatalogProduct(Z,'ابغى دقيق ٣ كونتينر')?.name,'زولانا أساسي');
+ assert.equal(matchCatalogProduct(Z,'عندكم دقيق مخابز؟')?.name,'زولانا خبازو');
+ assert.equal(matchCatalogProduct(Z,'دقيق قمح كامل')?.name,'زولانا كامل');
+ assert.equal(matchCatalogProduct(Z,'زولانا خبازو')?.name,'زولانا خبازو');
+ assert.equal(matchCatalogProduct(Z,'أحتاج خبز'),null);
+ assert.equal(matchCatalogProduct(Z,'أحتاج سكر'),null);
+});
