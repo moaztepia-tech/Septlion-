@@ -4,7 +4,7 @@ import {test} from 'node:test';
 import ts from 'typescript';
 const source=await readFile(new URL('../apps/web/lib/catalog-match.ts',import.meta.url),'utf8');
 const js=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ES2022,target:ts.ScriptTarget.ES2022}}).outputText;
-const {matchCatalogProduct}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'));
+const {matchCatalogProduct,matchCatalogProducts}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'));
 const P=[{name:'دقيق قمح للمخابز'},{name:'دقيق قمح متعدد الاستخدامات'},{name:'سكر أبيض ICUMSA 45'},{name:'زيت عباد الشمس'}];
 test('the buyer\'s words find the catalog product, Arabic spelling forgiven',()=>{
  assert.equal(matchCatalogProduct(P,'عندكم سكر؟')?.name,'سكر أبيض ICUMSA 45');
@@ -37,4 +37,10 @@ test('a general word shows every matching product, the closest first',async()=>{
  assert.deepEqual(matchCatalogProducts(Z,'ابغى دقيق').map(p=>p.name),['زولانا أساسي','زولانا خبازو','زولانا كامل']);
  assert.deepEqual(matchCatalogProducts(Z,'دقيق مخابز').map(p=>p.name),['زولانا خبازو','زولانا أساسي','زولانا كامل']);
  assert.deepEqual(matchCatalogProducts(Z,'سكر'),[]);
+});
+
+test('a product named in full is the only match',()=>{
+ const Z=[{name:'زولانا أساسي',description:'دقيق القمح متعدد الاستخدامات من ZOLLANA'},{name:'زولانا خبازو',description:'دقيق القمح للمخابز من ZOLLANA'},{name:'زولانا كامل',description:'دقيق القمح الكامل من ZOLLANA'}];
+ assert.deepEqual(matchCatalogProducts(Z,'زولانا خبازو').map(p=>p.name),['زولانا خبازو']);
+ assert.equal(matchCatalogProducts(Z,'زولانا').length,3);
 });
