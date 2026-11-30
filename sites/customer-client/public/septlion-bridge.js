@@ -340,7 +340,7 @@
   const page = () => root.SeptlionPage || {};
   // Reply promise shown to the buyer (expert council; founder's choice), and the official
   // WhatsApp Business number (empty until the founder gives it: the button stays hidden).
-  const REPLY_TIME = 'خلال 4 ساعات عمل', QUOTE_TIME = 'خلال يوم عمل', WORK_HOURS = 'الأحد–الخميس، بتوقيت القاهرة', OFFICIAL_WA = '249123667759';
+  const REPLY_TIME = 'خلال 4 ساعات عمل', QUOTE_TIME = 'خلال يوم عمل', WORK_HOURS = 'السبت–الخميس', OFFICIAL_WA = '249123667759';
   const escH = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const headers = token => Object.assign({ 'Content-Type': 'application/json', apikey: SUPABASE_KEY }, token ? { Authorization: 'Bearer ' + token } : {});
   const body = async r => { try { return await r.json(); } catch (e) { return null; } };
