@@ -156,3 +156,25 @@ body:has(.customer-composer){background:radial-gradient(ellipse 110% 640px at 50
 .customer-composer .composer-next .label::after{content:"←";display:inline-block;margin-inline-start:10px;font-weight:800}
 .customer-composer[dir=ltr] .composer-next .label::after,[dir=ltr] .customer-composer .composer-next .label::after{content:"→"}
 .customer-composer .chat-welcome.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;border:0!important;white-space:nowrap}
+
+/* Compact product card: small photo beside the name, packs on one line. */
+.customer-composer .composer-product{grid-template-columns:minmax(0,1fr) 84px;column-gap:12px;align-items:start}
+.customer-composer .composer-product>*{grid-column:1/-1}
+.customer-composer .composer-product>header,.customer-composer .composer-product>p{grid-column:1}
+.customer-composer .composer-product>header{flex-direction:column;align-items:flex-start;gap:6px}
+.customer-composer .composer-product>header h2{white-space:normal}
+.customer-composer .composer-product-photo{grid-column:2!important;grid-row:1/span 2;width:84px;height:84px!important;border-radius:12px!important}
+.customer-composer .composer-product-photo img{padding:4px!important}
+.customer-composer .composer-packs{flex-wrap:nowrap}
+.customer-composer .composer-packs small{width:auto;flex:none;margin-inline-end:4px}
+.customer-composer .composer-packs button{flex:1;min-width:0;padding:4px 8px;font-size:12px;white-space:nowrap}
+.customer-composer .composer-ask{margin-top:10px!important}
+/* Progress bar in place of the status line. */
+.customer-composer .composer-progress{display:flex;justify-content:space-between;gap:4px;margin:12px 0 10px;padding:0;list-style:none;counter-reset:s}
+.customer-composer .composer-progress li{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;position:relative;color:#7f95b8;font-size:11px;font-weight:700}
+.customer-composer .composer-progress li::before{content:"";position:absolute;top:10px;inset-inline-start:calc(50% + 13px);width:calc(100% - 22px);height:2px;background:#2c4670}
+.customer-composer .composer-progress li:last-child::before{display:none}
+.customer-composer .composer-progress li.done::before{background:#8fb0d6}
+.customer-composer .composer-progress i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1.5px solid #3b5780;background:#0b1d3b;font-style:normal;font-size:12px;line-height:1}
+.customer-composer .composer-progress li.done{color:#eaf1fb}
+.customer-composer .composer-progress li.done i{background:linear-gradient(135deg,#f1f6fc,#b9cde3);border-color:#fff;color:#0f2744;font-weight:800}
