@@ -86,6 +86,8 @@ export function RequirementComposer({reviewOnly=false}: {reviewOnly?:boolean}) {
 
   // Each new message and each reply keeps the latest line in view, above the message box, also
   // when the phone keyboard is open.
+  // The typing box grows with the text, up to its max height, so long orders stay inside the frame.
+  useEffect(()=>{const el=box.current;if(!el)return;el.style.setProperty('height','auto','important');el.style.setProperty('height',Math.min(el.scrollHeight,132)+'px','important');},[draft.input,hydrated]);
   const lastText=draft.messages.at(-1)?.text;
   useEffect(()=>{if(!hydrated||reviewOnly)return;const f=requestAnimationFrame(()=>end.current?.scrollIntoView({block:'end',behavior:'smooth'}));return()=>cancelAnimationFrame(f);},[hydrated,reviewOnly,draft.messages.length,lastText,thinking]);
   useEffect(()=>{if(hydrated)try{sessionStorage.setItem('septlion_buyer_contact',JSON.stringify(contact))}catch{}},[contact,hydrated]);

@@ -354,3 +354,10 @@ body:has(.customer-composer){background:radial-gradient(ellipse 110% 640px at 50
 .customer-composer .chat-composer-wrap .chat-send,.customer-composer .chat-composer-wrap .chat-send::before{clip-path:var(--shape-7)!important}
 .customer-composer .chat-composer-wrap .chat-send{width:58px!important;height:58px!important;min-height:58px!important;padding-top:4px!important}
 .customer-composer .chat-composer-wrap .chat-send::before{inset:2px}
+/* Seven-specialist review: the button sits beside the box, same height, pinned to the last line, and visible when empty. */
+.customer-composer .chat-composer-wrap .chat-composer{align-items:flex-end!important}
+.customer-composer .chat-composer-wrap .chat-tools{margin:0!important;align-self:flex-end!important}
+.customer-composer .chat-composer-wrap .chat-send{width:56px!important;height:56px!important;min-height:56px!important}
+.customer-composer .chat-composer-wrap .chat-send:disabled{opacity:1!important;color:#7f97c4!important;background:linear-gradient(180deg,#8fb0d6,#4f6fa8)!important}
+.customer-composer .chat-composer-wrap .chat-send:disabled::before{background:linear-gradient(180deg,#14305e,#0c2149)}
+.customer-composer .chat-composer-wrap .chat-composer textarea{max-height:132px!important;overflow-y:auto;clip-path:inset(12px 0 12px 0)}
