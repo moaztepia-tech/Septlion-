@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import Anthropic from "npm:@anthropic-ai/sdk@1.6.0";
-import { type Context, GEMINI_MODEL, buildGeminiRequest, catalogSummary, buildRequest, cleanContext, createRateLimiter, interpretGeminiResponse, interpretResponse, validInput } from "./interpret.ts";
+import { type Context, GEMINI_FALLBACK_MODEL, GEMINI_MODEL, buildGeminiRequest, catalogSummary, buildRequest, cleanContext, createRateLimiter, interpretGeminiResponse, interpretResponse, validInput } from "./interpret.ts";
 
 // Optional AI guidance for the public request composer. The browser's local parser stays
 // authoritative: any failure here returns no result and the buyer keeps the local answer.
@@ -15,6 +15,7 @@ const apiKey = Deno.env.get("ANTHROPIC_API_KEY") || "";
 const client = apiKey ? new Anthropic({ apiKey, timeout: 12000, maxRetries: 0 }) : null;
 const geminiKey = Deno.env.get("GEMINI_API_KEY") || "";
 const geminiModel = (Deno.env.get("GEMINI_MODEL") || GEMINI_MODEL).replace(/[^a-z0-9.\-]/gi, "");
+const geminiFallback = (Deno.env.get("GEMINI_FALLBACK_MODEL") || GEMINI_FALLBACK_MODEL).replace(/[^a-z0-9.\-]/gi, "");
 
 // The public catalog, read from trade-api and kept for 10 minutes, so the reader knows what SEPTLION offers.
 let catalogCache = { text: "", until: 0 };
@@ -29,19 +30,27 @@ async function catalog() {
   return catalogCache.text;
 }
 
+// The fast model gets up to 8 s; if it fails, the larger model answers in the time left,
+// so the function always replies within about 16.5 s, before the browser stops waiting at 20 s.
 async function askGemini(text: string, context: Context) {
-  // One log line per request (no buyer text): how long it took and how Gemini answered.
   const t0 = Date.now();
   const cat = await catalog();
-  const catalogMs = Date.now() - t0;
-  const log: Record<string, unknown> = { model: geminiModel, catalogMs };
+  const first = await callGemini(geminiModel, text, context, cat, Math.min(8000, 16500 - (Date.now() - t0)), Date.now() - t0);
+  if (first) return first;
+  const left = 16500 - (Date.now() - t0);
+  return left > 2500 ? callGemini(geminiFallback, text, context, cat, left, 0) : null;
+}
+
+// One log line per request (no buyer text): how long it took and how Gemini answered.
+async function callGemini(model: string, text: string, context: Context, cat: string, budgetMs: number, catalogMs: number) {
+  const t0 = Date.now();
+  const log: Record<string, unknown> = { model, catalogMs };
   try {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent`, {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": geminiKey },
       body: JSON.stringify(buildGeminiRequest(text, context, cat)),
-      // Answer within about 16.5 s in all, before the browser stops waiting at 20 s.
-      signal: AbortSignal.timeout(Math.max(3000, 16500 - catalogMs)),
+      signal: AbortSignal.timeout(Math.max(2500, budgetMs)),
     });
     log.status = res.status;
     const body = await res.json().catch(() => null);
@@ -54,7 +63,7 @@ async function askGemini(text: string, context: Context) {
     return result;
   } catch (error) {
     log.error = (error as Error)?.name || "error";
-    throw error;
+    return null;
   } finally {
     log.ms = Date.now() - t0;
     console.log("[Septlion interpreter]", JSON.stringify(log));
