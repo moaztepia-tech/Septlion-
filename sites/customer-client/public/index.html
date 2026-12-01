@@ -913,6 +913,14 @@ details.opt.lv>:not(summary){margin-inline:0}
 @media(max-width:400px){#home .hero-in .trust{padding:9px 8px}#home .hero-in .trust li{font-size:10.5px;gap:3px}#home .hero-in .trust svg{width:14px;height:14px}}
 #home .steps .step strong{white-space:normal!important}
 #home .contact{grid-template-columns:1fr!important;justify-items:center}
+/* Combined plan: readable text floor and one send arrow. */
+a.btn{text-decoration:none}
+.dock button{font-size:12px!important}
+#home .hero-in .trust{grid-template-columns:repeat(3,1fr)!important}
+#home .hero-in .trust li{flex-direction:column;justify-content:center;text-align:center;white-space:normal!important;font-size:13px!important;line-height:1.35;gap:4px!important}
+#home .hero-in .trust svg{width:18px!important;height:18px!important}
+#home .steps .step b{font-size:13px!important}
+#home .steps .step strong{font-size:14px!important}
 /* Top bar menu: one button that opens a side panel. */
 .top{position:relative;z-index:40}
 .tmenu-btn{width:42px;height:42px;border:0;border-radius:12px;background:transparent;display:grid;place-content:center;gap:4px;cursor:pointer;transition:background .2s}
@@ -964,7 +972,7 @@ details.opt.lv>:not(summary){margin-inline:0}
   <div class="hero">
     <div class="hero-in">
       <div class="hero-top"><div><h1>من احتياجك<em>إلى تنفيذه.</em></h1><p class="hero-sub">نورّد ما تحتاجه من المصدر حتى يصل إليك.</p></div><figure class="hero-photo" id="heroPhoto" hidden></figure></div>
-      <form class="ask" id="askForm" novalidate><label for="askInput">ماذا تحتاج؟</label><div class="ask-box"><textarea id="askInput" rows="2" maxlength="4000" enterkeyhint="send" placeholder="مثال: أحتاج 5 حاويات دقيق مخابز بتعبئة 50 كجم إلى كوتونو، بنين"></textarea><button class="ask-send" type="submit" aria-label="ابدأ الطلب">←</button></div></form>
+      <form class="ask" id="askForm" novalidate><label for="askInput">ماذا تحتاج؟</label><div class="ask-box"><textarea id="askInput" rows="2" maxlength="4000" enterkeyhint="send" placeholder="مثال: أحتاج 5 حاويات دقيق مخابز بتعبئة 50 كجم إلى كوتونو، بنين"></textarea><button class="ask-send" type="submit" aria-label="ابدأ الطلب">↑</button></div></form>
       <ul class="trust" aria-label="لماذا سبتليون"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>شركة أمريكية مسجلة</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 4l9 6M5 10v8m4.7-8v8m4.6-8v8M19 10v8M3 20h18"/></svg>اعتماد مستندي</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15h18l-2.5 4.5h-13zM6 15V9h12v6M12 9V4"/></svg>شحن حتى ميناءك</li></ul>
       <div class="cta">
         <button class="browse-link" data-go="discover">أو تصفّح المنتجات <span aria-hidden="true">←</span></button>
@@ -1002,12 +1010,12 @@ details.opt.lv>:not(summary){margin-inline:0}
 
 <!-- طلباتي -->
 <section class="page" id="orders" tabindex="-1" aria-label="طلباتي">
-  <div class="ptitle"><div class="row eyebrow"><span>YOUR TRADE WORKSPACE</span><span>SEPTLION</span></div>
-    <div class="ptitle-main"><div><h2>My Septlion</h2><p>كل احتياج، وعرض، وخطوة تنفيذ في مكان واحد.</p></div><span class="badge"><svg class="ico" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="1.5"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></span></div></div>
+  <div class="ptitle"><div class="row eyebrow"><span>مساحتك التجارية</span><span>سبتليون</span></div>
+    <div class="ptitle-main"><div><h2>طلباتي</h2><p>كل احتياج، وعرض، وخطوة تنفيذ في مكان واحد.</p></div><span class="badge"><svg class="ico" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="1.5"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></span></div></div>
   <div id="orderList"></div>
-  <div class="empty-card" id="ordersEmpty"><span class="sym"><span class="lg lg-m" role="img" aria-label="سبتليون Septlion"><svg viewBox="352.1 106.9 376.0 362.8" aria-hidden="true"><use href="#lg-sym"/></svg></span></span><strong>رحلتك التجارية تبدأ من هنا</strong><p>عندما ترسل طلب عرض سعر، يمكنك العودة لمتابعة حالته من هذه الصفحة.</p><button class="btn btn-primary" data-go="discover">استكشف المنتجات <span class="arrow">←</span></button></div>
+  <div class="empty-card" id="ordersEmpty"><span class="sym"><span class="lg lg-m" role="img" aria-label="سبتليون Septlion"><svg viewBox="352.1 106.9 376.0 362.8" aria-hidden="true"><use href="#lg-sym"/></svg></span></span><strong>رحلتك التجارية تبدأ من هنا</strong><p>عندما ترسل طلب عرض سعر، يمكنك العودة لمتابعة حالته من هذه الصفحة.</p><a class="btn btn-primary" href="/require/">اكتب طلبك الآن <span class="arrow">←</span></a></div>
   <div class="sec-label"><span>معاينة رحلة الطلب</span><small>مثال توضيحي — ليس طلبًا فعليًا</small></div>
-  <div class="card"><div class="card-head"><strong>دقيق قمح</strong><span class="pill latin" style="letter-spacing:.1em">DEMO</span></div><p>100 طن · ميناء جدة</p><span class="state" data-s="pending">مرحلة مراجعة الاحتياج</span><button class="btn btn-ghost" data-act="track" data-id="demo">استعراض نموذج المتابعة <span class="arrow">←</span></button></div>
+  <div class="card"><div class="card-head"><strong>دقيق قمح</strong><span class="pill">مثال توضيحي</span></div><p>100 طن · ميناء جدة</p><span class="state" data-s="pending">مرحلة مراجعة الاحتياج</span><button class="btn btn-ghost" data-act="track" data-id="demo">استعراض نموذج المتابعة <span class="arrow">←</span></button></div>
 </section>
 
 <!-- المتابعة -->

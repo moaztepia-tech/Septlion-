@@ -413,3 +413,48 @@ html:has(.customer-composer),body:has(.customer-composer){overflow-x:clip!import
 .customer-composer .tm-head-end{display:flex;align-items:center;gap:8px}
 .customer-composer .tm-lang{height:40px;min-width:44px;padding:0 10px;border:1px solid rgba(143,176,214,.35);border-radius:12px;background:transparent;color:#dbe6f7;font:inherit;font-size:13px;font-weight:700;letter-spacing:.05em;cursor:pointer}
 .customer-composer .tm-lang:hover,.customer-composer .tm-lang:focus-visible{background:rgba(143,176,214,.12)}
+/* ===== Combined experience + design plan (senior review) ===== */
+/* One primary style: light silver, navy text. */
+.customer-composer .composer-contact .composer-next,.customer-composer .primary-link.composer-next{min-height:52px!important;border-radius:12px!important;border:0!important;background:linear-gradient(180deg,#ffffff,#dce6f5)!important;color:#0a1f4d!important;font-size:16px!important;font-weight:700!important;box-shadow:0 6px 18px rgba(0,0,0,.25)!important}
+.customer-composer .composer-contact .composer-next .label,.customer-composer .composer-contact .composer-next *{color:#0a1f4d!important}
+.customer-composer .composer-contact .composer-next:disabled{opacity:.4!important}
+/* Send heptagon: same light fill with a navy arrow; outlined when empty. */
+.customer-composer .chat-composer-wrap .chat-send{background:linear-gradient(180deg,#ffffff,#b9c9e4)!important;color:#0a1f4d!important}
+.customer-composer .chat-composer-wrap .chat-send::before{background:linear-gradient(180deg,#ffffff,#dce6f5)!important}
+.customer-composer .chat-composer-wrap .chat-send:disabled{background:rgba(255,255,255,.35)!important;color:#c8d6ee!important;opacity:1!important}
+.customer-composer .chat-composer-wrap .chat-send:disabled::before{background:#0c2149!important}
+.customer-composer .chat-composer-wrap .chat-send:not(:disabled):active{transform:scale(.94);transition:transform .12s}
+/* Chat rhythm: quiet acknowledgement, clear question, calmer user bubble. */
+.customer-composer .composer-conversation{gap:24px!important}
+.customer-composer .chat-msg.assistant>div{display:grid;gap:6px}
+.customer-composer .chat-msg.assistant p{margin:0!important;line-height:1.7}
+.customer-composer .chat-msg.assistant p.ack{font-size:15px!important;font-weight:400!important;color:#b8c6e3!important}
+.customer-composer .chat-msg.assistant p.ask{font-size:17px!important;font-weight:600!important;color:#fff!important}
+.customer-composer .chat-msg.user{background:#2a4f9e!important;border:1px solid #5b7bc0!important;border-radius:16px 16px 4px 16px!important;max-width:80%!important}
+[dir=ltr].customer-composer .chat-msg.user{border-radius:16px 16px 16px 4px!important}
+.customer-composer .chat-msg.user>div{color:#fff!important;font-size:15px!important}
+@keyframes msgIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.customer-composer .chat-msg{animation:msgIn .15s ease-out}
+@media (prefers-reduced-motion:reduce){.customer-composer .chat-msg{animation:none}}
+/* Quick answers shown on their own under the question. */
+.customer-composer .composer-quick-solo{margin:-8px 0 0!important}
+.customer-composer .composer-quick button{min-height:44px!important;border:1px solid #5b7bc0!important;background:rgba(255,255,255,.04)!important;color:#fff!important;font-size:15px!important}
+.customer-composer .composer-quick button small{font-size:13px!important;color:#b8c6e3!important}
+/* Final step: summary card, the form heading clear of the top bar. */
+.customer-composer .composer-contact{scroll-margin-top:80px}
+.customer-composer .composer-contact h2{scroll-margin-top:80px}
+.customer-composer .composer-summary{border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(255,255,255,.04);padding:14px 16px}
+.customer-composer .composer-summary .cs-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.customer-composer .composer-summary .cs-head b{font-size:16px;color:#fff}
+.customer-composer .composer-summary .cs-edit{font-size:14px!important;font-weight:600;color:#9fc3ff!important;text-decoration:none;min-height:0!important;padding:4px 8px!important;background:none!important;border:0!important}
+.customer-composer .composer-summary .cs-edit>:is(.edge,.inner-edge,.fill,.sheen){display:none!important}
+.customer-composer .composer-summary dl{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin:0}
+.customer-composer .composer-summary dl>div{min-width:0}
+.customer-composer .composer-summary dt{font-size:13px;color:#b8c6e3}
+.customer-composer .composer-summary dd{margin:2px 0 0;font-size:15px;font-weight:600;color:#fff;overflow-wrap:anywhere}
+.customer-composer .cs-note{margin:0;font-size:13px;color:#b8c6e3;display:flex;gap:6px;align-items:center}
+.customer-composer .cs-note::before{content:"";width:14px;height:14px;flex:none;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237fd1a5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z'/%3E%3Cpath d='m8.5 12 2.5 2.5 4.5-5'/%3E%3C/svg%3E")}
+/* Text floor 13px, readable secondary colour and placeholders. */
+.customer-composer .chat-hint{font-size:13px!important;color:#b8c6e3!important}
+.customer-composer .composer-contact label small{font-size:13px!important;color:#b8c6e3!important}
+.customer-composer textarea::placeholder,.customer-composer input::placeholder{color:rgba(255,255,255,.55)!important}
