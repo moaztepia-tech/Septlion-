@@ -410,3 +410,6 @@ html:has(.customer-composer),body:has(.customer-composer){overflow-x:clip!import
 @keyframes tmFade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.customer-composer .top-menu,.customer-composer .top-menu-scrim{animation:none}}
 .customer-composer .tm-list>*{min-height:56px}
+.customer-composer .tm-head-end{display:flex;align-items:center;gap:8px}
+.customer-composer .tm-lang{height:40px;min-width:44px;padding:0 10px;border:1px solid rgba(143,176,214,.35);border-radius:12px;background:transparent;color:#dbe6f7;font:inherit;font-size:13px;font-weight:700;letter-spacing:.05em;cursor:pointer}
+.customer-composer .tm-lang:hover,.customer-composer .tm-lang:focus-visible{background:rgba(143,176,214,.12)}
