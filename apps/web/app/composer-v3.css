@@ -264,3 +264,48 @@ body:has(.customer-composer){background:radial-gradient(ellipse 110% 640px at 50
 .customer-composer .chat-composer .ds-field{min-height:0!important}
 .customer-composer .chat-composer textarea{min-height:44px!important;padding:11px 12px!important}
 .customer-composer .chat-composer-wrap .chat-composer{box-shadow:none!important;outline:0!important}
+
+/* Consistency pass (7-expert review): one accent blue, one surface, one radius scale
+   (16 cards, 12 inner, pill for every choice), one type scale (18 title, 15 body, 13 meta),
+   and every choice in the conversation is a tappable chip in the same style. */
+.customer-composer{--s-accent:#2f6fe4;--s-accent-soft:#6ea8ff;--s-surface:#0a1f45;--s-line:#1f3a63;--s-muted:#9fb3d6}
+.customer-composer .composer-top{background:#051945!important}
+.customer-composer .composer-icon{background:transparent!important;border:1px solid var(--s-line)!important;color:#c8d6ee!important;border-radius:12px!important}
+.customer-composer .composer-progress li.done{background:var(--s-accent-soft)!important}
+.customer-composer .composer-progress li:first-child:not(.done)::after,.customer-composer .composer-progress li.done+li:not(.done)::after{color:var(--s-muted)!important;font-weight:600!important}
+.customer-composer .chat-msg{font-size:15px!important}
+.customer-composer .chat-msg.user{background:var(--s-accent)!important;border-radius:16px 16px 4px 16px!important}
+.customer-composer .composer-product{padding:14px!important;gap:10px!important;background:var(--s-surface)!important;border:1px solid var(--s-line)!important;border-radius:16px!important;margin:12px 0!important}
+.customer-composer .composer-product h2{font-size:18px!important}
+.customer-composer .composer-price{padding:0!important;background:none!important;border:0!important;gap:4px!important}
+.customer-composer .composer-price small,.customer-composer .composer-price b{font-size:13px!important;color:var(--s-muted)!important;font-weight:600!important}
+.customer-composer .composer-product>p{margin:0!important;font-size:13px!important;color:var(--s-muted)!important}
+.customer-composer .composer-product-photo{border:0!important;border-radius:12px!important}
+.customer-composer .composer-packs small{font-size:13px!important;color:var(--s-muted)!important;font-weight:600!important}
+.customer-composer .composer-packs button,.customer-composer .composer-quick button{min-height:44px!important;padding:6px 16px!important;border-radius:99px!important;border:1px solid #33527f!important;background:transparent!important;color:#fff!important;font:700 14px/1.3 Cairo,system-ui,sans-serif!important;cursor:pointer}
+.customer-composer .composer-packs button[aria-pressed=true]{background:var(--s-accent)!important;border-color:var(--s-accent)!important;color:#fff!important}
+.customer-composer .composer-product ul{border-top:1px solid var(--s-line);padding-top:10px!important;gap:6px 10px!important}
+.customer-composer .composer-product li{font-size:13px!important;color:#dbe5f6!important}
+.customer-composer .composer-product li svg{color:var(--s-muted)!important}
+.customer-composer .composer-hint{display:none!important}
+.customer-composer .composer-quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.customer-composer .composer-quick button{display:inline-flex;align-items:baseline;gap:8px;text-align:start}
+.customer-composer .composer-quick button small{font-size:12px;font-weight:500;color:var(--s-muted)}
+.customer-composer .composer-quick button:hover{border-color:var(--s-accent-soft)!important}
+.customer-composer .composer-quick button:active{background:var(--s-accent)!important;border-color:var(--s-accent)!important}
+.customer-composer .composer-quick button:disabled{opacity:.5}
+.customer-composer .chat-composer{border-color:#33527f!important;background:var(--s-surface)!important}
+.customer-composer .chat-send{background:var(--s-accent)!important}
+.customer-composer .composer-contact{background:var(--s-surface)!important;border-color:var(--s-line)!important;border-radius:16px!important}
+.customer-composer .composer-contact h2{font-size:18px!important}
+.customer-composer .composer-contact label{font-size:13px!important;color:var(--s-muted)!important;font-weight:600!important}
+.customer-composer .composer-contact input,.customer-composer .composer-phone select{border-radius:12px!important;border-color:#33527f!important;font-size:15px!important}
+.customer-composer .composer-contact .phone-verification button{border-radius:99px!important;border:1px solid #33527f!important;background:transparent!important;color:#fff!important;min-height:44px!important}
+.customer-composer .composer-contact .composer-next{border-radius:99px!important;min-height:50px!important}
+.customer-composer .composer-contact .composer-next>:is(.edge,.inner-edge,.fill,.sheen){display:none!important}
+.customer-composer .composer-packs{flex-wrap:nowrap!important}
+.customer-composer .composer-packs small{flex:none}
+.customer-composer .composer-packs{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important}
+.customer-composer .composer-packs small{grid-column:1/-1}
+.customer-composer .composer-packs button{min-width:0;padding:6px 10px!important;font-size:13px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.customer-composer .composer-packs button[aria-pressed=true]::before{margin-inline-end:4px!important}.customer-composer .composer-packs button{padding:6px 6px!important;font-size:12.5px!important}
