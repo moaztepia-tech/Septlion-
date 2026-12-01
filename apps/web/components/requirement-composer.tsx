@@ -43,6 +43,8 @@ export function RequirementComposer({reviewOnly=false}: {reviewOnly?:boolean}) {
     mounted.current = true;
     const id = crypto.randomUUID(), ownerId = sessionUserId();
     let next = emptyComposerDraft(id);
+    // The first message typed on the home page is answered here; the AI reads it too.
+    let seeded:{before:ComposerDraft;answered:ComposerDraft;text:string}|null=null;
     try {
       const feedRaw = sessionStorage.getItem('septlion_feed_context');
       const seed = sessionStorage.getItem('septlion_requirement_seed');
@@ -56,7 +58,9 @@ export function RequirementComposer({reviewOnly=false}: {reviewOnly?:boolean}) {
       } else if (seed) {
         let context = {};
         try {context = JSON.parse(sessionStorage.getItem('septlion_requirement_context') || '{}');} catch {}
-        next = answerRequirement({...next,data:context},seed,'ar');
+        const before={...next,data:context};
+        next = answerRequirement(before,seed,'ar');
+        seeded={before,answered:next,text:seed};
       } else {
         if (restored) next = restored;
         else {
@@ -73,6 +77,7 @@ export function RequirementComposer({reviewOnly=false}: {reviewOnly?:boolean}) {
     if(next.feed)setContact({name:next.feed.buyer.name,company:next.feed.buyer.company,email:next.feed.buyer.email||'',phone:next.feed.buyer.whatsapp});
     try{const saved=JSON.parse(sessionStorage.getItem('septlion_buyer_contact')||'null');if(saved&&typeof saved.name==='string'&&typeof saved.company==='string'&&typeof saved.phone==='string')setContact({...saved,email:saved.email||''})}catch{}
     setDraft(next); setHydrated(true);
+    if(seeded)askAI(seeded.before,{...seeded.answered,...next},seeded.text);
   },[]);
   useEffect(()=>{
     if (!hydrated) return;
@@ -80,6 +85,30 @@ export function RequirementComposer({reviewOnly=false}: {reviewOnly?:boolean}) {
   },[draft,hydrated]);
 
   useEffect(()=>{if(hydrated)try{sessionStorage.setItem('septlion_buyer_contact',JSON.stringify(contact))}catch{}},[contact,hydrated]);
+  function askAI(before:ComposerDraft,answered:ComposerDraft,submitted:string) {
+    if (needsAI(before,answered,submitted)) {
+      const guidance = new AbortController();
+      const guidanceTimeout = setTimeout(()=>guidance.abort(),20000);
+      setThinking(true);
+      void publicFunction('interpret-requirement', {text:submitted, context:aiContext(before)}, guidance.signal)
+        .then(async response=>{
+        if(!response.ok)return;
+        const payload:unknown=await response.json();
+        const body=(payload && typeof payload==='object' ? payload : {}) as {fields?:unknown;reply?:unknown;intent?:unknown;changed?:unknown};
+        const reply=typeof body.reply==='string'?body.reply:'';
+        const intent=typeof body.intent==='string'?body.intent:'request';
+        // Fields the instant local reading filled from this same message may be corrected by the AI,
+        // which reads the whole sentence and the conversation.
+        const localGuess=(Object.keys(answered.data) as RequirementField[]).filter(f=>answered.data[f]!==before.data[f]);
+        const changedFields=[...(Array.isArray(body.changed)?body.changed.filter((f):f is string=>typeof f==='string'):[]),...localGuess];
+        setDraft(current=>{
+          if(current.savedRequirementId || current.messages.at(-2)?.role!=='user' || current.messages.at(-2)?.text!==submitted) return current;
+          return applyGuidance(current,body.fields??null,lang,submitted,reply,intent,changedFields);
+        });
+      }).catch(()=>{ /* The composer works without optional guidance. */ })
+        .finally(()=>{clearTimeout(guidanceTimeout);setThinking(false);});
+    }
+  }
   function submit(event?:FormEvent, quick?:string) {
     event?.preventDefault();
     const submitted = (quick ?? draft.input).trim();
@@ -89,28 +118,7 @@ export function RequirementComposer({reviewOnly=false}: {reviewOnly?:boolean}) {
     setDraft(quick?{...answered,input:draft.input}:answered); setSaveError('');
     // Only when the buyer's own words leave the product, quantity or destination unknown, ask the
     // interpret-requirement function. It fills empty fields only; local parsing stays authoritative.
-    if (needsAI(draft,answered,submitted)) {
-      const guidance = new AbortController();
-      const guidanceTimeout = setTimeout(()=>guidance.abort(),20000);
-      setThinking(true);
-      void publicFunction('interpret-requirement', {text:submitted, context:aiContext(draft)}, guidance.signal)
-        .then(async response=>{
-        if(!response.ok)return;
-        const payload:unknown=await response.json();
-        const body=(payload && typeof payload==='object' ? payload : {}) as {fields?:unknown;reply?:unknown;intent?:unknown;changed?:unknown};
-        const reply=typeof body.reply==='string'?body.reply:'';
-        const intent=typeof body.intent==='string'?body.intent:'request';
-        // Fields the instant local reading filled from this same message may be corrected by the AI,
-        // which reads the whole sentence and the conversation.
-        const localGuess=(Object.keys(answered.data) as RequirementField[]).filter(f=>answered.data[f]!==draft.data[f]);
-        const changedFields=[...(Array.isArray(body.changed)?body.changed.filter((f):f is string=>typeof f==='string'):[]),...localGuess];
-        setDraft(current=>{
-          if(current.savedRequirementId || current.messages.at(-2)?.role!=='user' || current.messages.at(-2)?.text!==submitted) return current;
-          return applyGuidance(current,body.fields??null,lang,submitted,reply,intent,changedFields);
-        });
-      }).catch(()=>{ /* The composer works without optional guidance. */ })
-        .finally(()=>{clearTimeout(guidanceTimeout);setThinking(false);});
-    }
+    askAI(draft,answered,submitted);
     requestAnimationFrame(()=>{end.current?.scrollIntoView({block:'nearest'});box.current?.focus();});
   }
   function edit(field:RequirementField,value:string) {
