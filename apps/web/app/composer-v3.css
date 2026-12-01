@@ -361,3 +361,6 @@ body:has(.customer-composer){background:radial-gradient(ellipse 110% 640px at 50
 .customer-composer .chat-composer-wrap .chat-send:disabled{opacity:1!important;color:#7f97c4!important;background:linear-gradient(180deg,#8fb0d6,#4f6fa8)!important}
 .customer-composer .chat-composer-wrap .chat-send:disabled::before{background:linear-gradient(180deg,#14305e,#0c2149)}
 .customer-composer .chat-composer-wrap .chat-composer textarea{max-height:132px!important;overflow-y:auto;clip-path:inset(12px 0 12px 0)}
+/* App feel during the chat: the top bar stays put and only the messages move; no rubber-band bounce of the whole page. */
+html:has(.customer-composer),body:has(.customer-composer){overflow-x:clip!important;overflow-y:visible!important;overscroll-behavior-y:none}
+.customer-composer .composer-top{position:sticky!important;top:0!important;z-index:20!important;background:var(--s-bg,#071a3d)!important;backdrop-filter:blur(8px)}
