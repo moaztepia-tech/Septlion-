@@ -30,12 +30,12 @@ async function catalog() {
   return catalogCache.text;
 }
 
-// The main model gets up to 9 s; if it is slow or fails, the lighter model answers in the time left,
+// The fast model gets up to 8 s; if it fails, the larger model answers in the time left,
 // so the function always replies within about 16.5 s, before the browser stops waiting at 20 s.
 async function askGemini(text: string, context: Context) {
   const t0 = Date.now();
   const cat = await catalog();
-  const first = await callGemini(geminiModel, text, context, cat, Math.min(9000, 16500 - (Date.now() - t0)), Date.now() - t0);
+  const first = await callGemini(geminiModel, text, context, cat, Math.min(8000, 16500 - (Date.now() - t0)), Date.now() - t0);
   if (first) return first;
   const left = 16500 - (Date.now() - t0);
   return left > 2500 ? callGemini(geminiFallback, text, context, cat, left, 0) : null;

@@ -144,9 +144,10 @@ export function catalogSummary(items: unknown) {
 // Google Gemini (free tier of Google AI Studio). The model can be changed with GEMINI_MODEL.
 // Gemini 3.x: keep temperature at its default (low values cause looping), let the model think at
 // minimal level (medium and low took over 16 s and timed out), and leave room for the thinking tokens, which count toward maxOutputTokens.
-export const GEMINI_MODEL = 'gemini-3.5-flash';
-// When the main model is slow (it timed out at 16.5 s even at low thinking), the lighter model answers.
-export const GEMINI_FALLBACK_MODEL = 'gemini-3.5-flash-lite';
+// The fast model answers first (about 4 to 5 s); the larger one only steps in if it fails.
+// gemini-3.5-flash timed out at 16.5 s even at low thinking.
+export const GEMINI_MODEL = 'gemini-3.5-flash-lite';
+export const GEMINI_FALLBACK_MODEL = 'gemini-3.5-flash';
 export function buildGeminiRequest(text: string, context?: Context, catalog = '', thinkingLevel = 'minimal') {
   return {
     systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
