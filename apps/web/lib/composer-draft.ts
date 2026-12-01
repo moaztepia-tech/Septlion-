@@ -92,7 +92,7 @@ export function reorderPayload(draft: ComposerDraft) {
   return {transactionId: draft.reorder.transactionId, quantity: quantity.amount, idempotencyKey: draft.id};
 }
 export function requirementQuestion(field: RequirementField, lang: 'ar' | 'en', feed: FeedContext | null = null): string {
-  const ar: Record<RequirementField, string> = {product: 'ما المنتج الذي تحتاجه؟', application: 'ما استخدام الدقيق: للمخابز أم لاستخدام آخر؟', quantity: 'ما الكمية مع الوحدة؟ مثل 5 حاويات أو 40 طنًا.', packing: feed ? 'أي حجم تعبئة تفضله من الخيارات المتاحة: ' + feed.product.packing + '؟ ويمكنك تحديد تعبئة أخرى.' : 'ما حجم التعبئة الذي تفضله؟ وإذا لم تكن متأكدًا اكتب: تُحدد مع Septlion.', destination: 'إلى أي دولة أو ميناء تريد التوريد؟', incoterm: 'ما شرط التجارة الذي تفضله: CIF أو CFR أو FOB؟', payment: 'ما طريقة الدفع التي تفضلها: L/C أو T/T، أم تُناقش في العرض؟'};
+  const ar: Record<RequirementField, string> = {product: 'ما المنتج الذي تحتاجه؟', application: 'ما استخدام الدقيق: للمخابز أم لاستخدام آخر؟', quantity: 'ما الكمية مع الوحدة؟ مثل 5 حاويات أو 40 طنًا.', packing: feed ? 'أي حجم تعبئة تفضله من الخيارات المتاحة: ' + feed.product.packing + '؟ ويمكنك تحديد تعبئة أخرى.' : 'ما حجم التعبئة الذي تفضله؟ وإذا لم تكن متأكدًا اكتب: تُحدد مع Septlion.', destination: 'إلى أي دولة أو ميناء تريد التوريد؟', incoterm: 'ما شرط التجارة الذي تفضله: CIF أو CFR أو FOB؟', payment: 'ما طريقة الدفع التي تفضلها: L/C أو T/T، أم تُناقش في العرض؟'};
   const en: Record<RequirementField, string> = {product: 'What product do you need?', application: 'How will the flour be used: bakery or another use?', quantity: 'What quantity and unit do you need? For example, 5 containers or 40 MT.', packing: feed ? 'Which pack size do you prefer: ' + feed.product.packing + '? You can specify another pack.' : 'What pack size do you prefer? If unsure, say: agree with Septlion.', destination: 'Which country or port should we supply to?', incoterm: 'Which trade term do you prefer: CIF, CFR or FOB?', payment: 'Which payment method do you prefer: L/C, T/T, or discuss in the offer?'};
   return (lang === 'ar' ? ar : en)[field];
 }
@@ -144,7 +144,7 @@ export function answerRequirement(draft: ComposerDraft, text: string, lang: 'ar'
   }
   const missing = missingRequirementFields(data);
   const reply = missing.length ? requirementQuestion(missing[0], lang, draft.feed)
-    : lang === 'ar' ? 'اكتملت الأساسيات. راجع ملخص الطلب وعدّل أي معلومة قبل إرساله لإعداد العرض.' : 'The essentials are complete. Review and correct the summary before sending it for an offer.';
+    : lang === 'ar' ? 'اكتملت الأساسيات. بقي أن تخبرنا أين نرسل لك العرض.' : 'The essentials are complete. Tell us where to send your offer.';
   const salam = lang === 'ar' && /^\s*(?:ال)?سلام عليكم/.test(answer) ? 'وعليكم السلام. ' : '';
   return {...draft, data, input: '', messages: [...draft.messages, {role: 'user' as const, text: answer}, {role: 'assistant' as const, text: salam + reply}].slice(-100)};
 }
@@ -230,7 +230,7 @@ export function applyGuidance(draft: ComposerDraft, fields: unknown, lang: 'ar' 
   if (!changed && !answer) return draft;
   const missing = missingRequirementFields(data);
   const question = missing.length ? requirementQuestion(missing[0], lang, draft.feed)
-    : lang === 'ar' ? 'اكتملت الأساسيات. راجع ملخص الطلب وعدّل أي معلومة قبل إرساله لإعداد العرض.' : 'The essentials are complete. Review and correct the summary before sending it for an offer.';
+    : lang === 'ar' ? 'اكتملت الأساسيات. بقي أن تخبرنا أين نرسل لك العرض.' : 'The essentials are complete. Tell us where to send your offer.';
   return {...draft, data, messages: [...draft.messages.slice(0, -1), {role: 'assistant' as const, text: !answer ? question : /[?؟]|جاهز|ready/i.test(answer) ? answer : answer + '\n\n' + question}]};
 }
 

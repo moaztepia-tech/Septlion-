@@ -35,6 +35,54 @@
 @font-face{font-family:Montserrat;font-style:normal;font-weight:500;font-display:swap;src:url(/new-app/fonts/montserrat-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:Montserrat;font-style:normal;font-weight:700;font-display:swap;src:url(/new-app/fonts/montserrat-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:Montserrat;font-style:normal;font-weight:800;font-display:swap;src:url(/new-app/fonts/montserrat-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+/* The full logo (symbol + سبتليون SEPTLION) on phones too, as on the conversation page. */
+.brand .lg-s{display:none}.brand .lg-h{display:block}
+
+/* Calm home: one framed element (the ask box); the rest is quiet text without frames. */
+#home .cta-btn.main{background:transparent!important;border:1px solid #3b5780!important;box-shadow:none!important;color:#eaf1fb!important}
+#home .cta-btn.main strong{color:#fff!important}#home .cta-btn.main small{color:#a9bce3!important}
+#home .cta-btn.main .cta-ico{background:#16325c!important;color:#cfe0ff!important;border:0!important}
+#home .cta-btn.main .arrow{color:#cfe0ff!important}
+#home .steps .step{background:none!important;border:0!important;box-shadow:none!important;clip-path:none!important;padding:2px 6px!important}
+#home .steps .step+.step{border-inline-start:1px solid #24406b!important}
+#home .steps .step b{background:none!important;border:0!important;padding:0!important;color:#8fb0d6!important}
+#home .commit{background:none!important;border:0!important;box-shadow:none!important;clip-path:none!important;padding:0 6px!important;text-align:center;justify-content:center}
+#home .commit .mk{display:none!important}
+#home .commit strong{color:#eaf1fb!important}#home .commit p{color:#a9bce3!important}
+#home .contact{gap:0!important;justify-content:center}
+#home .contact .cbtn{background:none!important;border:0!important;box-shadow:none!important;clip-path:none!important;padding:4px 8px!important;min-height:0!important}
+#home .contact .cbtn+.cbtn{border-inline-start:1px solid #24406b!important}
+#home .contact .cbtn .ci{width:30px!important;height:30px!important;background:#16325c!important;color:#cfe0ff!important;border:0!important}
+#home .contact .cbtn .go{display:none!important}
+#home .steps .step,#home .contact .cbtn{border-radius:0!important}
+
+/* Ordered home: one right edge for all text (the hero's inner edge), equal spacing between the
+   blocks under the hero, and one type scale: titles 14px, body 12px. */
+#home>.way,#home>.commit,#home>.contact,#home>.home-sign{margin-top:auto!important;margin-bottom:0!important}
+#home>.home-sign{padding-top:0!important}
+#home .steps{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:0!important}
+#home .steps .step{display:block!important;padding:0 8px!important;text-align:start;min-width:0}
+#home .steps .step:first-child{padding-inline-start:19px!important}
+#home .steps .step b{display:block;font-size:11px!important;margin-bottom:2px}
+#home .steps .step strong{display:block;font-size:13px!important;line-height:1.5;white-space:nowrap}
+#home .steps .step small{display:block;font-size:11.5px!important;line-height:1.6;color:#a9bce3!important}
+#home .commit{display:block!important;padding:0 19px!important;text-align:start!important}
+#home .commit strong{display:block;font-size:14px!important;line-height:1.6}
+#home .commit strong::after{content:"";display:block;width:36px;height:2px;margin:6px 0 6px;border-radius:2px;background:linear-gradient(90deg,#cfe0ff,#cfe0ff00)}
+#home .commit p{margin:0;font-size:12px!important;line-height:1.7}
+#home .contact{display:grid!important;grid-template-columns:1fr 1fr;padding:0 7px!important}
+#home .contact .cbtn{justify-content:flex-start!important;gap:8px!important;padding:2px 12px!important}
+#home .contact .cbtn .ct small{font-size:11px!important}
+#home .contact .cbtn .ct b{font-size:12px!important}
+#home .contact .cbtn:last-child{padding-inline-end:4px!important}
+@media(max-width:370px){#home .steps .step strong{font-size:12px!important}#home .steps .step{padding:0 6px!important}#home .contact .cbtn .ct b{font-size:11px!important}#home .contact .cbtn{padding:2px 6px!important;gap:6px!important}#home .contact .cbtn .ci{width:26px!important;height:26px!important}}
+
+/* Trust line under the ask box, with line icons, instead of a floating line above the card. */
+#home .trust{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;margin:6px 0 0;padding:0;list-style:none}
+#home .trust li{display:flex;align-items:center;gap:4px;color:#a9bce3;font-size:10.5px;font-weight:600;white-space:nowrap}
+#home .trust svg{width:13px;height:13px;flex:none;fill:none;stroke:#8fb0d6;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:370px){#home .trust{gap:4px 10px}#home .trust li{font-size:10.5px}}
 </style>
 <style>
 /* =========================================================
@@ -772,6 +820,92 @@ details.opt.lv>:not(summary){margin-inline:0}
 .rfq .levels button[aria-pressed=true]{background:none;border-bottom-color:var(--gold);color:#fff}
 .rfq details.opt:not(.lv){border:0;background:none}
 .rfq details.opt:not(.lv)>summary{padding:8px 2px;min-height:40px;border-top:0}
+
+/* The home page is one screen with no scrolling. Every idea appears once: the headline, the ask box,
+   browsing the products, how it works, our commitment, contact, and who we are. */
+#home.active{display:flex;flex-direction:column;overflow:hidden;padding-bottom:10px}
+#home>*{flex:none}
+#home .mast{padding:10px 2px 8px}
+#home .hero-in{padding:18px 16px 16px}
+#home .hero h1{font-size:clamp(26px,7.4vw,34px);line-height:1.35;margin-bottom:12px}
+#home .ask{margin-bottom:10px;gap:6px}#home .ask small{font-size:10.5px;line-height:1.6}
+#home .ask textarea{min-height:48px}
+#home .cta-btn{min-height:54px;padding:8px 12px}
+#home .way{margin-top:12px}
+#home .steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#home .step{flex-direction:column;align-items:flex-start;gap:3px;padding:9px 9px 10px}
+#home .step b{font-size:14px;min-width:0}#home .step strong{font-size:12px;margin-bottom:2px}#home .step small{display:block;font-size:10px;line-height:1.55}
+#home .commit{margin-top:10px;padding:11px 12px;gap:10px}#home .commit .mk{font-size:20px}#home .commit strong{font-size:13px;margin-bottom:3px}#home .commit p{font-size:10.5px;line-height:1.7}
+#home .contact{margin:10px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#home .cbtn{grid-template-columns:32px minmax(0,1fr);gap:7px;min-height:50px;padding:7px 9px}
+#home .cbtn .ci{width:32px;height:32px;border-radius:9px}#home .cbtn .ci svg{width:18px;height:18px}
+#home .cbtn .go{display:none}#home .cbtn .ct small{font-size:10px}#home .cbtn .ct b{font-size:11.5px;overflow-wrap:normal;white-space:nowrap}
+#home .home-sign{margin:auto 0 0;padding-top:8px;text-align:center;font-size:10px;color:var(--dim);line-height:1.6}#home .home-sign span{display:block;font-size:11px;font-weight:700;color:#c3d1ee}#home .home-sign b{font:700 10px var(--latin);letter-spacing:.12em;color:#c3d1ee}
+@media(max-height:800px){#home .hero h1{font-size:26px;margin-bottom:8px}#home .hero-in{padding:14px 14px}#home .ask small{display:none}#home .cta-txt small{display:none}#home .cta-btn{min-height:48px}}
+@media(max-height:700px){#home .step small{display:none}#home .commit p{display:none}#home .mast{padding:6px 2px 4px}#home .hero-in{padding:12px 13px}#home .hero h1{font-size:24px;margin-bottom:6px}#home .ask label{font-size:12px}#home .ask textarea{min-height:40px;line-height:1.6}#home .ask small{display:none}#home .cta-btn{min-height:46px}#home .cta-txt small{display:none}#home .way{margin-top:8px}#home .step{padding:7px}#home .commit{margin-top:7px;padding:8px 10px}#home .commit p{font-size:10px;line-height:1.55}#home .contact{margin-top:7px}#home .cbtn{min-height:44px}}
+
+/* Polish: one 16px gutter, one rhythm of space that grows with the screen, matching surfaces. */
+#home{--hgap:clamp(5px,1.1vh,12px)}#home.active{padding-bottom:6px}
+@media(max-height:800px){#home .home-sign span{display:none}#home .home-sign i{display:none}#home .step small{font-size:9.5px}}
+@media(max-height:700px){#home .hero h1{font-size:22px}#home .hero-in{padding:10px 12px}#home .cbtn{min-height:42px;padding:5px 8px}#home .cbtn .ci{width:28px;height:28px}}
+@media(max-height:660px){#home .mast{display:none}#home .hero{margin-top:4px}#home .ask textarea{min-height:36px}#home .cta-btn{min-height:42px}#home .step{padding:7px 8px}}
+@media(max-height:700px){#home .commit .mk{width:26px;height:26px;font-size:14px}#home .home-sign{font-size:9.5px}}
+#home .way,#home .commit,#home .contact{margin-top:var(--hgap)}
+#home .steps{gap:8px}
+#home .step{position:relative;padding:9px 10px;border-radius:14px;background:linear-gradient(180deg,#10264a,#0b1d3b);border-color:#24406b;min-height:0}
+#home .step b{display:inline-grid;place-items:center;height:18px;padding:0 6px;border-radius:999px;background:#1b3560;border:1px solid #3d5c8c;font:800 10.5px var(--latin);letter-spacing:.06em;color:#dbe6fa;margin-bottom:3px}
+#home .step strong{font-size:12px;line-height:1.45;white-space:nowrap}#home .step small{color:#9fb3d1}
+#home .commit{align-items:center;background:linear-gradient(120deg,#163152,#0e2342);border-color:#3f5f88;border-radius:14px}
+#home .commit .mk{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:11px;background:#1d3a63;border:1px solid #46699a;font-size:17px}
+#home .cbtn,#home .cbtn.pri{background:#0e2140;color:var(--text);border-color:#2b4772;border-radius:14px}
+#home .cbtn.pri .ct small,#home .cbtn .ct small{color:#9fb3d1}
+#home .cbtn.wa{border-color:#2f6b52}
+#home .home-sign{display:block;padding-top:var(--hgap)}
+#home .home-sign i{display:block;width:36px;height:1px;background:#3d5885;margin:0 auto 6px}
+#home .home-sign span{font-size:11.5px}
+
+/* Seven-expert pass: a brighter headline accent, readable small text, an Arabic trust line,
+   and quick product buttons under the ask box. */
+#home .hero h1 em{color:#cfe0ff;text-shadow:0 0 24px #8fb4ff33}
+#home .hero h1::after{content:"";display:block;width:44px;height:2px;margin-top:8px;border-radius:2px;background:linear-gradient(90deg,#cfe0ff,#cfe0ff00)}
+#home .mast-ar{direction:rtl;justify-content:center;gap:7px;color:#c9d8ee}
+#home .mast-ar b{font:700 11px inherit;font-family:inherit;letter-spacing:0}
+#home .mast-ar i{width:3px;height:3px;border-radius:50%;background:#7f95b8}
+#home .mast-ar .dot{display:none}
+#home .step small,#home .commit p,#home .cbtn .ct small{font-size:11px}
+#home .home-sign{font-size:10.5px}
+@media(max-height:800px){#home .step small{font-size:10.5px}}
+@media(max-height:700px){@media(max-width:370px){#home .hero h1::after{display:none}#home .step small{display:none}#home .step strong{font-size:11.5px}#home .commit p{font-size:10.5px;line-height:1.6}#home .cbtn .ct b{font-size:10.5px}#home .mast-ar b{font-size:10.5px}}}
+
+/* Expert layout: a complete first screen (headline, what we sell, the real sack, the request), then
+   the rest by scrolling. One frame (the screen); no cut card around the headline; one accent. */
+#home.active{display:block!important;overflow-y:auto!important;overflow-x:hidden!important;padding:0 18px 28px!important}
+#home.active>.hero{background:none!important;border:0!important;clip-path:none!important;box-shadow:none!important;overflow:visible!important;margin:0!important}
+#home.active>.hero::before{display:none!important}
+#home.active .hero-in{padding:22px 2px 6px!important}
+#home .hero-top{display:grid;grid-template-columns:minmax(0,1fr) 108px;gap:14px;align-items:center}
+#home.active .hero h1{font-size:34px!important;line-height:1.3!important;margin:0!important}
+#home.active .hero h1::after{display:block!important;margin-top:10px}
+#home .hero-sub{margin:10px 0 0;color:#c9d8ee;font-size:14px;line-height:1.75;font-weight:600}
+#home .hero-photo{margin:0;width:108px;aspect-ratio:3/4;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 14px 34px #0006}
+#home .hero-photo img{width:100%;height:100%;object-fit:contain;padding:6px;box-sizing:border-box;display:block}
+#home.active .ask{margin-top:24px!important}
+#home.active .ask label{font-size:13px!important;margin-bottom:8px}
+#home.active .cta{margin:14px 0 0!important;display:flex;justify-content:flex-start}
+#home .browse-link{background:none;border:0;padding:6px 0;color:#cfe0ff;font:700 14px Cairo,system-ui,sans-serif;cursor:pointer}
+#home .browse-link span{display:inline-block;margin-inline-start:4px}
+#home.active>.way{margin-top:44px!important;padding-top:28px;border-top:1px solid #1d355c}
+#home.active>.commit{margin-top:36px!important}
+#home.active>.contact{margin-top:32px!important}
+#home.active>.home-sign{margin-top:36px!important;padding-top:0!important}
+#home.active .steps .step strong{font-size:14px!important;white-space:normal!important}
+#home.active .steps .step small{font-size:12.5px!important;display:block!important}
+#home.active .commit strong{font-size:17px!important}
+#home.active .commit p{font-size:13.5px!important;display:block!important}
+#home.active .contact .cbtn .ct b{font-size:13px!important}
+#home.active .home-sign span{display:block!important;font-size:12px!important}
+#home.active .home-sign i{display:block!important}
+@media(max-width:370px){#home .hero-top{grid-template-columns:minmax(0,1fr) 92px}#home .hero-photo{width:92px}#home.active .hero h1{font-size:29px!important}#home.active .contact .cbtn .ct b{font-size:11.5px!important}}
 </style>
 </head>
 <body>
@@ -789,39 +923,28 @@ details.opt.lv>:not(summary){margin-inline:0}
 
 <!-- الرئيسية -->
 <section class="page active" id="home" tabindex="-1" aria-label="الرئيسية">
-  <div class="mast"><span class="dot"></span><b>GLOBAL COMMERCE</b><span>EST. USA</span></div>
   <div class="hero">
     <div class="hero-in">
-      <div class="kick">من الاحتياج إلى التنفيذ</div>
-      <h1>من احتياجك<em>إلى تنفيذه.</em></h1>
-      <p class="lead">استكشف المنتجات أو أخبرنا بما تحتاجه.</p>
-      <p class="desc">ننسّق التوريد والتصنيع والخدمات اللوجستية، من تحديد الاحتياج إلى عرض السعر ثم التنفيذ وفق الاتفاق.</p>
-      <form class="ask" id="askForm" novalidate><label for="askInput">اكتب ما تحتاجه بكلامك</label><div class="ask-box"><textarea id="askInput" rows="2" maxlength="4000" enterkeyhint="send" placeholder="مثال: أحتاج 5 حاويات دقيق مخابز بتعبئة 50 كجم إلى كوتونو، بنين"></textarea><button class="ask-send" type="submit" aria-label="ابدأ الطلب">←</button></div><small>نفهم طلبك ونسألك سؤالًا واحدًا في كل مرة، ثم يصلك عرض واحد من سبتليون.</small></form>
+      <div class="hero-top"><div><h1>من احتياجك<em>إلى تنفيذه.</em></h1><p class="hero-sub">نورّد ما تحتاجه من المصدر حتى يصل إليك.</p></div><figure class="hero-photo" id="heroPhoto" hidden></figure></div>
+      <form class="ask" id="askForm" novalidate><label for="askInput">ماذا تحتاج؟</label><div class="ask-box"><textarea id="askInput" rows="2" maxlength="4000" enterkeyhint="send" placeholder="مثال: أحتاج 5 حاويات دقيق مخابز بتعبئة 50 كجم إلى كوتونو، بنين"></textarea><button class="ask-send" type="submit" aria-label="ابدأ الطلب">←</button></div></form>
       <div class="cta">
-        <button class="cta-btn main" data-go="discover"><span class="cta-ico"><svg class="ico" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></span><span class="cta-txt"><strong>استكشف المنتجات</strong><small>ابدأ من المنتجات المعروضة</small></span><span class="arrow">←</span></button>
-        <button class="cta-btn alt" data-go="need"><span class="cta-ico"><svg class="ico" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg></span><span class="cta-txt"><strong>أخبرنا بما تحتاجه</strong><small>محرّر الطلب الذكي</small></span><span class="arrow">←</span></button>
+        <button class="browse-link" data-go="discover">أو تصفّح المنتجات <span aria-hidden="true">←</span></button>
       </div>
-      <div class="identity"><i></i><div><strong>SEPTLION LLC</strong><span>شركة مسجلة في الولايات المتحدة الأمريكية</span></div></div>
     </div>
-    <div class="hero-foot"><span>SUPPLY</span><i></i><span>BRANDS</span><i></i><span>LOGISTICS</span></div>
   </div>
-  <div class="way">
-    <div class="row">THE SEPTLION WAY <span>01 — 03</span></div>
-    <h2>من الاحتياج إلى التنفيذ.</h2>
-    <p class="sub">رحلة تجارية واضحة، بخطوات مفهومة.</p>
+  <div class="way" aria-label="كيف نعمل">
     <div class="steps">
-      <div class="step"><b>01</b><div><strong>حدّد ما تحتاجه</strong><small>اختر منتجًا أو أرسل احتياجك مباشرة.</small></div></div>
-      <div class="step"><b>02</b><div><strong>راجع عرض السعر</strong><small>المواصفات والكمية والوجهة والشروط.</small></div></div>
-      <div class="step"><b>03</b><div><strong>تابع التنفيذ</strong><small>بعد الاتفاق، وفق التزامات تعاقدية واضحة.</small></div></div>
+      <div class="step"><b>01</b><div><strong>حدّد ما تحتاجه</strong><small>اختر منتجًا أو اكتب طلبك.</small></div></div>
+      <div class="step"><b>02</b><div><strong>راجع عرض السعر</strong><small>المواصفات والكمية والشروط.</small></div></div>
+      <div class="step"><b>03</b><div><strong>تابع التنفيذ</strong><small>وفق التزامات تعاقدية.</small></div></div>
     </div>
   </div>
-  <div class="commit"><div class="mk">◈</div><div><span>OUR COMMITMENT</span><strong>أكثر من مجرد العثور على مورد.</strong><p>تعمل SEPTLION طرفًا تجاريًا مسؤولًا ضمن نطاق الاتفاق، وتنسّق التوريد والعلامات والخدمات اللوجستية.</p></div></div>
-  <div class="signoff"><span class="lg lg-v" role="img" aria-label="سبتليون Septlion"><svg viewBox="109.5 80.9 860.6 727.6" aria-hidden="true"><use href="#lg-v"/></svg></span><p class="slogan">أتقن الخطوات، قصّر المسافات</p><small>MASTER STEPS. SHORTEN DISTANCES.</small></div>
-  <section class="contact" aria-labelledby="ctH"><h3 id="ctH">تواصل مع فريق سبتليون</h3><p>للاستفسار عن منتج أو متابعة طلب قائم.</p>
+  <div class="commit"><div class="mk">◈</div><div><strong>أكثر من مجرد العثور على مورد.</strong><p>تعمل SEPTLION طرفًا تجاريًا مسؤولًا ضمن نطاق الاتفاق، وتنسّق التوريد والعلامات والخدمات اللوجستية.</p></div></div>
+  <section class="contact" aria-label="تواصل مع فريق سبتليون">
     <a class="cbtn pri wa" href="https://wa.me/249123667159" target="_blank" rel="noopener"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4.2A8 8 0 1 1 8.4 18.8z"/><path d="M9.3 8.8c.2 2.6 3.1 5.4 5.9 5.9l1-1.3-2-1-.9.7c-.9-.4-1.7-1.2-2.1-2.1l.7-.9-1-2z"/></svg></span><span class="ct"><small>واتساب</small><b class="ltr" dir="ltr">+249 12 366 7159</b></span><span class="go" aria-hidden="true">←</span></a>
     <a class="cbtn ml" href="mailto:info@septlion.com"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7.5 8 6 8-6"/></svg></span><span class="ct"><small>البريد الإلكتروني</small><b class="ltr" dir="ltr">info@septlion.com</b></span><span class="go" aria-hidden="true">←</span></a>
-    <button class="copy" type="button" data-act="copy" data-v="info@septlion.com">نسخ البريد الإلكتروني</button>
   </section>
+  <div class="home-sign"><i aria-hidden="true"></i><span>أتقن الخطوات، قصّر المسافات</span><b>SEPTLION LLC</b><ul class="trust" aria-label="لماذا سبتليون"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>شركة أمريكية مسجلة</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 4l9 6M5 10v8m4.7-8v8m4.6-8v8M19 10v8M3 20h18"/></svg>اعتماد مستندي</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15h18l-2.5 4.5h-13zM6 15V9h12v6M12 9V4"/></svg>شحن حتى ميناءك</li></ul></div>
 </section>
 
 <!-- اكتشف -->
@@ -1595,8 +1718,10 @@ function normalize(d){
   const so=n=>{const i=sOrd.indexOf(n);return i<0?999:i},bo=(c,n)=>{const i=(subOrd[c]||[]).indexOf(n);return i<0?999:i};
   return list.map((p,i)=>({p,i})).sort((a,b)=>so(a.p.cat)-so(b.p.cat)||bo(a.p.cat,a.p.sub)-bo(b.p.cat,b.p.sub)||a.i-b.i).map(x=>x.p);
 }
+// The home photo: the real Zollana sack from the catalog (خبازو first), hidden if there is none.
+function renderHeroPhoto(){const el=document.getElementById('heroPhoto');if(!el)return;const p=PRODUCTS.find(p=>/خبازو/.test(p.name)&&p.imgs&&p.imgs[0])||PRODUCTS.find(p=>p.imgs&&p.imgs[0]);if(!p){el.hidden=true;return}el.innerHTML=`<img src="${esc(p.imgs[0])}" alt="${esc(p.name)}" decoding="async">`;el.hidden=false}
 function applyData(d){
-  PRODUCTS=normalize(d);hayCache.clear();buildVocab();
+  PRODUCTS=normalize(d);hayCache.clear();buildVocab();renderHeroPhoto();
   S.q='';S.cat=S.sub=S.brand=S.size='الكل';$('#q').value='';syncBtns('');
   renderFeed();
 }
@@ -1638,6 +1763,10 @@ if(PREVIEW){
   window.parent.postMessage({type:'septlion-ready'},'*');
 }else loadCatalog().then(applyData);
 /* service worker stays with /new-app/ */
+/* The ask box's example names the visitor's own port (guessed from the phone's time zone) and a real product. */
+(()=>{const box=document.getElementById('askInput');if(box){const c=typeof guessC==='string'?guessC:'';const port=(PORTS[c]&&PORTS[c][0]||c||'بورتسودان').split(' — ')[0];const sea='مثال: أحتاج 7 حاويات زولانا خبازو 50 كجم إلى '+port;box.placeholder=sea;
+  // Countries a mill in Egypt also reaches by truck (Sudan, Libya…) see the truck example too, in turn.
+  if(c&&LAND[c]){const land='مثال: أحتاج 7 شاحنات زولانا خبازو 50 كجم إلى '+(c==='السودان'?'الخرطوم':c);let k=0;setInterval(()=>{if(document.activeElement!==box&&!box.value)box.placeholder=(++k%2)?land:sea},4000)}}})();
 window.SeptlionPage={open,closeSheets,toast,sendWA,REQ_KEY,renderOrders};
 })();
 </script>
