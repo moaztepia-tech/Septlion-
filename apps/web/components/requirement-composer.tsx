@@ -1,6 +1,5 @@
 'use client';
-import {EmailVerification} from './email-verification';
-import {buyerContactProblem,normalizeEmail,normalizePhone} from '../lib/buyer-contact';
+import {buyerContactProblem,normalizePhone} from '../lib/buyer-contact';
 import {DesignField, DesignLink, DesignButton, DesignLayers} from "./design-system";
 import {SupplyPlanEditor} from './supply-plan';
 import {supplyPlanProblem} from '../lib/supply-plan';
@@ -8,7 +7,7 @@ import {quantityDetails} from '../lib/composer-draft';
 import {FormEvent, useEffect, useRef, useState} from 'react';
 import {SeptlionSymbol} from './septlion-symbol';
 import {SeptlionWordmark, SeptlionThinking} from './septlion-wordmark';
-import {edge, hasSession, publicFunction, sessionUserId} from '../lib/api';
+import {edge, ensureGuestSession, hasSession, publicFunction, sessionUserId} from '../lib/api';
 import {createTradeRequirement} from '../lib/trade-data';
 import {usePublicCatalog} from '../lib/use-public-catalog';
 import {matchCatalogProducts, productKind} from '../lib/catalog-match';
@@ -29,7 +28,7 @@ const ICONS={
 // Dial codes for the markets we serve: [code, name, words that identify the country, port or time zone].
 const DIAL:[string,string,string][]=[['+249','السودان','السودان|بورتسودان|سواكن|الخرطوم|Sudan|Khartoum'],['+966','السعودية','السعودية|جدة|الدمام|Saudi|Riyadh|Jeddah'],['+20','مصر','مصر|الإسكندرية|بورسعيد|Egypt|Cairo'],['+212','المغرب','المغرب|الدار البيضاء|طنجة|Morocco|Casablanca'],['+971','الإمارات','الإمارات|دبي|جبل علي|UAE|Dubai'],['+974','قطر','قطر|الدوحة|Qatar'],['+967','اليمن','اليمن|عدن|الحديدة|Yemen|Aden'],['+218','ليبيا','ليبيا|طرابلس|بنغازي|Libya|Tripoli'],['+235','تشاد','تشاد|Chad|Ndjamena'],['+211','جنوب السودان','جنوب السودان|جوبا|Juba'],['+251','إثيوبيا','إثيوبيا|Ethiopia|Addis'],['+253','جيبوتي','جيبوتي|Djibouti'],['+252','الصومال','الصومال|مقديشو|Somalia|Mogadishu'],['+255','تنزانيا','تنزانيا|دار السلام|Tanzania|Dar_es_Salaam'],['+254','كينيا','كينيا|مومباسا|Kenya|Nairobi'],['+962','الأردن','الأردن|العقبة|Jordan|Amman'],['+968','عُمان','عمان|صلالة|Oman|Muscat'],['+1','أمريكا','أمريكا|USA|America/']];
 export function RequirementComposer({reviewOnly=false}: {reviewOnly?:boolean}) {
-  const [contact,setContact]=useState({name:'',company:'',email:'',phone:''}),[verifiedContact,setVerifiedContact]=useState('');
+  const [contact,setContact]=useState({name:'',company:'',email:'',phone:''});
   const [lang,setLang] = useState<'ar'|'en'>('ar');
   const [thinking,setThinking] = useState(false);
   const [draft,setDraft] = useState<ComposerDraft>(()=>emptyComposerDraft(''));
@@ -125,7 +124,7 @@ export function RequirementComposer({reviewOnly=false}: {reviewOnly?:boolean}) {
     if ((!reviewOnly&&!!draft.reorder) || !hydrated || storageError || !draft.composerVisited || busy.current || !ready || draft.savedRequirementId) return;
     busy.current=true;setSaving(true);setSaveError('');
     try {
-      if(!draft.reorder){const problem=buyerContactProblem(contact);if(problem)throw new Error(problem);if(verifiedContact!==normalizeEmail(contact.email))throw new Error('أكد بريدك الإلكتروني قبل إرسال الطلب.')}
+      if(!draft.reorder){const problem=buyerContactProblem(contact,{emailRequired:false});if(problem)throw new Error(problem);await ensureGuestSession();}
       const input=draft.reorder?reorderPayload(draft):{...requirementPayload(draft),buyer:{name:contact.name,company:contact.company,email:contact.email||null,whatsapp:normalizePhone(contact.phone)}};
       if(!hasSession())throw new Error('أكد رقم التواصل للمتابعة.');
       const result=draft.reorder?await edge<{id:string}>('reorder.create',input):await createTradeRequirement(input);
@@ -220,9 +219,9 @@ export function RequirementComposer({reviewOnly=false}: {reviewOnly?:boolean}) {
   const split=(full:string)=>{const f=normalizePhone(full);const c=[...DIAL].sort((a,b)=>b[0].length-a[0].length).find(([c])=>f.startsWith(c))?.[0];return c?[c,f.slice(c.length)]:['',f]};
   const [phoneCode,phoneLocal]=(()=>{const [c,l]=split(contact.phone);return contact.phone.startsWith('+')&&c?[c,l]:[guessCode(),contact.phone]})();
   const setPhone=(code:string,local:string)=>{const l=normalizePhone(local).replace(/^\+/,'').replace(/^0+/,'');setContact(c=>({...c,phone:l?code+l:''}))};
-  // Name, company, verified email and WhatsApp: where the offer is sent.
-  const contactFields=<><div className="composer-field-grid">{([['name',ar?'الاسم':'Name'],['company',ar?'الشركة':'Company'],['email',ar?'البريد الإلكتروني':'Email']] as const).map(([key,label])=><label key={key}>{label}<DesignField><input disabled={saving} type={key==='email'?'email':'text'} maxLength={254} value={contact[key]} onChange={e=>setContact({...contact,[key]:e.target.value})}/></DesignField></label>)}<label className="composer-phone">{ar?'رقم واتساب':'WhatsApp number'}<span><select aria-label={ar?'رمز الدولة':'Country code'} disabled={saving} value={phoneCode} onChange={e=>setPhone(e.target.value,phoneLocal)}>{DIAL.map(([c,n])=><option key={c+n} value={c}>{c} {n}</option>)}</select><input disabled={saving} type="tel" inputMode="tel" dir="ltr" autoComplete="tel-national" maxLength={20} placeholder={ar?'رقم الهاتف':'Number without country code'} value={phoneLocal} onChange={e=>setPhone(phoneCode,e.target.value)}/></span></label></div><EmailVerification email={contact.email} onVerified={setVerifiedContact} disabled={saving}/></>;
-  const canSend=hydrated&&!storageError&&ready&&!saving&&!!verifiedContact&&verifiedContact===normalizeEmail(contact.email);
+  // Name, company, WhatsApp and an optional email: where the offer is sent. No code is needed to send.
+  const contactFields=<><div className="composer-field-grid"><label key={'name'}>{ar?'الاسم':'Name'}<DesignField><input disabled={saving} type={'text'} maxLength={254} value={contact.name} onChange={e=>setContact({...contact,name:e.target.value})}/></DesignField></label><label key={'company'}>{ar?'الشركة':'Company'}<DesignField><input disabled={saving} type={'text'} maxLength={254} value={contact.company} onChange={e=>setContact({...contact,company:e.target.value})}/></DesignField></label><label className="composer-phone">{ar?'رقم واتساب':'WhatsApp number'}<span><select aria-label={ar?'رمز الدولة':'Country code'} disabled={saving} value={phoneCode} onChange={e=>setPhone(e.target.value,phoneLocal)}>{DIAL.map(([c,n])=><option key={c+n} value={c}>{c} {n}</option>)}</select><input disabled={saving} type="tel" inputMode="tel" dir="ltr" autoComplete="tel-national" maxLength={20} placeholder={ar?'رقم الهاتف':'Number without country code'} value={phoneLocal} onChange={e=>setPhone(phoneCode,e.target.value)}/></span></label><label key={'email'}>{ar?'البريد الإلكتروني ':'Email '}<small>{ar?'اختياري':'optional'}</small><DesignField><input disabled={saving} type={'email'} inputMode="email" dir="ltr" autoComplete="email" maxLength={254} value={contact.email} onChange={e=>setContact({...contact,email:e.target.value})}/></DesignField></label></div></>;
+  const canSend=hydrated&&!storageError&&ready&&!saving&&!buyerContactProblem(contact,{emailRequired:false});
   return <main className="chat-ai customer-composer" dir={ar?'rtl':'ltr'} lang={lang}>
     {/* The home page's screen frame, so the conversation sits in the same device outline. */}
     <svg className="composer-frame" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 390 850"><defs><linearGradient id="composer-edge" x1="0" x2="0" y1="0" y2="1"><stop stopColor="#8FA6D6"/><stop offset=".25" stopColor="#3D5185"/><stop offset=".5" stopColor="#051945"/><stop offset=".8" stopColor="#3D5185"/><stop offset="1" stopColor="#8FA6D6"/></linearGradient></defs><path d="M195 3 L386 14 L386 828 L374 847 L16 847 L4 828 L4 14 Z"/><path className="inner" d="M195 10 L379 21 L379 825 L370 840 L20 840 L11 825 L11 21 Z"/></svg>
@@ -255,7 +254,7 @@ export function RequirementComposer({reviewOnly=false}: {reviewOnly?:boolean}) {
           {!draft.reorder&&<SupplyPlanEditor plan={draft.supplyPlan||null} onChange={supplyPlan=>setDraft(d=>({...d,supplyPlan}))} unit={quantityDetails(draft.data.quantity)?.unit||'FCL'} disabled={saving||!!draft.savedRequirementId} ar={ar}/>}
           {planError&&<p className="workspace-error" role="alert">{planError}</p>}
           {!draft.reorder&&!draft.savedRequirementId&&<section aria-label="بيانات التواصل للطلب"><h3>{ar?'بيانات التواصل':'Contact details'}</h3>{contactFields}</section>}
-          {draft.savedRequirementId?<DesignLink className="primary-link" href={'/request?id='+encodeURIComponent(draft.savedRequirementId)}>{ar?'فتح الطلب الذي أُرسل':'Open submitted request'}</DesignLink>:<div className="composer-review-actions"><p>{ready?(ar?'الإرسال يطلب إعداد عرض؛ تثبيت الشروط يتم عند قبول العرض لاحقًا.':'Sending requests an offer. Terms are locked when you accept the offer later.'):missing.length?requirementQuestion(missing[0],lang,draft.feed):planError}</p>{reviewOnly?<DesignButton className="primary-link" disabled={!hydrated||storageError||!ready||saving||!draft.reorder&&(!verifiedContact||verifiedContact!==normalizeEmail(contact.email))} onClick={()=>void save()}>{saving?(ar?'جارٍ الإرسال…':'Sending…'):(ar?'إرسال الطلب لإعداد العرض':'Request a Septlion offer')}</DesignButton>:<DesignLink className="primary-link" href="/review">{ar?'متابعة إلى مراجعة الطلب':'Continue to request review'}</DesignLink>}</div>}
+          {draft.savedRequirementId?<DesignLink className="primary-link" href={'/request?id='+encodeURIComponent(draft.savedRequirementId)}>{ar?'فتح الطلب الذي أُرسل':'Open submitted request'}</DesignLink>:<div className="composer-review-actions"><p>{ready?(ar?'الإرسال يطلب إعداد عرض؛ تثبيت الشروط يتم عند قبول العرض لاحقًا.':'Sending requests an offer. Terms are locked when you accept the offer later.'):missing.length?requirementQuestion(missing[0],lang,draft.feed):planError}</p>{reviewOnly?<DesignButton className="primary-link" disabled={!hydrated||storageError||!ready||saving||!draft.reorder&&!!buyerContactProblem(contact,{emailRequired:false})} onClick={()=>void save()}>{saving?(ar?'جارٍ الإرسال…':'Sending…'):(ar?'إرسال الطلب لإعداد العرض':'Request a Septlion offer')}</DesignButton>:<DesignLink className="primary-link" href="/review">{ar?'متابعة إلى مراجعة الطلب':'Continue to request review'}</DesignLink>}</div>}
           {saveError&&<p className="workspace-error" role="alert">{saveError}</p>}
         </div></section>}
         <div ref={end}/>

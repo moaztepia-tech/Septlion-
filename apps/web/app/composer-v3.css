@@ -309,3 +309,4 @@ body:has(.customer-composer){background:radial-gradient(ellipse 110% 640px at 50
 .customer-composer .composer-packs small{grid-column:1/-1}
 .customer-composer .composer-packs button{min-width:0;padding:6px 10px!important;font-size:13px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .customer-composer .composer-packs button[aria-pressed=true]::before{margin-inline-end:4px!important}.customer-composer .composer-packs button{padding:6px 6px!important;font-size:12.5px!important}
+.customer-composer .composer-contact label small{display:inline;margin-inline-start:6px;font-size:12px;font-weight:500;color:#7f95b8}
