@@ -364,3 +364,11 @@ body:has(.customer-composer){background:radial-gradient(ellipse 110% 640px at 50
 /* App feel during the chat: the top bar stays put and only the messages move; no rubber-band bounce of the whole page. */
 html:has(.customer-composer),body:has(.customer-composer){overflow-x:clip!important;overflow-y:visible!important;overscroll-behavior-y:none}
 .customer-composer .composer-top{position:sticky!important;top:0!important;z-index:20!important;background:var(--s-bg,#071a3d)!important;backdrop-filter:blur(8px)}
+/* Top bar, clean style: slimmer glass bar, borderless icons, slightly smaller logo. */
+.customer-composer .composer-top{padding:8px 14px!important;min-height:56px;background:rgba(4,20,56,.78)!important;backdrop-filter:blur(14px) saturate(140%)!important;-webkit-backdrop-filter:blur(14px) saturate(140%)!important;border-bottom:1px solid rgba(143,176,214,.14)!important;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.customer-composer .composer-brand{min-height:40px!important;transform:scale(.82);transform-origin:right center}
+[dir=ltr].customer-composer .composer-brand{transform-origin:left center}
+.customer-composer .composer-top-actions{gap:2px!important}
+.customer-composer .composer-icon{border:0!important;background:transparent!important;width:40px!important;min-width:40px!important;height:40px!important;border-radius:50%!important;color:#c8d6ee!important;font-size:13px;font-weight:600;letter-spacing:.04em}
+.customer-composer .composer-icon:hover,.customer-composer .composer-icon:focus-visible{background:rgba(143,176,214,.12)!important}
+.customer-composer .composer-icon svg{width:21px!important;height:21px!important}
