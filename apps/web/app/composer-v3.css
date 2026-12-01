@@ -372,3 +372,10 @@ html:has(.customer-composer),body:has(.customer-composer){overflow-x:clip!import
 .customer-composer .composer-icon{border:0!important;background:transparent!important;width:40px!important;min-width:40px!important;height:40px!important;border-radius:50%!important;color:#c8d6ee!important;font-size:13px;font-weight:600;letter-spacing:.04em}
 .customer-composer .composer-icon:hover,.customer-composer .composer-icon:focus-visible{background:rgba(143,176,214,.12)!important}
 .customer-composer .composer-icon svg{width:21px!important;height:21px!important}
+/* Top bar actions: the logo goes home, a quiet language switch, and a clearly labelled New request button. */
+.customer-composer .composer-top-actions{gap:6px!important}
+.customer-composer .composer-lang{height:36px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:#9fb3d6;font:inherit;font-size:13px;font-weight:600;letter-spacing:.04em;cursor:pointer}
+.customer-composer .composer-new{height:36px;display:inline-flex;align-items:center;gap:6px;padding:0 14px 0 12px;border:1px solid rgba(143,176,214,.35);border-radius:999px;background:rgba(143,176,214,.08);color:#e6eefb;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.customer-composer .composer-new svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.customer-composer :is(.composer-lang,.composer-new):hover,.customer-composer :is(.composer-lang,.composer-new):focus-visible{background:rgba(143,176,214,.16)}
+.customer-composer .composer-new:disabled{opacity:.5;cursor:default}
