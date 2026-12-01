@@ -98,13 +98,31 @@ export function requirementQuestion(field: RequirementField, lang: 'ar' | 'en', 
 }
 // Greetings, thanks and small talk get a short human answer and the current question.
 // They are never stored as a product or any other field.
-const smallTalkWords = new RegExp('(?:'+['السلام عليكم(?: ورحمة الله(?: وبركاته)?)?','السلام','الله يعطيك العافية','يعطيك العافية','وعليكم السلام','good evening','ممكن تساعدني','good morning','محتاج مساعدة','how are you','ممكن مساعدة','مساء النور','صباح النور','صباح الخير','مساء الخير','هلا والله','thank you','كيف الحال','كيف حالكم','عندي سؤال','كيف حالك','يا أستاذ','عامل ايه','يا استاذ','من فضلك','لو سمحت','شلونكم','يا أخي','thanks','مرحباً','يا اخي','مرحبًا','please','ممتاز','شكرًا','شكراً','salam','اهلًا','مشكور','مرحبا','أهلًا','شلونك','hello','اهلين','شكرا','إزيك','أوكي','سلام','ازيك','اهلا','اوكي','okay','كيفك','تمام','أهلا','hey','هاي','هلا','طيب','ok','hi'].join('|')+')','gi');
+const smallTalkWords = new RegExp('(?:'+['السلام عليكم(?: ورحمة الله(?: وبركاته)?)?','سلام عليكم','السلام','اريد ان اطلب','أريد أن أطلب','عندي طلب','أبغى أطلب','ابغى اطلب','ابي اطلب','أبي أطلب','الله يعطيك العافية','يعطيك العافية','وعليكم السلام','good evening','ممكن تساعدني','good morning','محتاج مساعدة','how are you','ممكن مساعدة','مساء النور','صباح النور','صباح الخير','مساء الخير','هلا والله','thank you','كيف الحال','كيف حالكم','عندي سؤال','كيف حالك','يا أستاذ','عامل ايه','يا استاذ','من فضلك','لو سمحت','شلونكم','يا أخي','thanks','مرحباً','يا اخي','مرحبًا','please','ممتاز','شكرًا','شكراً','salam','اهلًا','مشكور','مرحبا','أهلًا','شلونك','hello','اهلين','شكرا','إزيك','أوكي','سلام','ازيك','اهلا','اوكي','okay','كيفك','تمام','أهلا','hey','هاي','هلا','طيب','ok','hi'].join('|')+')','gi');
 export function smallTalk(text: string): 'salam' | 'thanks' | 'hello' | null {
   const rest = text.toLowerCase().replace(smallTalkWords, ' ').replace(/[\s\p{P}\p{S}]+/gu, '');
   if (rest) return null;
   if (/السلام|سلام|salam/i.test(text)) return 'salam';
   if (/شكر|مشكور|العافية|thank/i.test(text)) return 'thanks';
   return 'hello';
+}
+// A free-text answer is kept as a field only when it reads like a real answer: letters, not
+// keyboard mashing, not a filler word, and a quantity only with a number and unit.
+const fillerAnswer = /^(?:خلاص|ايوه|أيوه|ايوا|نعم|لا|طيب|اوك|أوك|تمام|اكيد|أكيد|يب|ههه+|لول|ok|yes|no|lol)$/i;
+export function clearAnswer(field: RequirementField, text: string): boolean {
+  const t = text.trim();
+  if (field === 'quantity') return !!quantityDetails(t);
+  if (field === 'payment' || field === 'incoterm') return true;
+  if (field === 'packing' && /لا أعرف|لا اعرف|غير متأكد|مش متأكد|not sure|تُحدد|تحدد|agree with/i.test(t)) return true;
+  const letters = t.replace(/[^\p{L}]/gu, '');
+  if (letters.length < 2 || fillerAnswer.test(t.replace(/[\s\p{P}]+/gu, ''))) return false;
+  if (/(.)\1{2,}/u.test(letters) && new Set(letters).size <= 2) return false;
+  if (/^[a-z]+$/i.test(letters) && letters.length > 3 && !/[aeiouy]/i.test(letters)) return false;
+  // Keyboard runs (asdf, qwer, ضصثق, شسيب) are typing, not words.
+  if (/asdf|sdfg|dfgh|qwer|wert|zxcv|hjkl|ضصثق|صثقف|شسيب|سيبل|ئءؤر/i.test(letters)) return false;
+  // Arabic words without a single long vowel or ta marbuta (كسبشس) are not words.
+  if (/^[\u0621-\u064A]+$/.test(letters) && letters.length > 3 && !/[اوىيةأإآؤئ]/.test(letters)) return false;
+  return !looksLikeQuestion(t);
 }
 export function answerRequirement(draft: ComposerDraft, text: string, lang: 'ar' | 'en'): ComposerDraft {
   const answer = text.trim();
@@ -137,6 +155,11 @@ export function answerRequirement(draft: ComposerDraft, text: string, lang: 'ar'
     const holding = lang === 'ar' ? 'سؤال في محله. الأسعار والمواعيد وشروط الدفع تصلك في عرض سبتليون المكتوب بعد مراجعة طلبك.' : 'Good question. Prices, dates and payment terms come in Septlion\'s written offer after your request is reviewed.';
     const follow = missingNow.length ? requirementQuestion(missingNow[0], lang, draft.feed) : lang === 'ar' ? 'طلبك جاهز للمراجعة متى شئت.' : 'Your request is ready to review.';
     return {...draft, input: '', messages: [...draft.messages, {role: 'user' as const, text: answer}, {role: 'assistant' as const, text: holding + '\n\n' + follow}].slice(-100)};
+  }
+  // Strict: unclear words are never stored. The same question is asked again.
+  if (next && !parsed[next] && Object.keys(parsed).length === 0 && !clearAnswer(next, answer)) {
+    const again = (lang === 'ar' ? 'لم أفهم قصدك تمامًا. ' : 'Sorry, I did not quite understand. ') + requirementQuestion(next, lang, draft.feed);
+    return {...draft, input: '', messages: [...draft.messages, {role: 'user' as const, text: answer}, {role: 'assistant' as const, text: again}].slice(-100)};
   }
   if (next && !parsed[next] && Object.keys(parsed).length === 0) {
     data[next] = next === 'payment' && /ناقش|تحدد|تُحدد|أخرى|اخرى|other|discuss/i.test(answer) ? 'OTHER'
@@ -212,7 +235,8 @@ export function applyGuidance(draft: ComposerDraft, fields: unknown, lang: 'ar' 
   const data: RequirementData = {...draft.data};
   let changed = false;
   // A question, complaint or chat that the local fallback kept as a field value is taken out again.
-  if (raw && intent !== 'request') for (const field of Object.keys(data) as RequirementField[]) if (data[field] === raw) {delete data[field]; changed = true;}
+  // A field that only holds the buyer's raw words stays only if the AI confirmed it.
+  if (raw) for (const field of Object.keys(data) as RequirementField[]) if (data[field] === raw && (intent !== 'request' || !known(field))) {delete data[field]; changed = true;}
   for (const field of ['product', 'quantity', 'destination', 'packing', 'incoterm', 'payment'] as RequirementField[]) {
     const value = known(field);
     // A field that only holds the buyer's whole sentence (the local fallback) may be corrected,
@@ -231,13 +255,16 @@ export function applyGuidance(draft: ComposerDraft, fields: unknown, lang: 'ar' 
   const missing = missingRequirementFields(data);
   const question = missing.length ? requirementQuestion(missing[0], lang, draft.feed)
     : lang === 'ar' ? 'اكتملت الأساسيات. بقي أن تخبرنا أين نرسل لك العرض.' : 'The essentials are complete. Tell us where to send your offer.';
-  return {...draft, data, messages: [...draft.messages.slice(0, -1), {role: 'assistant' as const, text: !answer ? question : /[?؟]|جاهز|ready/i.test(answer) ? answer : answer + '\n\n' + question}]};
+  // The AI answers in its own words; the app always asks the next question, so the question and
+  // the answer options always match. A question the AI added itself is dropped.
+  const said = answer.split(/(?<=[.!؟?])\s+/).filter(x => !/[?؟]\s*$/.test(x)).join(' ').trim();
+  return {...draft, data, messages: [...draft.messages.slice(0, -1), {role: 'assistant' as const, text: said ? said + '\n\n' + question : question}]};
 }
 
 // A question (ends with ? or starts with a question word) is never kept as a field value.
 export function looksLikeQuestion(text: string): boolean {
   const t = text.trim().toLowerCase();
-  return /[?؟]\s*$/.test(t) || /^(?:هل|كم|متى|كيف|ليش|لماذا|لماذا|ليه|وين|أين|اين|ايش|إيش|شو|ماذا|ما هو|ما هي|من انتم|من أنتم|مين|فين|امتى|إمتى|what|how|when|why|where|who|do you|can you|is there|are you)\b/.test(t);
+  return /[?؟]\s*$/.test(t) || /^(?:هل|كم|متى|كيف|ليش|لماذا|لماذا|ليه|وين|أين|اين|ايش|إيش|شو|ماذا|بكم|وش|ايش|كم سعر|ما هو|ما هي|من انتم|من أنتم|مين|فين|امتى|إمتى|what|how|when|why|where|who|do you|can you|is there|are you)\b/.test(t);
 }
 
 // Ask the AI whenever the buyer's own words were not clearly understood locally.

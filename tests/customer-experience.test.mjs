@@ -172,7 +172,12 @@ test('greetings and small talk get a friendly answer and are never stored as a f
  assert.match(draft.answerRequirement(draft.emptyComposerDraft('home'),'السلام عليكم ورحمة الله','ar').messages.at(-1).text,/^وعليكم السلام/);
  const mixed=draft.answerRequirement(draft.emptyComposerDraft('home'),'السلام عليكم، أحتاج 5 حاويات دقيق مخابز إلى كوتونو','ar');
  assert.equal(mixed.data.destination,'كوتونو');assert.match(mixed.messages.at(-1).text,/^وعليكم السلام\. /);
- assert.equal(draft.smallTalk('دار السلام'),null); assert.equal(draft.smallTalk('السلام'),'salam');
+ assert.equal(draft.smallTalk('دار السلام'),null);
+ // Strict: unclear words are never stored as the product or any other field.
+ for (const junk of ['كسبشس','ضصثق','asdfgh','هههه','خلاص','ايوه']) {const j=draft.answerRequirement(draft.emptyComposerDraft('junk'),junk,'ar');assert.equal(j.data.product,undefined,junk);assert.match(j.messages.at(-1).text,/لم أفهم/);}
+ const q=draft.answerRequirement({...draft.emptyComposerDraft('q'),data:{product:'سكر'}},'كثير','ar');assert.equal(q.data.quantity,undefined);
+ assert.equal(draft.answerRequirement(draft.emptyComposerDraft('ok'),'بن','ar').data.product,'بن');
+ assert.equal(draft.smallTalk('سلام عليكم عندي طلب'),'salam'); assert.equal(draft.smallTalk('السلام'),'salam');
 });
 test('AI guidance may replace a field that only holds the buyer whole sentence',()=>{
  const text='محتاجين حاجة للخرطوم بسرعة يا جماعة';
@@ -197,12 +202,12 @@ test('a complaint kept as a field by the local fallback is removed when the AI s
  const g=draft.applyGuidance(d,{product:'',quantity:'',destination:'',packing:'',incoterm:'',payment:''},'ar',text,'نعتذر عن التأخير، سنهتم بطلبك.','other');
  assert.equal(Object.values(g.data).includes(text),false);assert.match(g.messages.at(-1).text,/^نعتذر/);
 });
-test('a correction the AI marks as changed replaces the earlier value; a natural AI question is used as is',()=>{
+test('a correction the AI marks as changed replaces the earlier value; the app asks the next question, not the AI',()=>{
  const base={...draft.emptyComposerDraft('home'),data:{product:'Wheat Flour',quantity:'5 FCL',destination:'كوتونو'},messages:[{role:'user',text:'x'},{role:'assistant',text:'y'}]};
  const d=draft.answerRequirement(base,'لا خليها 10 حاويات وإلى لومي','ar');
  const g=draft.applyGuidance(d,{product:'Wheat Flour',quantity:'10 حاويات',destination:'لومي',packing:'',incoterm:'',payment:''},'ar','لا خليها 10 حاويات وإلى لومي','تمام، 10 حاويات إلى لومي. ما حجم التعبئة؟','request',['quantity','destination']);
  assert.equal(g.data.quantity,'10 FCL');assert.equal(g.data.destination,'لومي');
- assert.equal(g.messages.at(-1).text,'تمام، 10 حاويات إلى لومي. ما حجم التعبئة؟');
+ assert.equal(g.messages.at(-1).text,'تمام، 10 حاويات إلى لومي.\n\n'+draft.requirementQuestion(draft.missingRequirementFields(g.data)[0],'ar'));
  const same=draft.applyGuidance(d,{product:'دقيق',quantity:'',destination:'',packing:'',incoterm:'',payment:''},'ar','x','', 'request',[]);
  assert.equal(same.data.product,'Wheat Flour');
  assert.deepEqual(Object.keys(draft.aiContext(base)),['fields','history']);
