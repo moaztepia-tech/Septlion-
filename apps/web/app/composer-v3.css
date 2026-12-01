@@ -379,3 +379,30 @@ html:has(.customer-composer),body:has(.customer-composer){overflow-x:clip!import
 .customer-composer .composer-new svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 .customer-composer :is(.composer-lang,.composer-new):hover,.customer-composer :is(.composer-lang,.composer-new):focus-visible{background:rgba(143,176,214,.16)}
 .customer-composer .composer-new:disabled{opacity:.5;cursor:default}
+/* Top bar menu: one button that opens a small, polished menu (new request, language, home). */
+.customer-composer .composer-top-actions{position:relative}
+.customer-composer .top-menu-btn{width:42px;height:42px;border:0;border-radius:12px;background:transparent;display:grid;place-content:center;gap:4px;cursor:pointer;position:relative;z-index:32;transition:background .2s}
+.customer-composer .top-menu-btn:hover,.customer-composer .top-menu-btn:focus-visible,.customer-composer .top-menu-btn.open{background:rgba(143,176,214,.12)}
+.customer-composer .top-menu-btn i{display:block;width:20px;height:2px;border-radius:2px;background:#dbe6f7;transition:transform .22s ease,opacity .18s ease,width .22s ease}
+.customer-composer .top-menu-btn i:nth-child(3){width:13px}
+[dir=rtl].customer-composer .top-menu-btn i:nth-child(3){justify-self:start}
+[dir=ltr].customer-composer .top-menu-btn i:nth-child(3){justify-self:end}
+.customer-composer .top-menu-btn.open i:nth-child(1){transform:translateY(6px) rotate(45deg)}
+.customer-composer .top-menu-btn.open i:nth-child(2){opacity:0}
+.customer-composer .top-menu-btn.open i:nth-child(3){width:20px;transform:translateY(-6px) rotate(-45deg)}
+.customer-composer .top-menu-scrim{position:fixed;inset:0;z-index:30;background:rgba(2,8,24,.35);animation:tmFade .18s ease}
+.customer-composer .top-menu{position:absolute;top:calc(100% + 10px);inset-inline-end:0;z-index:31;width:248px;padding:6px;border-radius:18px;background:linear-gradient(180deg,#10285a,#0a1d45);border:1px solid rgba(143,176,214,.28);box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 22px 48px rgba(0,0,0,.5),0 2px 8px rgba(0,0,0,.3);transform-origin:top left;animation:tmIn .2s cubic-bezier(.2,.8,.2,1)}
+[dir=ltr].customer-composer .top-menu{transform-origin:top right}
+.customer-composer .top-menu>*{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 10px;border:0;border-radius:12px;background:transparent;color:#eef3fb;font:inherit;text-align:start;text-decoration:none;cursor:pointer;transition:background .15s}
+.customer-composer .top-menu>*+*{margin-top:2px}
+.customer-composer .top-menu>:hover,.customer-composer .top-menu>:focus-visible{background:rgba(143,176,214,.12);outline:0}
+.customer-composer .top-menu>:disabled{opacity:.5}
+.customer-composer .tm-ic{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:rgba(95,140,220,.16);color:#bcd0f0}
+.customer-composer .tm-ic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.customer-composer .tm-tx{display:grid;gap:1px;flex:1;min-width:0}
+.customer-composer .tm-tx b{font-size:15px;font-weight:600;line-height:1.3}
+.customer-composer .tm-tx small{font-size:12px;color:#8fa6c9;line-height:1.3}
+.customer-composer .tm-tag{flex:none;min-width:30px;height:24px;padding:0 7px;border-radius:7px;border:1px solid rgba(143,176,214,.35);display:grid;place-items:center;font-size:11.5px;font-weight:700;letter-spacing:.05em;color:#cfdcf2}
+@keyframes tmIn{from{opacity:0;transform:translateY(-6px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes tmFade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.customer-composer .top-menu,.customer-composer .top-menu-scrim{animation:none}.customer-composer .top-menu-btn i{transition:none}}
