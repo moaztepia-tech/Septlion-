@@ -331,3 +331,10 @@ body:has(.customer-composer){background:radial-gradient(ellipse 110% 640px at 50
 .customer-composer .chat-composer-wrap{background:transparent!important}
 .customer-composer .chat-composer-wrap :is(.edge,.inner-edge,.fill,.sheen){display:none!important}
 .customer-composer .chat-send:not(:disabled),.customer-composer .chat-send:not(:disabled) :is(.label,svg){color:#fff!important}
+
+/* Same face as the buttons at the top (home, EN, +): transparent, a thin line, softly rounded corners. */
+.customer-composer .chat-composer{background:transparent!important;border:1px solid #1f3a63!important;border-radius:14px!important;box-shadow:none!important;padding:5px!important}
+.customer-composer .chat-composer:focus-within{border-color:#3d6aa8!important;box-shadow:none!important}
+.customer-composer .chat-send{width:42px!important;height:38px!important;min-height:38px!important;border-radius:12px!important;box-shadow:none!important;background:#2f6fe4!important}
+.customer-composer .chat-send:disabled{background:transparent!important;border:1px solid #1f3a63!important;color:#c8d6ee!important}
+.customer-composer .chat-send:disabled .label{color:#c8d6ee!important}
