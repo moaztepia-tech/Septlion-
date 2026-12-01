@@ -74,7 +74,7 @@ test('context carries known fields and recent turns, cleaned, with contacts remo
 });
 test('Gemini thinks at medium level with room for thinking tokens and no temperature; thought parts are ignored',()=>{
  const g=m.buildGeminiRequest('أحتاج سكر').generationConfig;
- assert.equal(g.thinkingConfig.thinkingLevel,'low');assert.equal(g.maxOutputTokens,8192);assert.ok(!('temperature' in g));
+ assert.equal(g.thinkingConfig.thinkingLevel,'minimal');assert.equal(g.maxOutputTokens,8192);assert.ok(!('temperature' in g));
  const r=m.interpretGeminiResponse({candidates:[{finishReason:'STOP',content:{parts:[{text:'thinking…',thought:true},{text:JSON.stringify(all)}]}}]});
  assert.equal(r.fields.product,'دقيق قمح');
 });
