@@ -35,7 +35,7 @@ export function RequirementComposer({reviewOnly=false}: {reviewOnly?:boolean}) {
   const [hydrated,setHydrated] = useState(false), [saving,setSaving] = useState(false);
   const [saveError,setSaveError] = useState(''), [storageError,setStorageError] = useState(false);
   const [undo,setUndo] = useState<ComposerDraft|null>(null);
-  const mounted = useRef(false), busy = useRef(false), box = useRef<HTMLTextAreaElement>(null), end = useRef<HTMLDivElement>(null);
+  const mounted = useRef(false), busy = useRef(false), turn = useRef(0), box = useRef<HTMLTextAreaElement>(null), end = useRef<HTMLDivElement>(null);
   const ar = lang === 'ar', missing = missingComposerFields(draft), planError = supplyPlanProblem(draft.supplyPlan,quantityDetails(draft.data.quantity)||undefined), ready = missing.length === 0 && !planError;
 
   useEffect(()=>{
@@ -87,12 +87,14 @@ export function RequirementComposer({reviewOnly=false}: {reviewOnly?:boolean}) {
   useEffect(()=>{if(hydrated)try{sessionStorage.setItem('septlion_buyer_contact',JSON.stringify(contact))}catch{}},[contact,hydrated]);
   function askAI(before:ComposerDraft,answered:ComposerDraft,submitted:string) {
     if (needsAI(before,answered,submitted)) {
+      // One turn at a time: only the latest message's answer may change the chat or end the thinking state.
+      const id = ++turn.current;
       const guidance = new AbortController();
-      const guidanceTimeout = setTimeout(()=>guidance.abort(),20000);
+      const guidanceTimeout = setTimeout(()=>guidance.abort(),7000);
       setThinking(true);
       void publicFunction('interpret-requirement', {text:submitted, context:aiContext(before)}, guidance.signal)
         .then(async response=>{
-        if(!response.ok)return;
+        if(!response.ok||id!==turn.current)return;
         const payload:unknown=await response.json();
         const body=(payload && typeof payload==='object' ? payload : {}) as {fields?:unknown;reply?:unknown;intent?:unknown;changed?:unknown};
         const reply=typeof body.reply==='string'?body.reply:'';
@@ -106,13 +108,13 @@ export function RequirementComposer({reviewOnly=false}: {reviewOnly?:boolean}) {
           return applyGuidance(current,body.fields??null,lang,submitted,reply,intent,changedFields);
         });
       }).catch(()=>{ /* The composer works without optional guidance. */ })
-        .finally(()=>{clearTimeout(guidanceTimeout);setThinking(false);});
+        .finally(()=>{clearTimeout(guidanceTimeout);if(id===turn.current)setThinking(false);});
     }
   }
   function submit(event?:FormEvent, quick?:string) {
     event?.preventDefault();
     const submitted = (quick ?? draft.input).trim();
-    if (!submitted || saving || draft.savedRequirementId) return;
+    if (!submitted || saving || draft.savedRequirementId || thinking) return;
     const answered=answerRequirement(draft,submitted,lang);
     // A tapped answer chip leaves whatever the buyer was typing in the box.
     setDraft(quick?{...answered,input:draft.input}:answered); setSaveError('');
@@ -150,8 +152,8 @@ export function RequirementComposer({reviewOnly=false}: {reviewOnly?:boolean}) {
   const {products:catalog}=usePublicCatalog();
   // A product already chosen shows as its full card; a general word («دقيق») offers every matching type to tap.
   const chosen=draft.data.product?catalog.find(p=>p.name.trim()===draft.data.product?.trim()):undefined;
-  const matches=!reviewOnly&&draft.messages.length&&!chosen?matchCatalogProducts(catalog,draft.data.product,draft.messages.filter(m=>m.role==='user').at(-1)?.text).slice(0,6):[];
-  const shown=chosen&&!reviewOnly?[chosen]:matches.length===1?matches:[];
+  const matches=!reviewOnly&&!thinking&&draft.messages.length&&!chosen?matchCatalogProducts(catalog,draft.data.product,draft.messages.filter(m=>m.role==='user').at(-1)?.text).slice(0,6):[];
+  const shown=chosen&&!reviewOnly&&!thinking?[chosen]:matches.length===1?matches:[];
   const lastIx=draft.messages.length-1;
   const askAfter=shown.length&&!thinking&&lastIx>=0&&draft.messages[lastIx].role==='assistant'?lastIx:-1;
   // A one-line explanation of the term being asked, and an answer-shaped placeholder.
@@ -163,12 +165,12 @@ export function RequirementComposer({reviewOnly=false}: {reviewOnly?:boolean}) {
   // Tapping a pack size answers the packing question, as if the buyer had typed it.
   // Tapping a pack on a card also settles the product, so the card stays and the next question follows.
   function pickPack(pack:string,product?:string){
-    if(saving||draft.savedRequirementId)return;
+    if(saving||draft.savedRequirementId||thinking)return;
     setDraft(d=>{const data={...d.data,...(product&&!d.data.product?{product}:{}),packing:pack};const a=answerRequirement({...d,data},pack,lang);return {...a,data:{...a.data,...data}};});
     requestAnimationFrame(()=>end.current?.scrollIntoView({block:'nearest'}));
   }
   function pick(name:string){
-    if(saving||draft.savedRequirementId)return;
+    if(saving||draft.savedRequirementId||thinking)return;
     setDraft(d=>{const a=answerRequirement({...d,data:{...d.data,product:name}},name,lang);return {...a,data:{...a.data,product:name}};});
     requestAnimationFrame(()=>end.current?.scrollIntoView({block:'nearest'}));
   }
@@ -214,12 +216,12 @@ export function RequirementComposer({reviewOnly=false}: {reviewOnly?:boolean}) {
   // A catalog product the buyer names in full («زولانا خبازو») fills the product, and the pack weight
   // they gave picks its pack, as the AI would; the next question follows. Nothing is overwritten.
   useEffect(()=>{
-    if(!hydrated||reviewOnly||draft.savedRequirementId||draft.data.product||!catalog.length)return;
+    if(!hydrated||reviewOnly||thinking||draft.savedRequirementId||draft.data.product||!catalog.length)return;
     const last=draft.messages.filter(m=>m.role==='user').at(-1)?.text||'';if(!last||draft.messages.at(-1)?.role!=='assistant')return;
     const named=catalog.filter(p=>last.includes(p.name));if(named.length!==1)return;
     const p=named[0],kg=kgOf(last),k=kg?p.skus.find(x=>kgOf((x.specifications?.packing||x.name).split(' · ')[0])===kg):undefined;
     setDraft(d=>applyGuidance(d,{product:p.name,...(k&&!d.data.packing?{packing:k.specifications?.packing||k.name}:{})},lang,last));
-  },[hydrated,catalog,draft.messages,draft.data.product,draft.savedRequirementId,reviewOnly,lang]);
+  },[hydrated,thinking,catalog,draft.messages,draft.data.product,draft.savedRequirementId,reviewOnly,lang]);
   // WhatsApp: the country code is chosen for the buyer (from the delivery country, else the
   // visitor's time zone), so they type only their local number; a leading 0 is dropped.
   const dialFor=(t:string)=>DIAL.find(([,n,k])=>k.split('|').some(w=>w&&t.includes(w)))?.[0]||'';
@@ -267,7 +269,7 @@ export function RequirementComposer({reviewOnly=false}: {reviewOnly?:boolean}) {
         </div></section>}
         <div ref={end}/>
       </div></div>}
-      {!reviewOnly&&<form className="chat-composer-wrap" onSubmit={submit}><div className="chat-composer"><DesignField multiline><textarea aria-label={ar?'احتياجك أو إجابتك':'Your requirement or answer'} ref={box} rows={1} disabled={!hydrated||saving||!!draft.savedRequirementId} value={draft.input} onChange={e=>setDraft(d=>({...d,input:e.target.value}))} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();submit();}}} maxLength={4000} placeholder={draft.feed?(ar?'أجب عن السؤال أو اكتب التعديل المطلوب…':'Answer the question or describe a change…'):askAfter>=0&&missing.length?answerHint:(ar?'اكتب ما تحتاجه…':'Describe your requirement…')}/></DesignField><div className="chat-tools"><span className="trade-capability">{ar?'سؤال واحد في كل مرة · ويمكنك تعديل الملخص':'One question at a time · editable summary'}</span><DesignButton type="submit" className="chat-send" disabled={!hydrated||!draft.input.trim()||saving||!!draft.savedRequirementId} aria-label={ar?'إضافة إلى الطلب':'Add to requirement'}>↑</DesignButton></div></div>{!draft.messages.length&&!draft.feed&&!draft.reorder&&<p className="chat-hint">{ar?'مثال: أحتاج 5 حاويات دقيق مخابز بتعبئة 50 كجم إلى تنزانيا':'Example: 5 containers of bakery flour, 50 kg bags, to Tanzania'}</p>}</form>}
+      {!reviewOnly&&<form className="chat-composer-wrap" onSubmit={submit}><div className="chat-composer"><DesignField multiline><textarea aria-label={ar?'احتياجك أو إجابتك':'Your requirement or answer'} ref={box} rows={1} disabled={!hydrated||saving||!!draft.savedRequirementId} value={draft.input} onChange={e=>setDraft(d=>({...d,input:e.target.value}))} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();submit();}}} maxLength={4000} placeholder={draft.feed?(ar?'أجب عن السؤال أو اكتب التعديل المطلوب…':'Answer the question or describe a change…'):askAfter>=0&&missing.length?answerHint:(ar?'اكتب ما تحتاجه…':'Describe your requirement…')}/></DesignField><div className="chat-tools"><span className="trade-capability">{ar?'سؤال واحد في كل مرة · ويمكنك تعديل الملخص':'One question at a time · editable summary'}</span><DesignButton type="submit" className="chat-send" disabled={!hydrated||thinking||!draft.input.trim()||saving||!!draft.savedRequirementId} aria-label={ar?'إضافة إلى الطلب':'Add to requirement'}>↑</DesignButton></div></div>{!draft.messages.length&&!draft.feed&&!draft.reorder&&<p className="chat-hint">{ar?'مثال: أحتاج 5 حاويات دقيق مخابز بتعبئة 50 كجم إلى تنزانيا':'Example: 5 containers of bakery flour, 50 kg bags, to Tanzania'}</p>}</form>}
       {reviewOnly&&draft.composerVisited&&<DesignLink className="secondary-link" href="/require">{ar?'العودة إلى محرّر الطلب':'Back to Composer'}</DesignLink>}
     </section>
     <footer className="chat-foot">{ar?'SEPTLION · من احتياجك إلى التوريد':'SEPTLION · From demand to trade.'}</footer>

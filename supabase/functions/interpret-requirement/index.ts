@@ -30,15 +30,15 @@ async function catalog() {
   return catalogCache.text;
 }
 
-// The fast model gets up to 8 s; if it fails, the larger model answers in the time left,
-// so the function always replies within about 16.5 s, before the browser stops waiting at 20 s.
+// The fast model (about 1.2 s) gets up to 4.5 s; if it fails, the larger model answers in the time left,
+// so the function always replies within about 6.5 s, before the browser stops waiting at 7 s.
 async function askGemini(text: string, context: Context) {
   const t0 = Date.now();
   const cat = await catalog();
-  const first = await callGemini(geminiModel, text, context, cat, Math.min(8000, 16500 - (Date.now() - t0)), Date.now() - t0);
+  const first = await callGemini(geminiModel, text, context, cat, Math.min(4500, 6500 - (Date.now() - t0)), Date.now() - t0);
   if (first) return first;
-  const left = 16500 - (Date.now() - t0);
-  return left > 2500 ? callGemini(geminiFallback, text, context, cat, left, 0) : null;
+  const left = 6500 - (Date.now() - t0);
+  return left > 1500 ? callGemini(geminiFallback, text, context, cat, left, 0) : null;
 }
 
 // One log line per request (no buyer text): how long it took and how Gemini answered.
@@ -50,7 +50,7 @@ async function callGemini(model: string, text: string, context: Context, cat: st
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": geminiKey },
       body: JSON.stringify(buildGeminiRequest(text, context, cat)),
-      signal: AbortSignal.timeout(Math.max(2500, budgetMs)),
+      signal: AbortSignal.timeout(Math.max(1500, budgetMs)),
     });
     log.status = res.status;
     const body = await res.json().catch(() => null);
