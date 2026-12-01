@@ -906,30 +906,31 @@ details.opt.lv>:not(summary){margin-inline:0}
 #home.active .home-sign span{display:block!important;font-size:12px!important}
 #home.active .home-sign i{display:block!important}
 @media(max-width:370px){#home .hero-top{grid-template-columns:minmax(0,1fr) 92px}#home .hero-photo{width:92px}#home.active .hero h1{font-size:29px!important}#home.active .contact .cbtn .ct b{font-size:11.5px!important}}
-/* Top bar menu: one button that opens a small, polished menu. */
+/* Top bar menu: one button that opens a side panel. */
 .top{position:relative;z-index:40}
-.tmenu{position:relative}
-.tmenu-btn{width:42px;height:42px;border:0;border-radius:12px;background:transparent;display:grid;place-content:center;gap:4px;cursor:pointer;position:relative;z-index:42;transition:background .2s}
-.tmenu-btn:hover,.tmenu-btn:focus-visible,.tmenu-btn[aria-expanded=true]{background:rgba(143,176,214,.12)}
-.tmenu-btn i{display:block;width:20px;height:2px;border-radius:2px;background:#dbe6f7;transition:transform .22s ease,opacity .18s ease,width .22s ease}
+.tmenu-btn{width:42px;height:42px;border:0;border-radius:12px;background:transparent;display:grid;place-content:center;gap:4px;cursor:pointer;transition:background .2s}
+.tmenu-btn:hover,.tmenu-btn:focus-visible{background:rgba(143,176,214,.12)}
+.tmenu-btn i{display:block;width:20px;height:2px;border-radius:2px;background:#dbe6f7}
 .tmenu-btn i:nth-child(3){width:13px;justify-self:start}
-.tmenu-btn[aria-expanded=true] i:nth-child(1){transform:translateY(6px) rotate(45deg)}
-.tmenu-btn[aria-expanded=true] i:nth-child(2){opacity:0}
-.tmenu-btn[aria-expanded=true] i:nth-child(3){width:20px;transform:translateY(-6px) rotate(-45deg)}
-.tmenu-scrim{position:fixed;inset:0;z-index:40;background:rgba(2,8,24,.35);animation:tmFade .18s ease}
-.tmenu-list{position:absolute;top:calc(100% + 10px);left:0;z-index:41;width:248px;padding:6px;border-radius:18px;background:linear-gradient(180deg,#10285a,#0a1d45);border:1px solid rgba(143,176,214,.28);box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 22px 48px rgba(0,0,0,.5),0 2px 8px rgba(0,0,0,.3);transform-origin:top left;animation:tmIn .2s cubic-bezier(.2,.8,.2,1)}
+.tmenu-scrim{position:fixed;inset:0;z-index:80;background:rgba(2,8,24,.55);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);animation:tmFade .22s ease}
+.tmenu-list{position:fixed;top:0;bottom:0;left:0;z-index:81;width:min(320px,84vw);display:flex;flex-direction:column;background:linear-gradient(180deg,#0f2756 0%,#091b40 100%);border-right:1px solid rgba(143,176,214,.22);box-shadow:24px 0 60px rgba(0,0,0,.5);padding:calc(var(--safe-t,env(safe-area-inset-top)) + 12px) 14px calc(env(safe-area-inset-bottom) + 18px);animation:tmSlide .28s cubic-bezier(.2,.8,.2,1)}
 .tmenu-list[hidden],.tmenu-scrim[hidden]{display:none}
-.tmenu-list>*{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 10px;border:0;border-radius:12px;background:transparent;color:#eef3fb;font:inherit;text-align:start;text-decoration:none;cursor:pointer;transition:background .15s}
-.tmenu-list>*+*{margin-top:2px}
-.tmenu-list>:hover,.tmenu-list>:focus-visible{background:rgba(143,176,214,.12);outline:0}
-.tmenu-list .tm-ic{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:rgba(95,140,220,.16);color:#bcd0f0}
-.tmenu-list .tm-ic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.tmenu-list .tm-tx{display:grid;gap:1px;flex:1;min-width:0}
-.tmenu-list .tm-tx b{font-size:15px;font-weight:600;line-height:1.3}
-.tmenu-list .tm-tx small{font-size:12px;color:#8fa6c9;line-height:1.3}
-@keyframes tmIn{from{opacity:0;transform:translateY(-6px) scale(.96)}to{opacity:1;transform:none}}
+.tm-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 4px 14px;margin-bottom:8px;border-bottom:1px solid rgba(143,176,214,.14);color:#fff}
+.tm-head .lg-h{display:block}.tm-head .lg-h svg{height:34px;width:auto;display:block;fill:currentColor}
+.tm-close{width:40px;height:40px;border:0;border-radius:12px;background:rgba(143,176,214,.1);color:#dbe6f7;display:grid;place-items:center;cursor:pointer}
+.tm-close svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.tm-list{display:grid;gap:4px}
+.tm-list>*{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:10px;border:0;border-radius:14px;background:transparent;color:#eef3fb;font:inherit;text-align:start;text-decoration:none;cursor:pointer;transition:background .15s}
+.tm-list>:hover,.tm-list>:focus-visible{background:rgba(143,176,214,.12);outline:0}
+.tm-list .tm-ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(95,140,220,.16);color:#bcd0f0}
+.tm-list .tm-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tm-list .tm-tx{display:grid;gap:2px;flex:1;min-width:0}
+.tm-list .tm-tx b{font-size:16px;font-weight:600;line-height:1.3}
+.tm-list .tm-tx small{font-size:12.5px;color:#8fa6c9;line-height:1.3}
+.tm-foot{margin:auto 4px 0;padding-top:16px;border-top:1px solid rgba(143,176,214,.12);font-size:12px;color:#7f95b8;text-align:center}
+@keyframes tmSlide{from{transform:translateX(-100%)}to{transform:none}}
 @keyframes tmFade{from{opacity:0}to{opacity:1}}
-@media (prefers-reduced-motion:reduce){.tmenu-list,.tmenu-scrim{animation:none}.tmenu-btn i{transition:none}}
+@media (prefers-reduced-motion:reduce){.tmenu-list,.tmenu-scrim{animation:none}}
 </style>
 </head>
 <body>
@@ -942,11 +943,11 @@ details.opt.lv>:not(summary){margin-inline:0}
   <div class="brand"><span class="lg lg-s" role="img" aria-label="سبتليون Septlion"><svg viewBox="352.1 106.9 376.0 362.8" aria-hidden="true"><use href="#lg-sym"/></svg></span><span class="lg lg-h" role="img" aria-label="سبتليون Septlion"><svg viewBox="-58.7 -32.2 1291.5 387.0" aria-hidden="true"><use href="#lg-h"/></svg></span></div>
   <div class="tmenu"><button type="button" class="tmenu-btn" id="tmenuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="tmenu" aria-label="القائمة"><i></i><i></i><i></i></button>
   <div class="tmenu-scrim" id="tmenuScrim" hidden></div>
-  <div class="tmenu-list" id="tmenu" role="menu" hidden>
+  <nav class="tmenu-list" id="tmenu" aria-label="القائمة" hidden><div class="tm-head"><span class="lg lg-h" role="img" aria-label="سبتليون Septlion"><svg viewBox="-58.7 -32.2 1291.5 387.0" aria-hidden="true"><use href="#lg-h"/></svg></span><button type="button" class="tm-close" id="tmenuClose" aria-label="إغلاق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="tm-list" role="menu">
     <a role="menuitem" href="/require/"><span class="tm-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="tm-tx"><b>طلب جديد</b><small>أخبرنا بما تحتاجه</small></span></a>
     <button type="button" role="menuitem" data-go="orders"><span class="tm-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10l2 3v13H5V7zM5 7h14M9 11h6M9 15h4"/></svg></span><span class="tm-tx"><b>طلباتي</b><small>تابع طلباتك وعروضك</small></span></button>
     <button type="button" role="menuitem" data-go="notifications"><span class="tm-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4"/></svg></span><span class="tm-tx"><b>الإشعارات</b><small>آخر التحديثات</small></span></button>
-  </div></div>
+  </div><p class="tm-foot">سبتليون · من احتياجك إلى تنفيذه</p></nav></div>
 </header>
 
 <main class="stage" id="stage">
@@ -1801,10 +1802,10 @@ window.SeptlionPage={open,closeSheets,toast,sendWA,REQ_KEY,renderOrders};
 })();
 
 /* Top bar menu */
-(()=>{const b=document.getElementById('tmenuBtn'),m=document.getElementById('tmenu'),sc=document.getElementById('tmenuScrim');if(!b)return;
-const set=o=>{b.setAttribute('aria-expanded',o);m.hidden=!o;sc.hidden=!o;if(o){const f=m.querySelector('[role=menuitem]');f&&f.focus({preventScroll:true})}};
-b.addEventListener('click',()=>set(m.hidden));sc.addEventListener('click',()=>set(false));m.addEventListener('click',()=>set(false));
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!m.hidden){set(false);b.focus()}});})();
+(()=>{const b=document.getElementById('tmenuBtn'),m=document.getElementById('tmenu'),sc=document.getElementById('tmenuScrim'),x=document.getElementById('tmenuClose');if(!b)return;
+const set=o=>{b.setAttribute('aria-expanded',o);m.hidden=!o;sc.hidden=!o;document.documentElement.style.overflow=o?'hidden':'';if(o)x.focus({preventScroll:true});else b.focus({preventScroll:true})};
+b.addEventListener('click',()=>set(true));sc.addEventListener('click',()=>set(false));x.addEventListener('click',()=>set(false));m.querySelector('.tm-list').addEventListener('click',()=>set(false));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!m.hidden)set(false)});})();
 </script>
 </body>
 </html>
