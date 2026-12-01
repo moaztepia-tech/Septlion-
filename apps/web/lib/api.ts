@@ -231,6 +231,17 @@ export async function confirmPhoneVerification(challenge:PhoneChallenge,code:str
  const verified=await verifiedPhone();if(verified!==phone)throw new Error('تعذر تأكيد الرقم الحالي.');window.localStorage.removeItem(PHONE_CHALLENGE_KEY);return verified;
 }
 
+// Send first, confirm later: a buyer without a session gets a guest (anonymous) Auth session,
+// so the request can be sent at once. Confirming an email later links it to this same guest.
+export async function ensureGuestSession():Promise<void> {
+ if(hasSession())return;
+ configured();
+ const r=await fetch(`${SUPABASE_URL}/auth/v1/signup`,{method:'POST',headers:headers(),body:JSON.stringify({data:{}})});
+ const b=await responseBody(r);
+ if(!r.ok||!b?.access_token||!b?.refresh_token||b?.user?.is_anonymous!==true)throw new Error(message(b,'تعذر إرسال الطلب الآن. مسودتك محفوظة؛ حاول بعد قليل.'));
+ storeSession(b,crypto.randomUUID());
+}
+
 export type EmailChallenge = {email:string; type:'email'|'email_change'; sessionKey:string|null; nonce:string};
 function emailAddress(value:string) {
  const email=value.trim().toLowerCase();

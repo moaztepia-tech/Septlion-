@@ -44,3 +44,11 @@ test('Edge accepts an Auth-confirmed email, keeps WhatsApp unconfirmed, and reje
  assert.throws(()=>verifiedBuyerContact({buyer:{...buyer,email:''}},verifiedUser),/phone_verification_required/);
  assert.throws(()=>verifiedBuyerContact({buyer:{...buyer,whatsapp:'12'}},verifiedUser),/invalid_buyer_contact/);
 });
+
+test('a guest (Auth anonymous user) may send first and is marked unconfirmed; a UI flag is not enough',()=>{
+ const buyer={name:'أحمد',company:'مخابز النيل',whatsapp:'+249 912 345 678',email:'',whatsappStatus:'VERIFIED'};
+ const r=verifiedBuyerContact({buyer},{id:'guest',is_anonymous:true});
+ assert.equal(r.verifiedBy,'NONE');assert.equal(r.whatsappStatus,'UNCONFIRMED');assert.equal(r.verifiedAt,null);assert.equal(r.whatsapp,'+249912345678');
+ assert.throws(()=>verifiedBuyerContact({buyer},{id:'x',is_anonymous:'true',user_metadata:{is_anonymous:true}}),/phone_verification_required/);
+ assert.throws(()=>verifiedBuyerContact({buyer:{...buyer,company:''}},{id:'guest',is_anonymous:true}),/invalid_buyer_contact/);
+});
