@@ -85,8 +85,9 @@ export function RequirementComposer({reviewOnly=false}: {reviewOnly?:boolean}) {
     event?.preventDefault();
     const submitted = (quick ?? draft.input).trim();
     if (!submitted || saving || draft.savedRequirementId) return;
-    const answered={...answerRequirement(draft,submitted,lang),...(quick?{input:draft.input}:{})};
-    setDraft(answered); setSaveError('');
+    const answered=answerRequirement(draft,submitted,lang);
+    // A tapped answer chip leaves whatever the buyer was typing in the box.
+    setDraft(quick?{...answered,input:draft.input}:answered); setSaveError('');
     // Only when the buyer's own words leave the product, quantity or destination unknown, ask the
     // interpret-requirement function. It fills empty fields only; local parsing stays authoritative.
     if (needsAI(draft,answered,submitted)) {
