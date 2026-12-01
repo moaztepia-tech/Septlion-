@@ -338,3 +338,15 @@ body:has(.customer-composer){background:radial-gradient(ellipse 110% 640px at 50
 .customer-composer .chat-send{width:42px!important;height:38px!important;min-height:38px!important;border-radius:12px!important;box-shadow:none!important;background:#2f6fe4!important}
 .customer-composer .chat-send:disabled{background:transparent!important;border:1px solid #1f3a63!important;color:#c8d6ee!important}
 .customer-composer .chat-send:disabled .label{color:#c8d6ee!important}
+
+/* The founder's choice: the message box in the same face as the email field on the sign-in page,
+   the Septlion field frame (silver edge, cut corners, deep fill, a glow on focus). */
+.customer-composer .chat-composer,.customer-composer .chat-composer:focus-within{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;gap:8px!important;min-height:0!important}
+.customer-composer .chat-composer-wrap .chat-composer .ds-field{position:relative!important;min-height:56px!important;clip-path:none!important}
+.customer-composer .chat-composer-wrap .chat-composer .ds-field>:is(.edge,.inner-edge,.fill){display:block!important}
+.customer-composer .chat-composer textarea{position:relative!important;z-index:3!important;min-height:56px!important;padding:16px 22px!important}
+.customer-composer .chat-composer-wrap .chat-send{width:56px!important;height:56px!important;min-height:56px!important;border:0!important;border-radius:0!important;clip-path:var(--shape-h)!important;background:var(--edge-grad)!important;box-shadow:none!important;color:#fff!important;position:relative}
+.customer-composer .chat-composer-wrap .chat-send::before{content:"";position:absolute;inset:1.5px;clip-path:var(--shape-h);background:linear-gradient(180deg,#3f63b0,#1d3f86);z-index:0}
+.customer-composer .chat-composer-wrap .chat-send>*{position:relative;z-index:1}
+.customer-composer .chat-composer-wrap .chat-send:disabled::before{background:rgba(2,9,24,.85)}
+.customer-composer .chat-composer-wrap .chat-send:disabled{color:#8fa6d6!important;opacity:.8!important}
