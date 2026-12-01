@@ -313,3 +313,6 @@ body:has(.customer-composer){background:radial-gradient(ellipse 110% 640px at 50
 
 /* The founder asked to hide the step bar in the conversation. */
 .customer-composer .composer-progress{display:none!important}
+
+/* The latest line stays visible above the sticky message box. */
+.customer-composer .chat-end{scroll-margin-bottom:120px}

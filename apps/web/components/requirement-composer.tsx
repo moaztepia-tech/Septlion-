@@ -84,6 +84,10 @@ export function RequirementComposer({reviewOnly=false}: {reviewOnly?:boolean}) {
     try {sessionStorage.setItem(COMPOSER_DRAFT_KEY,JSON.stringify(draft));setStorageError(false);} catch {setStorageError(true);}
   },[draft,hydrated]);
 
+  // Each new message and each reply keeps the latest line in view, above the message box, also
+  // when the phone keyboard is open.
+  const lastText=draft.messages.at(-1)?.text;
+  useEffect(()=>{if(!hydrated||reviewOnly)return;const f=requestAnimationFrame(()=>end.current?.scrollIntoView({block:'end',behavior:'smooth'}));return()=>cancelAnimationFrame(f);},[hydrated,reviewOnly,draft.messages.length,lastText,thinking]);
   useEffect(()=>{if(hydrated)try{sessionStorage.setItem('septlion_buyer_contact',JSON.stringify(contact))}catch{}},[contact,hydrated]);
   function askAI(before:ComposerDraft,answered:ComposerDraft,submitted:string) {
     if (needsAI(before,answered,submitted)) {
@@ -267,7 +271,7 @@ export function RequirementComposer({reviewOnly=false}: {reviewOnly?:boolean}) {
           {draft.savedRequirementId?<DesignLink className="primary-link" href={'/request?id='+encodeURIComponent(draft.savedRequirementId)}>{ar?'فتح الطلب الذي أُرسل':'Open submitted request'}</DesignLink>:<div className="composer-review-actions"><p>{ready?(ar?'الإرسال يطلب إعداد عرض؛ تثبيت الشروط يتم عند قبول العرض لاحقًا.':'Sending requests an offer. Terms are locked when you accept the offer later.'):missing.length?requirementQuestion(missing[0],lang,draft.feed):planError}</p>{reviewOnly?<DesignButton className="primary-link" disabled={!hydrated||storageError||!ready||saving||!draft.reorder&&!!buyerContactProblem(contact,{emailRequired:false})} onClick={()=>void save()}>{saving?(ar?'جارٍ الإرسال…':'Sending…'):(ar?'إرسال الطلب لإعداد العرض':'Request a Septlion offer')}</DesignButton>:<DesignLink className="primary-link" href="/review">{ar?'متابعة إلى مراجعة الطلب':'Continue to request review'}</DesignLink>}</div>}
           {saveError&&<p className="workspace-error" role="alert">{saveError}</p>}
         </div></section>}
-        <div ref={end}/>
+        <div ref={end} className="chat-end"/>
       </div></div>}
       {!reviewOnly&&<form className="chat-composer-wrap" onSubmit={submit}><div className="chat-composer"><DesignField multiline><textarea aria-label={ar?'احتياجك أو إجابتك':'Your requirement or answer'} ref={box} rows={1} disabled={!hydrated||saving||!!draft.savedRequirementId} value={draft.input} onChange={e=>setDraft(d=>({...d,input:e.target.value}))} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();submit();}}} maxLength={4000} placeholder={draft.feed?(ar?'أجب عن السؤال أو اكتب التعديل المطلوب…':'Answer the question or describe a change…'):askAfter>=0&&missing.length?answerHint:(ar?'اكتب ما تحتاجه…':'Describe your requirement…')}/></DesignField><div className="chat-tools"><span className="trade-capability">{ar?'سؤال واحد في كل مرة · ويمكنك تعديل الملخص':'One question at a time · editable summary'}</span><DesignButton type="submit" className="chat-send" disabled={!hydrated||thinking||!draft.input.trim()||saving||!!draft.savedRequirementId} aria-label={ar?'إضافة إلى الطلب':'Add to requirement'}>↑</DesignButton></div></div>{!draft.messages.length&&!draft.feed&&!draft.reorder&&<p className="chat-hint">{ar?'مثال: أحتاج 5 حاويات دقيق مخابز بتعبئة 50 كجم إلى تنزانيا':'Example: 5 containers of bakery flour, 50 kg bags, to Tanzania'}</p>}</form>}
       {reviewOnly&&draft.composerVisited&&<DesignLink className="secondary-link" href="/require">{ar?'العودة إلى محرّر الطلب':'Back to Composer'}</DesignLink>}
