@@ -409,3 +409,4 @@ html:has(.customer-composer),body:has(.customer-composer){overflow-x:clip!import
 @keyframes tmSlideR{from{transform:translateX(100%)}to{transform:none}}
 @keyframes tmFade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.customer-composer .top-menu,.customer-composer .top-menu-scrim{animation:none}}
+.customer-composer .tm-list>*{min-height:56px}
