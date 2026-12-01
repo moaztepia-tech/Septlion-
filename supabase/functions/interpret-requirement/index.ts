@@ -34,7 +34,7 @@ async function askGemini(text: string, context: Context) {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": geminiKey },
     body: JSON.stringify(buildGeminiRequest(text, context, await catalog())),
-    signal: AbortSignal.timeout(20000),
+    signal: AbortSignal.timeout(14000),
   });
   if (!res.ok) { console.error("[Septlion interpreter] Gemini status:", res.status); return null; }
   return interpretGeminiResponse(await res.json());

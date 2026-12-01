@@ -143,14 +143,14 @@ export function catalogSummary(items: unknown) {
 
 // Google Gemini (free tier of Google AI Studio). The model can be changed with GEMINI_MODEL.
 // Gemini 3.x: keep temperature at its default (low values cause looping), let the model think at
-// medium level, and leave room for the thinking tokens, which count toward maxOutputTokens.
+// low level (medium took over 20 s and timed out), and leave room for the thinking tokens, which count toward maxOutputTokens.
 export const GEMINI_MODEL = 'gemini-3.5-flash';
 export function buildGeminiRequest(text: string, context?: Context, catalog = '') {
   return {
     systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
     contents: [{ role: 'user', parts: [{ text: contextualMessage(text, context, catalog) }] }],
     generationConfig: {
-      thinkingConfig: { thinkingLevel: 'medium' },
+      thinkingConfig: { thinkingLevel: 'low' },
       maxOutputTokens: 8192,
       responseMimeType: 'application/json',
       responseSchema: { type: 'OBJECT', properties: { ...Object.fromEntries(fields.map(field => [field, { type: 'STRING' }])), reply: { type: 'STRING' }, intent: { type: 'STRING', enum: [...intents] }, changed: { type: 'ARRAY', items: { type: 'STRING', enum: [...fields] } } }, required: [...fields, 'reply', 'intent', 'changed'] },
