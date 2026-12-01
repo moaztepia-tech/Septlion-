@@ -1,0 +1,72 @@
+/* Buyer follow-up pages (request, offer, execution, account…) in the same style as the
+   conversation: one navy background, flat cards with 16px corners, one accent blue,
+   pill buttons, the white Septlion wordmark, and a slim progress bar. */
+html:has(.buyer-app),body:has(.buyer-app){background:#051945!important;color-scheme:dark}
+.buyer-app{--b-accent:#2f6fe4;--b-soft:#6ea8ff;--b-surface:#0a1f45;--b-line:#1f3a63;--b-muted:#9fb3d6;--b-text:#eef3fb;background:#051945!important;color:var(--b-text);font-family:Cairo,system-ui,sans-serif;min-height:100dvh}
+.buyer-app :is(.edge,.inner-edge,.fill,.sheen){display:none!important}
+/* Header: white wordmark instead of the navy logo in a white box. */
+.buyer-app .platform-header{background:#051945!important;border-bottom:1px solid #1d355c!important;box-shadow:none!important}
+.buyer-app .platform-brand{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;color:#fff!important}
+.buyer-app .platform-brand picture{display:none!important}
+.buyer-app .platform-wordmark{display:block;color:#fff}
+.platform-wordmark{display:none}
+.buyer-app .platform-header :is(a,button):not(.platform-brand){background:transparent!important;border:1px solid var(--b-line)!important;border-radius:12px!important;clip-path:none!important;box-shadow:none!important;color:#c8d6ee!important}
+/* Page title and step tabs. */
+.buyer-app .v3-context{border:0!important;background:none!important;padding:14px 16px 4px!important}
+.buyer-app .v3-context small{display:none}
+.buyer-app .v3-context span{font-size:18px!important;font-weight:800!important;color:#fff!important}
+.buyer-app .trade-subnav{display:flex!important;gap:6px!important;overflow-x:auto;flex-wrap:nowrap!important;padding:6px 16px 10px!important;border:0!important;background:none!important;scrollbar-width:none}
+.buyer-app .trade-subnav>*{flex:none;padding:6px 14px!important;border-radius:99px!important;border:1px solid var(--b-line)!important;background:transparent!important;color:var(--b-muted)!important;font-size:13px!important;font-weight:600!important;clip-path:none!important;box-shadow:none!important}
+.buyer-app .trade-subnav>.active{background:var(--b-accent)!important;border-color:var(--b-accent)!important;color:#fff!important}
+.buyer-app .trade-subnav>[aria-disabled=true]{opacity:.45}
+.buyer-app .buyer-body{padding:4px 16px 32px!important;max-width:720px;margin-inline:auto}
+/* Progress: six thin segments, the current step named underneath. */
+.buyer-app .stagebar{display:flex!important;gap:4px!important;margin:6px 0 18px!important;padding:0!important;border:0!important;background:none!important;position:relative;padding-bottom:22px!important}
+.buyer-app .stagebar span{flex:1;height:4px;border-radius:4px;background:#22406c!important;display:block!important;position:static!important;border:0!important;box-shadow:none!important;clip-path:none!important}
+.buyer-app .stagebar span.on{background:var(--b-soft)!important}
+.buyer-app .stagebar span i{display:none!important}
+.buyer-app .stagebar span small{display:none!important}
+.buyer-app .stagebar span.on:not(:has(+ span.on)) small{display:block!important;position:absolute;inset-inline-start:0;top:12px;font-size:12px!important;font-weight:600;color:var(--b-muted)!important;white-space:nowrap}
+/* Cards. */
+.buyer-app :is(.request-summary,.customer-next-action,.terms-grid>div,.empty-state,.profile-card,.ops-card,.action-card,.settings-list,.buyer-section>article,.supply-plan-summary){background:var(--b-surface)!important;border:1px solid var(--b-line)!important;border-radius:16px!important;box-shadow:none!important;clip-path:none!important;color:var(--b-text)}
+.buyer-app :is(.request-summary,.customer-next-action,.empty-state,.profile-card,.ops-card,.action-card){padding:16px!important;margin:0 0 12px!important}
+.buyer-app :is(.request-summary,.customer-next-action,.empty-state,.profile-card,.ops-card,.action-card)::before,.buyer-app :is(.request-summary,.customer-next-action,.empty-state,.profile-card,.ops-card,.action-card)::after{display:none!important}
+.buyer-app .request-summary{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.buyer-app .request-summary small{font-size:12px!important;color:var(--b-muted)!important;letter-spacing:0}
+.buyer-app .request-summary h2{margin:4px 0!important;font-size:18px!important;font-weight:800!important;color:#fff!important}
+.buyer-app .request-summary p{margin:0!important;font-size:13px!important;color:var(--b-muted)!important}
+.buyer-app .status-pill{flex:none;padding:4px 12px!important;border-radius:99px!important;background:#12305c!important;border:1px solid #33527f!important;color:#cfe0ff!important;font-size:12px!important;font-weight:700!important;clip-path:none!important}
+.buyer-app .customer-next-action small{font-size:12px!important;color:var(--b-soft)!important;font-weight:700}
+.buyer-app .customer-next-action h1{margin:4px 0 6px!important;font-size:18px!important;font-weight:800!important;color:#fff!important;line-height:1.5}
+.buyer-app .customer-next-action p{margin:0 0 14px!important;font-size:14px!important;color:var(--b-muted)!important;line-height:1.8}
+.buyer-app .terms-grid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;margin:0 0 12px!important}
+.buyer-app .terms-grid>div{padding:12px!important}
+.buyer-app .terms-grid small{display:block;font-size:12px!important;color:var(--b-muted)!important}
+.buyer-app .terms-grid b{display:block;margin-top:2px;font-size:14px!important;color:#fff!important;overflow-wrap:anywhere}
+.buyer-app .empty-state{text-align:start!important}
+.buyer-app .empty-state :is(b,h1,h2){display:block;font-size:17px!important;font-weight:800!important;color:#fff!important;margin-bottom:12px}
+/* Buttons: one pill shape; primary is the accent blue, secondary is outlined. */
+.buyer-app .buyer-body :is(.btn,.primary-link,.secondary-link,.ops-btn){display:flex!important;align-items:center;justify-content:center;width:100%;min-height:48px!important;margin:8px 0 0!important;padding:8px 18px!important;border-radius:99px!important;clip-path:none!important;box-shadow:none!important;font:700 15px/1.3 Cairo,system-ui,sans-serif!important;text-decoration:none!important;transform:none!important}
+.buyer-app .buyer-body :is(.btn,.primary-link,.ops-btn):not(.secondary):not(.secondary-link){background:var(--b-accent)!important;border:1px solid var(--b-accent)!important;color:#fff!important}
+.buyer-app .buyer-body :is(.btn.secondary,.secondary-link){background:transparent!important;border:1px solid #33527f!important;color:#fff!important}
+.buyer-app .btn .label{color:inherit!important;position:static!important}
+.buyer-app .btn:disabled{opacity:.45}
+.buyer-app .two-actions{display:grid;gap:0}
+/* Inputs. */
+.buyer-app .ds-field{background:none!important;border:0!important;clip-path:none!important;padding:0!important;display:block}
+.buyer-app :is(input:not([type=checkbox]):not([type=radio]),select,textarea){width:100%;box-sizing:border-box;min-height:46px;padding:10px 12px!important;background:#071a3d!important;border:1px solid #33527f!important;border-radius:12px!important;color:#fff!important;font:500 15px Cairo,system-ui,sans-serif!important;clip-path:none!important;box-shadow:none!important}
+.buyer-app :is(input,select,textarea):focus{outline:0;border-color:#cfe0ff!important;box-shadow:0 0 0 3px #b5c7e633!important}
+.buyer-app label{color:var(--b-muted)}
+.buyer-app .phone-verification{border:0!important;padding:0!important;margin:12px 0 0!important}
+.buyer-app .phone-verification legend{padding:0!important;font-size:15px;font-weight:800;color:#fff}
+.buyer-app .phone-verification p{font-size:13px;color:var(--b-muted);line-height:1.8}
+.buyer-app .profile-card{display:flex;gap:12px;align-items:center}
+.buyer-app .avatar{width:44px;height:44px;border-radius:50%!important;display:grid;place-items:center;background:#12305c!important;color:#fff!important;clip-path:none!important;border:0!important}
+.buyer-app :is(h1,h2,h3){color:#fff}
+.buyer-app .workspace-loading{color:var(--b-muted)}
+/* Header actions: small outlined icons; the start-request action is a compact blue pill. */
+.buyer-app .platform-header :is(a,button):not(.platform-brand){min-height:40px!important;min-width:40px!important;padding:0 10px!important;display:inline-flex!important;align-items:center;justify-content:center;white-space:nowrap;font:700 13px Cairo,system-ui,sans-serif!important}
+.buyer-app .platform-header :is(a,button):not(.platform-brand) .label{color:inherit!important}
+.buyer-app .platform-header .btn:not(.secondary):not(.platform-action){background:var(--b-accent)!important;border-color:var(--b-accent)!important;color:#fff!important;border-radius:99px!important;padding:0 14px!important}
+.buyer-app .v3-context{padding-top:10px!important}
+.buyer-app .platform-header .platform-action{background:transparent!important;border:1px solid var(--b-line)!important;border-radius:12px!important;color:#c8d6ee!important;padding:0 10px!important}
