@@ -350,3 +350,7 @@ body:has(.customer-composer){background:radial-gradient(ellipse 110% 640px at 50
 .customer-composer .chat-composer-wrap .chat-send>*{position:relative;z-index:1}
 .customer-composer .chat-composer-wrap .chat-send:disabled::before{background:rgba(2,9,24,.85)}
 .customer-composer .chat-composer-wrap .chat-send:disabled{color:#8fa6d6!important;opacity:.8!important}
+/* The send button takes the Septlion heptagon, the shape of the logo. */
+.customer-composer .chat-composer-wrap .chat-send,.customer-composer .chat-composer-wrap .chat-send::before{clip-path:var(--shape-7)!important}
+.customer-composer .chat-composer-wrap .chat-send{width:58px!important;height:58px!important;min-height:58px!important;padding-top:4px!important}
+.customer-composer .chat-composer-wrap .chat-send::before{inset:2px}
