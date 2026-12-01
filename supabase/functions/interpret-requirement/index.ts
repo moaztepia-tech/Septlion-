@@ -12,7 +12,7 @@ for (const value of (Deno.env.get("SEPTLION_ALLOWED_ORIGINS") || "").split(","))
 }
 const withinLimit = createRateLimiter(6);
 const apiKey = Deno.env.get("ANTHROPIC_API_KEY") || "";
-const client = apiKey ? new Anthropic({ apiKey, timeout: 12000, maxRetries: 1 }) : null;
+const client = apiKey ? new Anthropic({ apiKey, timeout: 12000, maxRetries: 0 }) : null;
 const geminiKey = Deno.env.get("GEMINI_API_KEY") || "";
 const geminiModel = (Deno.env.get("GEMINI_MODEL") || GEMINI_MODEL).replace(/[^a-z0-9.\-]/gi, "");
 
@@ -22,7 +22,7 @@ async function catalog() {
   if (Date.now() < catalogCache.until) return catalogCache.text;
   try {
     const base = Deno.env.get("SUPABASE_URL") || "", key = Deno.env.get("SUPABASE_ANON_KEY") || "";
-    const res = await fetch(`${base}/functions/v1/trade-api`, { method: "POST", headers: { "Content-Type": "application/json", apikey: key }, body: JSON.stringify({ action: "catalog.public" }), signal: AbortSignal.timeout(3000) });
+    const res = await fetch(`${base}/functions/v1/trade-api`, { method: "POST", headers: { "Content-Type": "application/json", apikey: key }, body: JSON.stringify({ action: "catalog.public" }), signal: AbortSignal.timeout(1500) });
     const body = res.ok ? await res.json() : null;
     catalogCache = { text: catalogSummary(body?.items), until: Date.now() + 600000 };
   } catch { catalogCache = { text: catalogCache.text, until: Date.now() + 60000 }; }
@@ -30,14 +30,35 @@ async function catalog() {
 }
 
 async function askGemini(text: string, context: Context) {
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-goog-api-key": geminiKey },
-    body: JSON.stringify(buildGeminiRequest(text, context, await catalog())),
-    signal: AbortSignal.timeout(14000),
-  });
-  if (!res.ok) { console.error("[Septlion interpreter] Gemini status:", res.status); return null; }
-  return interpretGeminiResponse(await res.json());
+  // One log line per request (no buyer text): how long it took and how Gemini answered.
+  const t0 = Date.now();
+  const cat = await catalog();
+  const catalogMs = Date.now() - t0;
+  const log: Record<string, unknown> = { model: geminiModel, catalogMs };
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": geminiKey },
+      body: JSON.stringify(buildGeminiRequest(text, context, cat)),
+      // Answer within about 16.5 s in all, before the browser stops waiting at 20 s.
+      signal: AbortSignal.timeout(Math.max(3000, 16500 - catalogMs)),
+    });
+    log.status = res.status;
+    const body = await res.json().catch(() => null);
+    if (!res.ok) { log.apiStatus = body?.error?.status; return null; }
+    log.finishReason = body?.candidates?.[0]?.finishReason ?? body?.promptFeedback?.blockReason;
+    log.thoughtTokens = body?.usageMetadata?.thoughtsTokenCount;
+    log.outTokens = body?.usageMetadata?.candidatesTokenCount;
+    const result = interpretGeminiResponse(body);
+    log.ok = !!result;
+    return result;
+  } catch (error) {
+    log.error = (error as Error)?.name || "error";
+    throw error;
+  } finally {
+    log.ms = Date.now() - t0;
+    console.log("[Septlion interpreter]", JSON.stringify(log));
+  }
 }
 
 Deno.serve(async (req) => {
