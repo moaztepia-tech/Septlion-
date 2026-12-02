@@ -364,3 +364,97 @@ body:has(.customer-composer){background:radial-gradient(ellipse 110% 640px at 50
 /* App feel during the chat: the top bar stays put and only the messages move; no rubber-band bounce of the whole page. */
 html:has(.customer-composer),body:has(.customer-composer){overflow-x:clip!important;overflow-y:visible!important;overscroll-behavior-y:none}
 .customer-composer .composer-top{position:sticky!important;top:0!important;z-index:20!important;background:var(--s-bg,#071a3d)!important;backdrop-filter:blur(8px)}
+/* Top bar, clean style: slimmer glass bar, borderless icons, slightly smaller logo. */
+.customer-composer .composer-top{padding:8px 14px!important;min-height:56px;background:rgba(4,20,56,.78)!important;backdrop-filter:blur(14px) saturate(140%)!important;-webkit-backdrop-filter:blur(14px) saturate(140%)!important;border-bottom:1px solid rgba(143,176,214,.14)!important;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.customer-composer .composer-brand{min-height:40px!important;transform:scale(.82);transform-origin:right center}
+[dir=ltr].customer-composer .composer-brand{transform-origin:left center}
+.customer-composer .composer-top-actions{gap:2px!important}
+.customer-composer .composer-icon{border:0!important;background:transparent!important;width:40px!important;min-width:40px!important;height:40px!important;border-radius:50%!important;color:#c8d6ee!important;font-size:13px;font-weight:600;letter-spacing:.04em}
+.customer-composer .composer-icon:hover,.customer-composer .composer-icon:focus-visible{background:rgba(143,176,214,.12)!important}
+.customer-composer .composer-icon svg{width:21px!important;height:21px!important}
+/* Top bar actions: the logo goes home, a quiet language switch, and a clearly labelled New request button. */
+.customer-composer .composer-top-actions{gap:6px!important}
+.customer-composer .composer-lang{height:36px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:#9fb3d6;font:inherit;font-size:13px;font-weight:600;letter-spacing:.04em;cursor:pointer}
+.customer-composer .composer-new{height:36px;display:inline-flex;align-items:center;gap:6px;padding:0 14px 0 12px;border:1px solid rgba(143,176,214,.35);border-radius:999px;background:rgba(143,176,214,.08);color:#e6eefb;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.customer-composer .composer-new svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.customer-composer :is(.composer-lang,.composer-new):hover,.customer-composer :is(.composer-lang,.composer-new):focus-visible{background:rgba(143,176,214,.16)}
+.customer-composer .composer-new:disabled{opacity:.5;cursor:default}
+/* Top bar menu: one button that opens a side panel (new request, language, home). */
+.customer-composer .top-menu-btn{width:42px;height:42px;border:0;border-radius:12px;background:transparent;display:grid;place-content:center;gap:4px;cursor:pointer;transition:background .2s}
+.customer-composer .top-menu-btn:hover,.customer-composer .top-menu-btn:focus-visible{background:rgba(143,176,214,.12)}
+.customer-composer .top-menu-btn i{display:block;width:20px;height:2px;border-radius:2px;background:#dbe6f7}
+.customer-composer .top-menu-btn i:nth-child(3){width:13px}
+[dir=rtl].customer-composer .top-menu-btn i:nth-child(3){justify-self:start}
+[dir=ltr].customer-composer .top-menu-btn i:nth-child(3){justify-self:end}
+.customer-composer .top-menu-scrim{position:fixed;inset:0;z-index:60;background:rgba(2,8,24,.55);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);animation:tmFade .22s ease}
+.customer-composer .top-menu{position:fixed;top:0;bottom:0;inset-inline-start:0;z-index:61;width:min(320px,84vw);display:flex;flex-direction:column;background:linear-gradient(180deg,#0f2756 0%,#091b40 100%);border-inline-end:1px solid rgba(143,176,214,.22);box-shadow:24px 0 60px rgba(0,0,0,.5);padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 18px);animation:tmSlideL .28s cubic-bezier(.2,.8,.2,1)}
+[dir=rtl].customer-composer .top-menu{inset-inline-start:auto;left:0;right:auto;border-inline-end:0;border-right:1px solid rgba(143,176,214,.22);box-shadow:24px 0 60px rgba(0,0,0,.5)}
+[dir=ltr].customer-composer .top-menu{right:0;left:auto;border-left:1px solid rgba(143,176,214,.22);box-shadow:-24px 0 60px rgba(0,0,0,.5);animation-name:tmSlideR}
+.customer-composer .tm-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 4px 14px;margin-bottom:8px;border-bottom:1px solid rgba(143,176,214,.14);color:#fff}
+.customer-composer .tm-head svg:not(.tm-close svg){height:34px;width:auto}
+.customer-composer .tm-close{width:40px;height:40px;border:0;border-radius:12px;background:rgba(143,176,214,.1);color:#dbe6f7;display:grid;place-items:center;cursor:pointer}
+.customer-composer .tm-close svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.customer-composer .tm-list{display:grid;gap:4px}
+.customer-composer .tm-list>*{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:10px 10px;border:0;border-radius:14px;background:transparent;color:#eef3fb;font:inherit;text-align:start;text-decoration:none;cursor:pointer;transition:background .15s}
+.customer-composer .tm-list>:hover,.customer-composer .tm-list>:focus-visible{background:rgba(143,176,214,.12);outline:0}
+.customer-composer .tm-list>:disabled{opacity:.5}
+.customer-composer .tm-ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(95,140,220,.16);color:#bcd0f0}
+.customer-composer .tm-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.customer-composer .tm-tx{display:grid;gap:2px;flex:1;min-width:0}
+.customer-composer .tm-tx b{font-size:16px;font-weight:600;line-height:1.3}
+.customer-composer .tm-tx small{font-size:12.5px;color:#8fa6c9;line-height:1.3}
+.customer-composer .tm-tag{flex:none;min-width:32px;height:26px;padding:0 8px;border-radius:8px;border:1px solid rgba(143,176,214,.35);display:grid;place-items:center;font-size:12px;font-weight:700;letter-spacing:.05em;color:#cfdcf2}
+.customer-composer .tm-foot{margin:auto 4px 0;padding-top:16px;border-top:1px solid rgba(143,176,214,.12);font-size:12px;color:#7f95b8;text-align:center}
+@keyframes tmSlideL{from{transform:translateX(-100%)}to{transform:none}}
+@keyframes tmSlideR{from{transform:translateX(100%)}to{transform:none}}
+@keyframes tmFade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.customer-composer .top-menu,.customer-composer .top-menu-scrim{animation:none}}
+.customer-composer .tm-list>*{min-height:56px}
+.customer-composer .tm-head-end{display:flex;align-items:center;gap:8px}
+.customer-composer .tm-lang{height:40px;min-width:44px;padding:0 10px;border:1px solid rgba(143,176,214,.35);border-radius:12px;background:transparent;color:#dbe6f7;font:inherit;font-size:13px;font-weight:700;letter-spacing:.05em;cursor:pointer}
+.customer-composer .tm-lang:hover,.customer-composer .tm-lang:focus-visible{background:rgba(143,176,214,.12)}
+/* ===== Combined experience + design plan (senior review) ===== */
+/* One primary style: light silver, navy text. */
+.customer-composer .composer-contact .composer-next,.customer-composer .primary-link.composer-next{min-height:52px!important;border-radius:12px!important;border:0!important;background:linear-gradient(180deg,#ffffff,#dce6f5)!important;color:#0a1f4d!important;font-size:16px!important;font-weight:700!important;box-shadow:0 6px 18px rgba(0,0,0,.25)!important}
+.customer-composer .composer-contact .composer-next .label,.customer-composer .composer-contact .composer-next *{color:#0a1f4d!important}
+.customer-composer .composer-contact .composer-next:disabled{opacity:.4!important}
+/* Send heptagon: same light fill with a navy arrow; outlined when empty. */
+.customer-composer .chat-composer-wrap .chat-send{background:linear-gradient(180deg,#ffffff,#b9c9e4)!important;color:#0a1f4d!important}
+.customer-composer .chat-composer-wrap .chat-send::before{background:linear-gradient(180deg,#ffffff,#dce6f5)!important}
+.customer-composer .chat-composer-wrap .chat-send:disabled{background:rgba(255,255,255,.35)!important;color:#c8d6ee!important;opacity:1!important}
+.customer-composer .chat-composer-wrap .chat-send:disabled::before{background:#0c2149!important}
+.customer-composer .chat-composer-wrap .chat-send:not(:disabled):active{transform:scale(.94);transition:transform .12s}
+/* Chat rhythm: quiet acknowledgement, clear question, calmer user bubble. */
+.customer-composer .composer-conversation{gap:24px!important}
+.customer-composer .chat-msg.assistant>div{display:grid;gap:6px}
+.customer-composer .chat-msg.assistant p{margin:0!important;line-height:1.7}
+.customer-composer .chat-msg.assistant p.ack{font-size:15px!important;font-weight:400!important;color:#b8c6e3!important}
+.customer-composer .chat-msg.assistant p.ask{font-size:17px!important;font-weight:600!important;color:#fff!important}
+.customer-composer .chat-msg.user{background:#2a4f9e!important;border:1px solid #5b7bc0!important;border-radius:16px 16px 4px 16px!important;max-width:80%!important}
+[dir=ltr].customer-composer .chat-msg.user{border-radius:16px 16px 16px 4px!important}
+.customer-composer .chat-msg.user>div{color:#fff!important;font-size:15px!important}
+@keyframes msgIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.customer-composer .chat-msg{animation:msgIn .15s ease-out}
+@media (prefers-reduced-motion:reduce){.customer-composer .chat-msg{animation:none}}
+/* Quick answers shown on their own under the question. */
+.customer-composer .composer-quick-solo{margin:-8px 0 0!important}
+.customer-composer .composer-quick button{min-height:44px!important;border:1px solid #5b7bc0!important;background:rgba(255,255,255,.04)!important;color:#fff!important;font-size:15px!important}
+.customer-composer .composer-quick button small{font-size:13px!important;color:#b8c6e3!important}
+/* Final step: summary card, the form heading clear of the top bar. */
+.customer-composer .composer-contact{scroll-margin-top:80px}
+.customer-composer .composer-contact h2{scroll-margin-top:80px}
+.customer-composer .composer-summary{border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(255,255,255,.04);padding:14px 16px}
+.customer-composer .composer-summary .cs-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.customer-composer .composer-summary .cs-head b{font-size:16px;color:#fff}
+.customer-composer .composer-summary .cs-edit{font-size:14px!important;font-weight:600;color:#9fc3ff!important;text-decoration:none;min-height:0!important;padding:4px 8px!important;background:none!important;border:0!important}
+.customer-composer .composer-summary .cs-edit>:is(.edge,.inner-edge,.fill,.sheen){display:none!important}
+.customer-composer .composer-summary dl{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin:0}
+.customer-composer .composer-summary dl>div{min-width:0}
+.customer-composer .composer-summary dt{font-size:13px;color:#b8c6e3}
+.customer-composer .composer-summary dd{margin:2px 0 0;font-size:15px;font-weight:600;color:#fff;overflow-wrap:anywhere}
+.customer-composer .cs-note{margin:0;font-size:13px;color:#b8c6e3;display:flex;gap:6px;align-items:center}
+.customer-composer .cs-note::before{content:"";width:14px;height:14px;flex:none;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237fd1a5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z'/%3E%3Cpath d='m8.5 12 2.5 2.5 4.5-5'/%3E%3C/svg%3E")}
+/* Text floor 13px, readable secondary colour and placeholders. */
+.customer-composer .chat-hint{font-size:13px!important;color:#b8c6e3!important}
+.customer-composer .composer-contact label small{font-size:13px!important;color:#b8c6e3!important}
+.customer-composer textarea::placeholder,.customer-composer input::placeholder{color:rgba(255,255,255,.55)!important}

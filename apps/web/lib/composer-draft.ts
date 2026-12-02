@@ -92,7 +92,7 @@ export function reorderPayload(draft: ComposerDraft) {
   return {transactionId: draft.reorder.transactionId, quantity: quantity.amount, idempotencyKey: draft.id};
 }
 export function requirementQuestion(field: RequirementField, lang: 'ar' | 'en', feed: FeedContext | null = null): string {
-  const ar: Record<RequirementField, string> = {product: 'ما المنتج الذي تحتاجه؟', application: 'ما استخدام الدقيق: للمخابز أم لاستخدام آخر؟', quantity: 'ما الكمية مع الوحدة؟ مثل 5 حاويات أو 40 طنًا.', packing: feed ? 'أي حجم تعبئة تفضله من الخيارات المتاحة: ' + feed.product.packing + '؟ ويمكنك تحديد تعبئة أخرى.' : 'ما حجم التعبئة الذي تفضله؟ وإذا لم تكن متأكدًا اكتب: تُحدد مع Septlion.', destination: 'إلى أي دولة أو ميناء تريد التوريد؟', incoterm: 'ما شرط التجارة الذي تفضله: CIF أو CFR أو FOB؟', payment: 'ما طريقة الدفع التي تفضلها: L/C أو T/T، أم تُناقش في العرض؟'};
+  const ar: Record<RequirementField, string> = {product: 'ما المنتج الذي تحتاجه؟', application: 'ما استخدام الدقيق: للمخابز أم لاستخدام آخر؟', quantity: 'ما الكمية مع الوحدة؟ مثل 5 حاويات أو 40 طنًا.', packing: feed ? 'أي حجم تعبئة تفضله من الخيارات المتاحة: ' + feed.product.packing + '؟ ويمكنك تحديد تعبئة أخرى.' : 'ما حجم التعبئة الذي تفضله؟ وإن لم تكن متأكدًا اكتب: نحددها معك.', destination: 'إلى أي دولة أو ميناء تريد التوريد؟', incoterm: 'ما شرط التجارة الذي تفضله: CIF أو CFR أو FOB؟', payment: 'ما طريقة الدفع التي تفضلها: L/C أو T/T، أم تُناقش في العرض؟'};
   const en: Record<RequirementField, string> = {product: 'What product do you need?', application: 'How will the flour be used: bakery or another use?', quantity: 'What quantity and unit do you need? For example, 5 containers or 40 MT.', packing: feed ? 'Which pack size do you prefer: ' + feed.product.packing + '? You can specify another pack.' : 'What pack size do you prefer? If unsure, say: agree with Septlion.', destination: 'Which country or port should we supply to?', incoterm: 'Which trade term do you prefer: CIF, CFR or FOB?', payment: 'Which payment method do you prefer: L/C, T/T, or discuss in the offer?'};
   return (lang === 'ar' ? ar : en)[field];
 }
@@ -163,7 +163,7 @@ export function answerRequirement(draft: ComposerDraft, text: string, lang: 'ar'
   }
   if (next && !parsed[next] && Object.keys(parsed).length === 0) {
     data[next] = next === 'payment' && /ناقش|تحدد|تُحدد|أخرى|اخرى|other|discuss/i.test(answer) ? 'OTHER'
-      : next === 'packing' && /لا أعرف|لا اعرف|غير متأكد|not sure|تُحدد|تحدد|agree with/i.test(answer) ? (lang === 'ar' ? 'تُحدد مع Septlion' : 'Agree with Septlion') : answer;
+      : next === 'packing' && /لا أعرف|لا اعرف|غير متأكد|not sure|تُحدد|تحدد|نحدد|agree with/i.test(answer) ? (lang === 'ar' ? 'نحددها معك' : 'Agree with Septlion') : answer;
   }
   const missing = missingRequirementFields(data);
   const reply = missing.length ? requirementQuestion(missing[0], lang, draft.feed)

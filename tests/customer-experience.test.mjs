@@ -58,7 +58,7 @@ test('existing structured details are never re-asked or replaced by an unrelated
 });
 test('unknown packing remains an explicit agreement task rather than an invented pack',()=>{
  const d=draft.answerRequirement(draft.draftFromFeed(feed,'fixture'),'لا أعرف','ar');
- assert.equal(d.data.packing,'تُحدد مع Septlion');assert.doesNotMatch(d.data.packing,/50/);
+ assert.equal(d.data.packing,'نحددها معك');assert.doesNotMatch(d.data.packing,/50/);
 });
 test('reload and authentication handoff preserve edits, notes, input and conversation',()=>{
  const d={...draft.answerRequirement(complete(),'الكمية ٨ حاويات','ar'),input:'An unsent note',notes:'Buyer notes',ownerId:'buyer-1'};
