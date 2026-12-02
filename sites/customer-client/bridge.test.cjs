@@ -120,9 +120,9 @@ test('home page cards come from the team panel catalog', () => {
   assert.equal(a.size, '50 كجم');
   assert.equal(a.pack, 'شوال منسوج');
   assert.deepEqual(a.imgs, ['https://www.septlion.com/new-app/uploads/a.webp', 'https://www.septlion.com/new-app/uploads/b.webp']);
-  assert.deepEqual(a.fields.map(f => f.v), ['شوال 50 كجم', 'أقل طلب: حاوية 20 قدماً · 450 شوالاً · 22.5 طن', 'نحو 450 شوالاً', 'شوال منسوج', '50 كجم']);
+  assert.deepEqual(a.fields.map(f => f.v), ['شوال 50 كجم', 'أقل طلب: حاوية 20 قدماً · 22.5 طن\n450 شوالاً', 'نحو 450 شوالاً', 'شوال منسوج', '50 كجم']);
   // On the card: the unit, then the minimum load on its own line; the rest is for the enlarged view.
-  assert.deepEqual(a.fields.filter(f => f.card !== false).map(f => f.v), ['شوال 50 كجم', 'أقل طلب: حاوية 20 قدماً · 450 شوالاً · 22.5 طن']);
+  assert.deepEqual(a.fields.filter(f => f.card !== false).map(f => f.v), ['شوال 50 كجم', 'أقل طلب: حاوية 20 قدماً · 22.5 طن\n450 شوالاً']);
   assert.equal(a.fields[1].wide, true);
   // 450 bags of 50 kg: 22.5 tons per container, for the quote sheet's tonnage.
   assert.equal(a.tpc, 22.5);
@@ -178,5 +178,5 @@ test('tons per container read thousands and the single-pack count', () => {
   const d = B.fromPlatform([{ id: 'p', name: 'زولانا أساسي', sector: { name: 'الأغذية' }, skus: [{ id: 'sku-asasi-1', name: 'زولانا أساسي 1 كجم', unit: 'FCL', minimumOrderQty: 1,
     specifications: { packing: 'كيس ورقي 1 كجم', container: '20 قدماً', perContainer: 'نحو 2,200 شرنك (22,000 عبوة)' } }] }]);
   assert.equal(d.products[0].tpc, 22);
-  assert.match(d.products[0].fields.find(f => f.wide).v, /· 22 طن$/);
+  assert.match(d.products[0].fields.find(f => f.wide).v, /· 22 طن\n2,200 شرنك \(22,000 عبوة\)$/);
 });
