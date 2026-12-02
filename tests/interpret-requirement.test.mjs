@@ -89,3 +89,14 @@ test('the public catalog reaches the reader as short data lines, before the buye
  assert.ok(sent.startsWith('SEPTLION public catalog (data):\n- دقيق قمح'));assert.ok(sent.endsWith('New buyer message: أحتاج دقيق'));
  assert.ok(m.SYSTEM_PROMPT.includes('public catalog'));
 });
+test('reply guard drops an unprompted welcome and any availability claim for a product outside the catalog',()=>{
+ const cat='- زولانا أساسي (الأغذية): 1 كجم\n- زولانا خبازو (الأغذية): 50 كجم';
+ assert.equal(m.guardReply('أهلاً بك في سبتليون، سجلنا دقيق للمخابز.','أبغى دقيق للمخابز','دقيق للمخابز',cat),'سجلنا دقيق للمخابز.');
+ assert.equal(m.guardReply('وعليكم السلام، أهلاً بك.','السلام عليكم','',cat),'وعليكم السلام، أهلاً بك.');
+ assert.equal(m.guardReply('نعم، متوفر لدينا السكر.','عندكم سكر؟','سكر',cat),'سكر ليس ضمن منتجاتنا الحالية، ويمكن للفريق البحث عن مصدر له.');
+ assert.equal(m.guardReply('متوفر بعبوة 50 كجم.','زولانا خبازو','زولانا خبازو',cat),'متوفر بعبوة 50 كجم.');
+});
+test('the prompt keeps catalog names and forbids unprompted welcomes',()=>{
+ assert.ok(m.SYSTEM_PROMPT.includes('Greet only if the buyer greeted'));
+ assert.ok(m.SYSTEM_PROMPT.includes('never a generic word such as طحين'));
+});

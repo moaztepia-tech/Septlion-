@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import Anthropic from "npm:@anthropic-ai/sdk@1.6.0";
-import { type Context, GEMINI_FALLBACK_MODEL, GEMINI_MODEL, buildGeminiRequest, catalogSummary, buildRequest, cleanContext, createRateLimiter, interpretGeminiResponse, interpretResponse, validInput } from "./interpret.ts";
+import { type Context, GEMINI_FALLBACK_MODEL, GEMINI_MODEL, buildGeminiRequest, catalogSummary, buildRequest, cleanContext, createRateLimiter, guardReply, interpretGeminiResponse, interpretResponse, validInput } from "./interpret.ts";
 
 // Optional AI guidance for the public request composer. The browser's local parser stays
 // authoritative: any failure here returns no result and the buyer keeps the local answer.
@@ -60,7 +60,7 @@ async function callGemini(model: string, text: string, context: Context, cat: st
     log.outTokens = body?.usageMetadata?.candidatesTokenCount;
     const result = interpretGeminiResponse(body);
     log.ok = !!result;
-    return result;
+    return result ? { ...result, reply: guardReply(result.reply, text, result.fields.product || context.fields.product || '', cat) } : null;
   } catch (error) {
     log.error = (error as Error)?.name || "error";
     return null;
