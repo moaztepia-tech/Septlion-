@@ -52,3 +52,30 @@ export function browserOf(ua: string): string {
     : /FBAN|FBAV|Instagram/.test(ua) ? "Facebook/Instagram"
     : /Firefox|FxiOS/.test(ua) ? "Firefox" : /Chrome|CriOS/.test(ua) ? "Chrome" : /Safari/.test(ua) ? "Safari" : "other";
 }
+// Random first-party id kept by the site in the visitor's browser (not derived from the device).
+export function cleanUid(v: unknown): string | null {
+  const s = String(v ?? "");
+  return /^[a-z0-9]{16,40}$/.test(s) ? s : null;
+}
+export function cleanScroll(v: unknown): number | null {
+  const n = Math.round(Number(v));
+  return Number.isFinite(n) && n >= 0 ? Math.min(n, 100) : null;
+}
+// Text of a clicked button or link: one short line, no markup, no digits runs
+// that could be a phone number someone typed into a button label.
+export function cleanLabel(v: unknown): string | null {
+  const s = String(v ?? "").replace(/\s+/g, " ").trim().replace(/[<>]/g, "").replace(/\d{6,}/g, "…");
+  return s ? s.slice(0, 60) : null;
+}
+export function cleanRef(v: unknown): string | null {
+  const s = String(v ?? "").trim();
+  return /^[A-Za-z0-9_\-]{3,40}$/.test(s) ? s : null;
+}
+// Which team alert (if any) a visit row should raise.
+// "abroad": the first page of the day for a visitor outside Egypt.
+// "request": a visitor opened the request form.
+export function alertKind(path: string, country: string | null, firstToday: boolean): "abroad" | "request" | null {
+  if (path === "/e/request-open") return "request";
+  if (firstToday && !path.startsWith("/e/") && country && country !== "EG") return "abroad";
+  return null;
+}

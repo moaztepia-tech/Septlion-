@@ -70,3 +70,35 @@ test('visitor details stay private: no IP column and only the team service can r
  assert.match(details,/revoke all on function core\.site_visit_today\(date\) from public, anon, authenticated/);
  assert.match(index,/TZ_COUNTRY/);
 });
+
+const stronger=await readFile(new URL('../supabase/migrations/20261202020000_site_visit_stronger.sql',import.meta.url),'utf8');
+const bridgeJs=await readFile(new URL('../sites/customer-client/public/septlion-bridge.js',import.meta.url),'utf8');
+const beacon=await readFile(new URL('../apps/web/components/visit-beacon.tsx',import.meta.url),'utf8');
+test('returning-visitor id, scroll, clicked labels and request reference are cleaned',()=>{
+ assert.equal(m.cleanUid('a1b2c3d4e5f6g7h8i9j0'),'a1b2c3d4e5f6g7h8i9j0');
+ assert.equal(m.cleanUid('short'),null);assert.equal(m.cleanUid('<script>alert(1)</script>xx'),null);
+ assert.equal(m.cleanScroll(140),100);assert.equal(m.cleanScroll(-3),null);
+ assert.equal(m.cleanLabel('  ابدأ   طلب هذا المنتج '),'ابدأ طلب هذا المنتج');
+ assert.equal(m.cleanLabel('Call +249912345678'),'Call +…');
+ assert.equal(m.cleanLabel('x'.repeat(100)).length,60);assert.equal(m.cleanLabel(''),null);
+ assert.equal(m.cleanRef('SL-2026-0042'),'SL-2026-0042');assert.equal(m.cleanRef('a b'),null);
+});
+test('team alerts: first page from outside Egypt, or anyone opening the request form',()=>{
+ assert.equal(m.alertKind('/','SD',true),'abroad');
+ assert.equal(m.alertKind('/','SD',false),null);
+ assert.equal(m.alertKind('/','EG',true),null);
+ assert.equal(m.alertKind('/',null,true),null);
+ assert.equal(m.alertKind('/e/leave','SD',true),null);
+ assert.equal(m.alertKind('/e/request-open','EG',false),'request');
+ assert.match(stronger,/revoke all on function core\.site_visit_alert\(text, text, text\) from public, anon, authenticated/);
+ assert.match(stronger,/revoke all on function core\.site_visit_today\(date, boolean\) from public, anon, authenticated/);
+ assert.match(index,/site_visit_alert/);
+});
+test('both trackers send the same fields and never read typed text',()=>{
+ for(const src of [bridgeJs,beacon]){
+  assert.match(src,/sl_vid/);assert.match(src,/'\/e\/leave'/);assert.match(src,/'\/e\/click'/);
+  assert.match(src,/closest\('input,textarea,\[contenteditable\]'\)/);
+  assert.ok(!/\.value\b/.test(src.slice(src.indexOf('sl_vid')-400,src.indexOf("'/e/click'")+200)),'no input values near the tracker');
+ }
+ assert.match(bridgeJs,/track\('\/e\/request-sent', \{ x: ref \}\)/);
+});
