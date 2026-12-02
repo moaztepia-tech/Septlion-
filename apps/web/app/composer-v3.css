@@ -488,8 +488,8 @@ main.customer-composer>.chat-stage>.chat-composer-wrap{margin-top:auto!important
 .customer-composer .chat-welcome{background:transparent!important;border:0!important;clip-path:none!important;padding:8px 0 4px!important}
 .customer-composer .chat-welcome::before,.customer-composer .chat-welcome h1::after{display:none!important}
 .customer-composer .chat-welcome h1{font-size:28px!important;font-weight:700!important;line-height:1.35!important}
-.customer-composer .chat-welcome p{font-size:15px!important;font-weight:400!important;color:#9fb0cf!important;line-height:1.6!important}
-.customer-composer .composer-status{justify-content:flex-start!important;font-weight:500!important;color:#8394b5!important}
+.customer-composer .chat-welcome p{font-size:15px!important;font-weight:400!important;color:#aeb8d3!important;line-height:1.6!important}
+.customer-composer .composer-status{justify-content:flex-start!important;font-weight:500!important;color:#aeb8d3!important}
 .customer-composer .composer-status span{font-weight:500!important}
 .customer-composer .chat-msg.user{background:#1e3a78!important;border:0!important;border-radius:18px 18px 4px 18px!important;font-weight:500!important}
 .customer-composer .composer-quick button,.customer-composer .composer-packs button,.customer-composer .chat-starters button{min-height:40px!important;padding:6px 14px!important;border-radius:20px!important;border:1px solid rgba(255,255,255,.12)!important;background:rgba(255,255,255,.05)!important;color:#e6ecf5!important;font-weight:500!important;font-size:15px!important}
@@ -497,17 +497,17 @@ main.customer-composer>.chat-stage>.chat-composer-wrap{margin-top:auto!important
 .customer-composer .composer-quick button b,.customer-composer .composer-quick button strong{font-weight:600!important}
 .customer-composer p.ask{font-size:18px!important;font-weight:600!important}
 .customer-composer .composer-summary{background:#0f1f45!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:16px!important;box-shadow:none!important}
-.customer-composer .composer-summary dt{font-weight:500!important;color:#8394b5!important;font-size:13px!important}
+.customer-composer .composer-summary dt{font-weight:500!important;color:#aeb8d3!important;font-size:13px!important}
 .customer-composer .composer-contact h2{font-size:22px!important;font-weight:700!important}
 .customer-composer .composer-contact label{font-weight:500!important;color:#c9d3e6!important;font-size:14px!important}
-.customer-composer .composer-contact label small{display:inline!important;margin-inline-start:6px;font-size:13px!important;color:#8394b5!important;font-weight:400!important}
+.customer-composer .composer-contact label small{display:inline!important;margin-inline-start:6px;font-size:13px!important;color:#aeb8d3!important;font-weight:400!important}
 .customer-composer .composer-contact input,.customer-composer .composer-phone select{min-height:48px!important;height:48px!important;background:#0b1838!important;border:1px solid rgba(255,255,255,.16)!important}
 .customer-composer .composer-contact input:focus,.customer-composer .composer-phone select:focus{border-color:rgba(230,236,245,.7)!important;box-shadow:0 0 0 3px rgba(140,170,230,.25)!important}
 .customer-composer .composer-contact .composer-field-grid{gap:16px!important}
 .customer-composer .composer-next,.customer-composer .composer-contact .primary-link{background:#e8edf5!important;color:#0a1735!important;border:0!important;box-shadow:none!important;font-weight:600!important;font-size:16px!important;min-height:52px!important;border-radius:12px!important}
 .customer-composer .composer-next::before,.customer-composer .composer-next::after{display:none!important}
 .customer-composer .composer-next:disabled{opacity:.4!important}
-.customer-composer .cs-note svg{color:#8394b5!important}
+.customer-composer .cs-note svg{color:#aeb8d3!important}
 .customer-composer .chat-welcome,.customer-composer .chat-welcome::after{box-shadow:none!important;background:none!important}
 .customer-composer .chat-welcome::after{display:none!important}
 .customer-composer .composer-contact{border:0!important;background:transparent!important;box-shadow:none!important;padding-inline:0!important}
@@ -518,3 +518,13 @@ main.customer-composer>.chat-stage>.chat-composer-wrap{margin-top:auto!important
 .customer-composer .composer-contact input{scroll-margin:96px 0 120px}
 .customer-composer .tm-list .tm-ic{background:transparent!important;width:28px!important;color:#c9d3e6!important}
 .customer-composer .tm-lang{background:transparent!important}
+.customer-composer .cs-note.cs-time::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237fd1a5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E")}
+/* Design council 2026-12: one geometry (8px cut corners), wheat for status only, heptagon field on desktop */
+.customer-composer{--cut:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px);--wheat:#d9b26f}
+.customer-composer .chat-starters button{border-radius:0!important;border:0!important;background:rgba(255,255,255,.08)!important;clip-path:var(--cut)}
+.customer-composer .composer-summary{border:0!important;border-radius:0!important;clip-path:var(--cut)}
+.customer-composer .composer-contact .composer-next,.customer-composer .primary-link.composer-next{border-radius:0!important;clip-path:var(--cut);box-shadow:none!important}
+.customer-composer .composer-contact :is(input,select){border-radius:6px!important}
+.customer-composer .composer-contact input:focus:not([aria-invalid=true]){outline:2px solid var(--wheat)!important;outline-offset:1px;border-color:transparent!important}
+.customer-composer .cs-note.cs-time{color:#e6ecf5}
+@media(min-width:600px){body:has(.customer-composer){background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cpolygon points='60,26 86.6,38.8 93.1,67.6 74.8,90.6 45.2,90.6 26.9,67.6 33.4,38.8' fill='none' stroke='%23c8d2ea' stroke-opacity='.05' stroke-width='1'/%3E%3C/svg%3E") repeat,radial-gradient(ellipse 60% 70% at 50% 40%,#12306e 0%,#051945 70%) fixed #051945!important}.customer-composer{background:#051945}}
