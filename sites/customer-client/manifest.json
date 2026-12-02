@@ -8,11 +8,11 @@
     },
     {
       "path": "index.html",
-      "sha256": "f8e4cbe383e64aebc459bbbc3fb5b7c296c7acafb88e1b8dfe8303975389d1d9"
+      "sha256": "81699c2345c2856ef86f8ce5c980abcfe8e1839ac0094a264986f06a21a2519a"
     },
     {
       "path": "septlion-bridge.js",
-      "sha256": "7ac0a356cdb8c221e6db96c991eae99f254b321ed4f4aec21c97859f1af10e5d"
+      "sha256": "867176684385a5845d6e517d3498a6545682c227ff415c24df39d61d60e425b2"
     },
     {
       "path": "sw.js",
