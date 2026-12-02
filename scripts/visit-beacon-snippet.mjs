@@ -1,6 +1,13 @@
-// Same privacy-friendly counter as apps/web/components/visit-beacon.tsx, for the static
-// demand pages: no cookies, nothing stored in the browser, the server never keeps the IP.
-export function visitBeacon(supabaseUrl){
+// Same visitor counter as apps/web/components/visit-beacon.tsx and the customer
+// bridge, for the static demand and market pages. No cookies and the server never
+// keeps the IP address. One random id is kept in localStorage (sl_vid) so a
+// returning visitor is recognised. Sends the page, time zone (country and city),
+// language, ?utm_source=, the text of clicked buttons and links (never what is
+// typed), WhatsApp / email clicks as /e/wa and /e/email, and on leaving the page
+// the seconds spent and how far down it was scrolled.
+export function visitScript(supabaseUrl){
  const url=JSON.stringify(String(supabaseUrl||'').replace(/\/$/,'')+'/functions/v1/track-visit');
- return `<script>(function(){try{if(navigator.doNotTrack==='1'||!/(^|\\.)septlion\\.com$/.test(location.hostname))return;var u=${url},b=JSON.stringify({p:location.pathname,r:document.referrer||''});if(!(navigator.sendBeacon&&navigator.sendBeacon(u,new Blob([b],{type:'text/plain'}))))fetch(u,{method:'POST',body:b,keepalive:true,headers:{'Content-Type':'text/plain'}}).catch(function(){});}catch(e){}})();</script>`;
+ return `<script>(function(){try{if(navigator.doNotTrack==='1'||!/(^|\\.)septlion\\.com$/.test(location.hostname))return;var u=${url},id='',tz='';try{id=localStorage.getItem('sl_vid')||'';if(!/^[a-z0-9]{16,40}$/.test(id)){var a=new Uint8Array(12);crypto.getRandomValues(a);id=Array.prototype.map.call(a,function(x){return ('0'+x.toString(36)).slice(-2)}).join('').slice(0,20);localStorage.setItem('sl_vid',id)}}catch(e){}try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}var q=new URLSearchParams(location.search),s=function(o){o.u=id;o.tz=tz;o.l=navigator.language||'';var b=JSON.stringify(o);if(!(navigator.sendBeacon&&navigator.sendBeacon(u,new Blob([b],{type:'text/plain'}))))fetch(u,{method:'POST',body:b,keepalive:true,headers:{'Content-Type':'text/plain'}}).catch(function(){})};s({p:location.pathname,r:document.referrer||'',s:q.get('utm_source')||q.get('ref')||''});var t0=Date.now(),deep=0,left=false,n=0,sc=function(){var h=document.documentElement.scrollHeight-innerHeight;deep=Math.max(deep,h>0?Math.round(scrollY/h*100):100)};addEventListener('scroll',sc,{passive:true});var leave=function(){if(left)return;left=true;sc();s({p:'/e/leave',d:Math.round((Date.now()-t0)/1000),sc:deep})};document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')leave()});addEventListener('pagehide',leave);document.addEventListener('click',function(e){try{var el=e.target.closest&&e.target.closest('a,button,[role=button],[data-track]');if(!el||el.closest('input,textarea,[contenteditable]')||n>=40)return;var h=el.getAttribute('href')||'';if(/^https:\\/\\/wa\\.me\\//.test(h))s({p:'/e/wa'+location.pathname});else if(/^mailto:/.test(h))s({p:'/e/email'+location.pathname});var t=(el.getAttribute('data-track')||el.getAttribute('aria-label')||el.innerText||el.textContent||'').replace(/\\s+/g,' ').trim().slice(0,60);if(t){n++;s({p:'/e/click',t:t})}}catch(err){}},true)}catch(e){}})();</script>`;
 }
+// Kept for callers that use the old name.
+export const visitBeacon=visitScript;

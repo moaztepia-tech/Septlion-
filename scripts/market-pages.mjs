@@ -4,6 +4,7 @@
 // The pages state only what is true for every market: the ZOLLANA range, the minimum order,
 // how quoting works and what to send. They make no claim of past shipments or live demand.
 
+import {visitScript} from './visit-beacon-snippet.mjs';
 import {SITE, esc, englishProduct} from './customer-seo.mjs';
 import {themeCss, ICON_WA, productVisual} from './seo-theme.mjs';
 import {BRIEFS, BRIEF_TITLE, TRADE} from './market-briefs.mjs';
@@ -298,10 +299,8 @@ export function topBar(lang, {home, alt = [], wa, anchors = true}) {
 <a class="btn pri" href="${esc(wa)}">${ICON_WA}${u.quote}</a></div></header>`;
 }
 
-// Same privacy-friendly counter as the customer site (track-visit): the page view,
-// plus a WhatsApp or email click counted as /e/wa or /e/email, so the team sees
-// which market pages bring buyers to write. No cookies, nothing stored.
-export const VISIT_SCRIPT = `<script>(function(){try{if(navigator.doNotTrack==='1'||!/(^|\\.)septlion\\.com$/.test(location.hostname))return;var u='https://jfbmxowdmfdzyoauqgwn.supabase.co/functions/v1/track-visit';var s=function(p,r){var b=JSON.stringify({p:p,r:r||''});if(!(navigator.sendBeacon&&navigator.sendBeacon(u,new Blob([b],{type:'text/plain'}))))fetch(u,{method:'POST',body:b,keepalive:true,headers:{'Content-Type':'text/plain'}}).catch(function(){})};s(location.pathname,document.referrer);document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.getAttribute('href');if(/^https:\\/\\/wa\\.me\\//.test(h))s('/e/wa'+location.pathname);else if(/^mailto:/.test(h))s('/e/email'+location.pathname)},true)}catch(e){}})();</script>`;
+// Same visitor counter as the customer site (scripts/visit-beacon-snippet.mjs).
+export const VISIT_SCRIPT = visitScript('https://jfbmxowdmfdzyoauqgwn.supabase.co');
 
 export function footer(lang, home) {
   const u = U[lang], t = T[lang];

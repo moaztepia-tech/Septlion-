@@ -1,11 +1,17 @@
 // Privacy-friendly page-view counter for www.septlion.com.
-// No cookies, nothing stored in the browser, and the IP address is never saved:
-// the visitor id is a daily hash, so a person counts once per day only.
+// No cookies and the IP address is never saved: the daily visitor id is a hash.
+// The site may also send a random first-party id it keeps in localStorage (u),
+// so the team can recognise a returning visitor. Alerts (email + phone) go to the team
+// when a visitor from outside Egypt arrives or anyone opens the request form.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { cleanPath, cleanReferrer, deviceOf, isBot, countryOf } from "./visit.ts";
+import { cleanPath, cleanReferrer, deviceOf, isBot, countryOf, cityOf, cleanLang, cleanSource, cleanSeconds, osOf, browserOf, cleanUid, cleanScroll, cleanLabel, cleanRef, alertKind } from "./visit.ts";
+import { TZ_COUNTRY } from "./tz-country.ts";
 
 const allowed = new Set(["https://septlion.com", "https://www.septlion.com"]);
+
+const regions = (() => { try { return new Intl.DisplayNames(["ar"], { type: "region" }); } catch { return null; } })();
+const countryName = (c: string) => regions?.of(c) || c;
 
 Deno.serve(async (req) => {
   const origin = req.headers.get("Origin") || "";
@@ -25,7 +31,27 @@ Deno.serve(async (req) => {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${day}|${ip}|${ua}|${secret}`));
   const visitor = Array.from(new Uint8Array(digest).slice(0, 12), (b) => b.toString(16).padStart(2, "0")).join("");
   const db = createClient(Deno.env.get("SUPABASE_URL")!, secret, { auth: { persistSession: false } }).schema("core");
-  const { error } = await db.from("SiteVisit").insert({ day, visitor, path, country: countryOf(req.headers), device: deviceOf(ua), referrer: cleanReferrer(body.r) });
+  const country = countryOf(req.headers, body.tz, TZ_COUNTRY), city = cityOf(req.headers, body.tz);
+  const { data: seen } = await db.from("SiteVisit").select("id").eq("day", day).eq("visitor", visitor).limit(1);
+  const firstToday = !seen || seen.length === 0;
+  const { error } = await db.from("SiteVisit").insert({
+    day, visitor, path, country, city, uid: cleanUid(body.u),
+    device: deviceOf(ua), os: osOf(ua), browser: browserOf(ua), lang: cleanLang(body.l),
+    referrer: cleanReferrer(body.r), source: cleanSource(body.s),
+    seconds: path === "/e/leave" ? cleanSeconds(body.d) : null,
+    scroll: path === "/e/leave" ? cleanScroll(body.sc) : null,
+    label: path === "/e/click" ? cleanLabel(body.t) : null,
+    ref: path === "/e/request-sent" ? cleanRef(body.x) : null,
+  });
   if (error) console.error("[track-visit] insert failed", error.code);
+  const kind = error ? null : alertKind(path, country, firstToday);
+  if (kind) {
+    const where = [country ? countryName(country) : "دولة غير معروفة", city].filter(Boolean).join(" · ");
+    const from = cleanSource(body.s) || cleanReferrer(body.r) || "دخول مباشر";
+    const subject = kind === "request" ? `زائر فتح نموذج الطلب الآن (${where})` : `زائر من ${where} على الموقع الآن`;
+    const text = `${subject}\nالصفحة: ${path === "/e/request-open" ? "نموذج الطلب" : path}\nالجهاز: ${deviceOf(ua)} · ${osOf(ua)}\nالمصدر: ${from}\nالتفاصيل: www.septlion.com/analytics`;
+    const { error: alertError } = await db.rpc("site_visit_alert", { p_reference: `visit-${kind}-${visitor}`, p_subject: subject, p_body: text });
+    if (alertError) console.error("[track-visit] alert failed", alertError.code);
+  }
   return new Response(null, { status: 204, headers });
 });

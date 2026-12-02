@@ -686,7 +686,7 @@
   }
 
   function done(ref, rfqId, restored) {
-    if (!restored) { track('/e/request-sent'); markSent(current.id, ref); }
+    if (!restored) { track('/e/request-sent', { x: ref }); markSent(current.id, ref); }
     // Confirmation screen (expert council): reference, summary, when and from where we reply,
     // the bank-details warning, next steps.
     const box = sheet && sheet.querySelector('#sbForm'), c = (api._pending && api._pending.contact) || {}, mail = String(c.email || '').trim(), wa = String(c.whatsapp || '').trim();
@@ -732,18 +732,50 @@
   }
   const hookPage = () => { enhancePhone(document.getElementById('fPhone')); setTimeout(() => { try { restoreFollow(); } catch (e) { /* never break the page */ } }, 600); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hookPage); else hookPage();
-  // Visitor counter: no cookies, nothing stored, the server never keeps the IP address.
-  // Steps of a request are counted as paths under /e/ so the team sees where buyers stop.
-  function track(path) {
+  // Visitor counter for the team. No cookies and the server never keeps the IP
+  // address. One random id is kept in localStorage (sl_vid) so a returning visitor
+  // is recognised. Steps of a request are counted as paths under /e/ so the team
+  // sees where buyers stop; clicked button and link text (never what is typed),
+  // seconds on the page and scroll depth are sent too.
+  function visitorId() {
+    try {
+      let v = localStorage.getItem('sl_vid');
+      if (!v || !/^[a-z0-9]{16,40}$/.test(v)) { const a = new Uint8Array(12); crypto.getRandomValues(a); v = Array.from(a, b => b.toString(36).padStart(2, '0')).join('').slice(0, 20); localStorage.setItem('sl_vid', v); }
+      return v;
+    } catch (e) { return ''; }
+  }
+  function track(path, extra) {
     try {
       if (navigator.doNotTrack === '1' || !/(^|\.)septlion\.com$/.test(location.hostname)) return;
-      const body = JSON.stringify({ p: path, r: path === location.pathname ? document.referrer || '' : '' });
+      let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { /* old browser */ }
+      const q = new URLSearchParams(location.search);
+      const first = path === location.pathname;
+      const body = JSON.stringify(Object.assign({ p: path, u: visitorId(), tz, l: navigator.language || '', r: first ? document.referrer || '' : '', s: first ? q.get('utm_source') || q.get('ref') || '' : '' }, extra || {}));
       const url = SUPABASE_URL + '/functions/v1/track-visit';
       if (!(navigator.sendBeacon && navigator.sendBeacon(url, new Blob([body], { type: 'text/plain' }))))
         fetch(url, { method: 'POST', body, keepalive: true, headers: { 'Content-Type': 'text/plain' } }).catch(() => {});
     } catch (e) { /* counting must never break the page */ }
   }
   track(location.pathname);
+  (function watchPage() {
+    try {
+      const start = Date.now(); let deep = 0, left = false, clicks = 0;
+      const onScroll = () => { const h = document.documentElement.scrollHeight - innerHeight; deep = Math.max(deep, h > 0 ? Math.round(scrollY / h * 100) : 100); };
+      addEventListener('scroll', onScroll, { passive: true });
+      const leave = () => { if (left) return; left = true; onScroll(); track('/e/leave', { d: Math.round((Date.now() - start) / 1000), sc: deep }); };
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') leave(); });
+      addEventListener('pagehide', leave);
+      document.addEventListener('click', e => {
+        try {
+          if (clicks >= 40) return;
+          const el = e.target && e.target.closest && e.target.closest('a,button,[role=button],[data-track]');
+          if (!el || el.closest('input,textarea,[contenteditable]')) return;
+          const t = (el.getAttribute('data-track') || el.getAttribute('aria-label') || el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+          if (t) { clicks++; track('/e/click', { t }); }
+        } catch (err) { /* never break the page */ }
+      }, true);
+    } catch (e) { /* never break the page */ }
+  })();
 
   /** The home page catalog from the team panel; null when it cannot be read in 4 seconds. */
   api.platformCatalog = async function () {
