@@ -1008,6 +1008,26 @@ a.btn{text-decoration:none}
 .sub[aria-pressed=true]{background:#e6ecf5;color:#0a1838}
 .sub.q{background:#2a2a3a;color:#d9b26f}
 @media(min-width:600px){body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cpolygon points='60,26 86.6,38.8 93.1,67.6 74.8,90.6 45.2,90.6 26.9,67.6 33.4,38.8' fill='none' stroke='%23c8d2ea' stroke-opacity='.05' stroke-width='1'/%3E%3C/svg%3E") repeat,radial-gradient(ellipse 60% 70% at 50% 40%,#12306e 0%,#051945 70%) #051945}.app{background:radial-gradient(ellipse 110% 55% at 50% -8%,#1b365f 0%,var(--bg-2) 58%,var(--bg) 100%)}}
+/* Home polish 2026-12: one geometry, calmer hierarchy */
+#home .trust{border:0!important;padding:0!important;gap:8px!important}
+#home .trust li{border:0!important;background:none;padding:2px!important;font-size:12.5px!important;color:#c9d3e6!important;line-height:1.4!important;justify-content:center;text-align:center}
+#home .trust li+li{border:0!important}
+#home .cta{margin-top:12px}
+#home .browse-link{display:flex;width:100%;align-items:center;justify-content:center;gap:6px;min-height:48px;background:#16295a;color:#e6ecf5;font-weight:600;border:0;clip-path:var(--cut8)}
+#home .way{border-top:0!important}
+#home .way{margin-top:12px!important;padding-top:0!important}
+#home .steps{gap:8px!important}
+#home .contact{padding:0!important;justify-items:stretch!important;margin-top:12px!important}
+#home .trust{margin-top:14px!important}
+#home .trust li{min-width:0}
+#home.active .steps .step strong{white-space:nowrap!important;font-size:13px!important}
+#home.active .steps .step{padding:8px 10px!important;clip-path:var(--cut8)!important}
+#home .browse-link{min-height:44px!important}
+#home .cta{margin-top:8px!important}
+#home .steps .step{border:0!important;border-radius:0!important;background:#0e2048!important;clip-path:var(--cut8);padding:10px 12px!important}
+#home .steps .step+.step{border:0!important}
+#home .steps .step b{background:none!important;border:0!important;padding:0!important;height:auto!important;color:#aeb8d3!important;font-size:12px!important;font-weight:600!important}
+#home.active .contact .cbtn.wa{border:0!important;border-radius:0!important;background:#0e2048!important;clip-path:var(--cut8)!important;min-height:52px!important}
 </style>
 </head>
 <body>
@@ -1034,11 +1054,11 @@ a.btn{text-decoration:none}
 <section class="page active" id="home" tabindex="-1" aria-label="الرئيسية">
   <div class="hero">
     <div class="hero-in">
-      <div class="hero-top"><div><h1>من احتياجك<em>إلى تنفيذه.</em></h1><p class="hero-sub">نورّد ما تحتاجه من المصدر حتى يصل إليك.</p></div><figure class="hero-photo" id="heroPhoto" hidden></figure></div>
+      <div class="hero-top"><div><h1>نورّد بالحاوية<em>حتى ميناءك.</em></h1><p class="hero-sub">اكتب ما تحتاجه، ويصلك عرض السعر خلال ٢٤ ساعة.</p></div><figure class="hero-photo" id="heroPhoto" hidden></figure></div>
       <form class="ask" id="askForm" novalidate><label for="askInput">ماذا تحتاج؟</label><div class="ask-box"><span class="ask-field"><i class="af-e1" aria-hidden="true"></i><i class="af-e2" aria-hidden="true"></i><i class="af-e3" aria-hidden="true"></i><textarea id="askInput" rows="1" maxlength="4000" enterkeyhint="send" placeholder="اكتب ما تحتاجه…"></textarea></span><button class="ask-send" type="submit" aria-label="ابدأ الطلب"><span>↑</span></button></div></form>
       <ul class="trust" aria-label="لماذا سبتليون"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>شركة أمريكية مسجلة</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 4l9 6M5 10v8m4.7-8v8m4.6-8v8M19 10v8M3 20h18"/></svg>اعتماد مستندي</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15h18l-2.5 4.5h-13zM6 15V9h12v6M12 9V4"/></svg>شحن حتى ميناءك</li></ul>
       <div class="cta">
-        <button class="browse-link" data-go="discover">أو تصفّح المنتجات <span aria-hidden="true">←</span></button>
+        <button class="browse-link" data-go="discover">تصفّح المنتجات <span aria-hidden="true">←</span></button>
       </div>
     </div>
   </div>
@@ -1052,7 +1072,7 @@ a.btn{text-decoration:none}
   <section class="contact" aria-label="تواصل مع فريق سبتليون">
     <a class="cbtn pri wa" href="https://wa.me/249123667159" target="_blank" rel="noopener"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4.2A8 8 0 1 1 8.4 18.8z"/><path d="M9.3 8.8c.2 2.6 3.1 5.4 5.9 5.9l1-1.3-2-1-.9.7c-.9-.4-1.7-1.2-2.1-2.1l.7-.9-1-2z"/></svg></span><span class="ct"><small>واتساب</small> <b class="ltr" dir="ltr">+249 12 366 7159</b></span><span class="go" aria-hidden="true">←</span></a>
   </section>
-  <div class="home-sign"><b>SEPTLION LLC</b><small class="reg">شركة أمريكية مسجلة · رقم التسجيل <bdi dir="ltr">2026-001961423</bdi></small></div>
+  <div class="home-sign"><b>SEPTLION LLC</b><small class="reg">رقم التسجيل <bdi dir="ltr">2026-001961423</bdi></small></div>
 </section>
 
 <!-- اكتشف -->
