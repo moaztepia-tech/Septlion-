@@ -12,10 +12,8 @@ alter table core."SiteVisit"
   add column if not exists ref text;
 create index if not exists "SiteVisit_uid_idx" on core."SiteVisit"(uid) where uid is not null;
 
--- Team alerts for visitors, on the same email and phone channels as request alerts.
-alter table public."TeamAlert" drop constraint if exists "TeamAlert_source_check";
-alter table public."TeamAlert" add constraint "TeamAlert_source_check"
-  check (source in ('demand_page','customer_site','test','site_visitor'));
+-- Team alerts for visitors, on the same email and phone channels as request
+-- alerts (source customer_site; the reference starts with "visit-").
 
 create or replace function core.site_visit_alert(p_reference text, p_subject text, p_body text)
 returns void
@@ -25,7 +23,7 @@ set search_path = public, pg_temp
 as $$
 begin
   insert into public."TeamAlert"(source, reference, channel, subject, body)
-  select 'site_visitor', left(p_reference, 120), c, left(p_subject, 200), left(p_body, 1500)
+  select 'customer_site', left(p_reference, 120), c, left(p_subject, 200), left(p_body, 1500)
   from unnest(array['email','whatsapp']) c
   on conflict (reference, channel) do nothing;
   if found then perform public.call_team_function('notify-team', jsonb_build_object('reference', p_reference)); end if;
@@ -39,8 +37,7 @@ grant execute on function core.site_visit_alert(text, text, text) to service_rol
 -- Visitors of a day one by one (default today), newest first. For returning
 -- visitors: the first day they were seen and how many days they came.
 -- p_live = true keeps only those active in the last 5 minutes.
-drop function if exists core.site_visit_today(date);
-create or replace function core.site_visit_today(p_day date default null, p_live boolean default false)
+create or replace function core.site_visit_people(p_day date default null, p_live boolean default false)
 returns jsonb
 language sql
 stable
@@ -88,6 +85,6 @@ as $$
     'whatsapp', p.whatsapp, 'email', p.email) order by p.last_at desc), '[]'::jsonb)
   from pick p left join hist h on h.uid = p.uid;
 $$;
-revoke all on function core.site_visit_today(date, boolean) from public, anon, authenticated;
-grant execute on function core.site_visit_today(date, boolean) to service_role;
+revoke all on function core.site_visit_people(date, boolean) from public, anon, authenticated;
+grant execute on function core.site_visit_people(date, boolean) to service_role;
 notify pgrst, 'reload schema';
