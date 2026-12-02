@@ -1072,6 +1072,37 @@ a.btn{text-decoration:none}
 #home .wa-line{font-size:13.5px;color:#c9d3e6;text-decoration:none}
 #home .wa-line b{color:#fff;font-weight:600;margin-inline-start:4px}
 #home.active>.home-sign{margin-top:28px!important}
+/* Council round 5: navy product card, right-aligned solid headline, solid send, Western digits, 8px grid */
+#home .hero-in{text-align:start!important;padding-top:32px!important}
+#home .hero-in::before{display:none!important}
+#home .eyebrow{justify-content:flex-start!important;font-size:13px!important;font-weight:600!important;margin-bottom:12px!important}
+#home .eyebrow::before{display:block!important;content:""!important;width:24px;height:2px;background:#aeb8d3}
+#home .hero h1{text-align:start!important;font-size:38px!important;line-height:1.25!important}
+#home .hero h1 em{display:block;background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:#fff!important}
+#home .hero-sub{text-align:start!important;margin:16px 0 0!important;font-size:17px!important;line-height:1.65!important;max-width:320px}
+#home .ask{margin-top:32px!important}
+#askForm .ask-send{background:#e6ebf5!important;color:#0a1a45!important}
+#askForm .ask-send::before{background:#e6ebf5!important}
+#askForm.has-text .ask-send,#askForm.has-text .ask-send::before{background:#ffffff!important}
+#home .dline{justify-content:space-between!important;flex-wrap:nowrap!important;gap:8px!important;margin-top:24px!important;font-size:14px!important;font-weight:500;color:#c3cde3!important}
+#home .show{margin-top:56px!important}
+#home .show-card{position:relative;overflow:visible;grid-template-columns:1fr 120px!important;background:#0e2250!important;color:#f2f5fb!important;padding:20px!important;min-height:150px;clip-path:none!important;border-radius:0}
+#home .show-card::before{content:"";position:absolute;inset:0;background:#0e2250;clip-path:var(--cut8);box-shadow:inset 0 0 0 1px rgba(168,186,230,.18);z-index:0}
+#home .show-card>*{position:relative;z-index:1}
+#home .show-card{background:transparent!important}
+#home .show-img{display:none!important}
+#home .show-art{grid-column:2;grid-row:1;align-self:end;display:grid;place-items:center;height:150px;margin-top:-44px;background:radial-gradient(ellipse at 50% 55%,rgba(43,74,154,.55),rgba(43,74,154,0) 70%)}
+#home .show-art .sack{height:140px;display:flex;transform:rotate(-4deg);box-shadow:8px 14px 24px rgba(0,0,0,.45)}
+#home .show-art .sack-logo{width:24px;height:24px;font-size:12px}#home .show-art .sack-brand{font-size:9px;margin:4px 0 2px}#home .show-art .sack-title{font-size:10px}#home .show-art .sack-size{font-size:10px;margin-top:3px}#home .show-art .sack-foot{font-size:5px}
+#home .show-tx{grid-column:1;grid-row:1}
+#home .show-tx small{color:#aeb8d3!important;font-size:13px!important}
+#home .show-tx b{color:#f2f5fb!important;font-size:22px!important}
+#home .show-tx span{color:#aeb8d3!important;font-size:14px!important}
+#home .show-tx em{color:#e8ecf5!important;font-size:15px!important;font-weight:600!important;margin-top:12px!important}
+#home .contact{margin-top:32px!important}
+#home .dline{font-size:13.5px!important;gap:4px!important}
+#home .dline span{gap:4px!important}
+#home .contact{text-align:start!important}
 </style>
 </head>
 <body>
@@ -1098,13 +1129,13 @@ a.btn{text-decoration:none}
 <section class="page active" id="home" tabindex="-1" aria-label="الرئيسية">
   <div class="hero">
     <div class="hero-in">
-      <div class="hero-top"><div><p class="eyebrow">توريد غذائي بالجملة</p><h1>نورّد بالحاوية<em>حتى ميناءك.</em></h1><p class="hero-sub">اكتب ما تحتاجه، ويصلك عرض السعر خلال ٢٤ ساعة.</p></div></div>
+      <div class="hero-top"><div><p class="eyebrow">توريد غذائي بالجملة</p><h1>نورّد بالحاوية<em>حتى ميناءك.</em></h1><p class="hero-sub">اكتب ما تحتاجه، ويصلك عرض السعر خلال 24 ساعة.</p></div></div>
       <form class="ask" id="askForm" novalidate><label for="askInput" class="sr-only">ماذا تحتاج؟</label><div class="ask-box"><span class="ask-field"><i class="af-e1" aria-hidden="true"></i><i class="af-e2" aria-hidden="true"></i><i class="af-e3" aria-hidden="true"></i><textarea id="askInput" rows="1" maxlength="4000" enterkeyhint="send" placeholder="اكتب ما تحتاجه…"></textarea></span><button class="ask-send" type="submit" aria-label="ابدأ الطلب"><span>↑</span></button></div></form>
-      <p class="dline" aria-label="لماذا سبتليون"><span>عرض خلال ٢٤ ساعة</span><span>اعتماد مستندي</span><span>حتى ميناءك</span></p>
+      <p class="dline" aria-label="لماذا سبتليون"><span>عرض خلال 24 ساعة</span><span>اعتماد مستندي</span><span>حتى ميناءك</span></p>
     </div>
   </div>
   <section class="show" aria-label="منتجاتنا">
-    <button type="button" class="show-card" data-go="discover"><span class="hero-photo show-img" id="heroPhoto" hidden></span><span class="show-tx"><small>منتجاتنا</small><b>دقيق زولانا</b><span>أساسي · خبازو · كامل</span><em>تصفّح المنتجات <i aria-hidden="true">←</i></em></span></button>
+    <button type="button" class="show-card" data-go="discover"><span class="hero-photo show-img" id="heroPhoto" hidden></span><span class="show-art" aria-hidden="true"><span class="sack"><span class="sack-logo">Z</span><span class="sack-brand">ZOLLANA</span><span class="sack-title">خبازو</span><span class="sack-size">50 KG</span><span class="sack-foot">BAKERY FLOUR</span></span></span><span class="show-tx"><small>منتجاتنا</small><b>دقيق زولانا</b><span>أساسي · خبازو · كامل</span><em>تصفّح المنتجات <i aria-hidden="true">←</i></em></span></button>
   </section>
   <section class="contact" aria-label="تواصل مع فريق سبتليون">
     <a class="wa-line" href="https://wa.me/249123667159" target="_blank" rel="noopener">أو تحدّث معنا على واتساب <b dir="ltr">+249 12 366 7159</b></a>
