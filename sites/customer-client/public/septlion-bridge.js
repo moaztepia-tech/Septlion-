@@ -283,7 +283,9 @@
         // "tonsPerContainer", or worked out from the bags per container and the bag weight.
         const num = t => Number((String(t || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).match(/\d+(?:\.\d+)?/) || [])[0]) || 0;
         const kgM = size.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).match(/(\d+(?:\.\d+)?)\s*(كجم|كغ|كيلو|kg)/i);
-        const tpc = num(spec.tonsPerContainer) || (num(spec.perContainer) && kgM ? Math.round(num(spec.perContainer) * Number(kgM[1])) / 1000 : 0);
+        // "2,200 شرنك (22,000 عبوة)": thousands commas removed, and the largest count is the single packs.
+        const units = t => Math.max(0, ...(String(t || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/(\d)[,٬](?=\d{3}\b)/g, '$1').match(/\d+(?:\.\d+)?/g) || []).map(Number));
+        const tpc = num(spec.tonsPerContainer) || (units(spec.perContainer) && kgM ? Math.round(units(spec.perContainer) * Number(kgM[1])) / 1000 : 0);
         // The minimum load with how much it holds: "حاوية 20 قدماً · 450 شوالاً · 22.5 طن".
         const perBox = val('perContainer', 120).replace(/^نحو\s+/, '');
         // It gets its own full line under the six facts, so it is never cut short.

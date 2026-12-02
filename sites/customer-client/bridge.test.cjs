@@ -173,3 +173,10 @@ test('a buyer who confirmed WhatsApp by code may send without email, and the int
   assert.throws(() => B.buildInput(x, { ...contact, email: '' }, {}, catalog), /بريد/, 'without the code, email stays required');
   assert.throws(() => B.buildInput(x, { ...c, email: 'bad' }, {}, catalog), /بريد/, 'a typed email must still be valid');
 });
+
+test('tons per container read thousands and the single-pack count', () => {
+  const d = B.fromPlatform([{ id: 'p', name: 'زولانا أساسي', sector: { name: 'الأغذية' }, skus: [{ id: 'sku-asasi-1', name: 'زولانا أساسي 1 كجم', unit: 'FCL', minimumOrderQty: 1,
+    specifications: { packing: 'كيس ورقي 1 كجم', container: '20 قدماً', perContainer: 'نحو 2,200 شرنك (22,000 عبوة)' } }] }]);
+  assert.equal(d.products[0].tpc, 22);
+  assert.match(d.products[0].fields.find(f => f.wide).v, /· 22 طن$/);
+});
