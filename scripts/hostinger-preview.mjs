@@ -190,7 +190,7 @@ RewriteRule ^(.+?)/?$ $1/index.html [L]
 AddType text/x-component .rsc
 <IfModule mod_headers.c>
   Header always set X-Robots-Tag "noindex, nofollow"
-  <FilesMatch "\\.(html|rsc|json)$">
+  <FilesMatch "\\.(html|rsc|json|css)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
 </IfModule>

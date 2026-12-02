@@ -57,7 +57,7 @@ RewriteCond %{DOCUMENT_ROOT}/$1/index.html -f
 RewriteRule ^(.+?)/?$ $1/index.html [L]
 AddType text/x-component .rsc
 <IfModule mod_headers.c>
-  <FilesMatch "\\.(html|rsc|json)$">
+  <FilesMatch "\\.(html|rsc|json|css)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
 </IfModule>

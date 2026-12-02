@@ -52,7 +52,9 @@ publishes it at once with the same safety (backup of every replaced file,
 read-back of every upload, public check, automatic restore). Transfers use
 several FTPS connections at once (`SEPTLION_FTP_WORKERS`, default 4), and the
 platform build has a fixed build id, so unchanged pages are byte-identical and
-are not uploaded again. Use plan + publish when you want to review the list
+are not uploaded again. CSS files also keep fixed names (set in
+`apps/web/next.config.mjs`, served with `no-cache`), so a design change replaces
+only the stylesheet instead of every page that links to it. Use plan + publish when you want to review the list
 before anything changes.
 
 ### 2. Publish (with the plan id)
