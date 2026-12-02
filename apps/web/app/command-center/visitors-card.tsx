@@ -1,6 +1,6 @@
 'use client';
 import {useEffect, useState} from 'react';
-import {edge} from '../../lib/api';
+import {edge, rpc} from '../../lib/api';
 
 type Visits = {now:number; today:number; todayViews:number; week:number;
   days:{day:string; visitors:number}[]; countries:{country:string; visitors:number}[];
@@ -43,7 +43,7 @@ function LiveNow(){
   const [list,setList]=useState<Person[]|null>(null);
   useEffect(()=>{
     let stop=false;
-    const load=()=>edge<{visitors:Person[]}>('operator.visitors',{live:true}).then(r=>{if(!stop)setList(r.visitors||[])}).catch(()=>{});
+    const load=()=>rpc<Person[]>('team_site_visitors',{p_day:null,p_live:true}).then(r=>{if(!stop)setList(r||[])}).catch(()=>{});
     load();const t=setInterval(load,30000);
     return()=>{stop=true;clearInterval(t)};
   },[]);
@@ -60,7 +60,7 @@ function LiveNow(){
 function TodayVisitors(){
   const [list,setList]=useState<Person[]|null>(null);
   const [err,setErr]=useState(false);
-  useEffect(()=>{edge<{visitors:Person[]}>('operator.visitors').then(r=>setList(r.visitors||[])).catch(()=>setErr(true))},[]);
+  useEffect(()=>{rpc<Person[]>('team_site_visitors',{p_day:null,p_live:false}).then(r=>setList(r||[])).catch(()=>setErr(true))},[]);
   if(err)return <p className="ops-sub">تعذر تحميل تفاصيل زوار اليوم.</p>;
   if(!list)return null;
   return <div className="ops-people">

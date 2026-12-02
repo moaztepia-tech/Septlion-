@@ -102,3 +102,10 @@ test('both trackers send the same fields and never read typed text',()=>{
  }
  assert.match(bridgeJs,/track\('\/e\/request-sent', \{ x: ref \}\)/);
 });
+test('the team dashboard reads visitors only through a team-checked function',async()=>{
+ const team=await readFile(new URL('../supabase/migrations/20261202030000_team_site_visitors.sql',import.meta.url),'utf8');
+ assert.match(team,/security definer/);assert.match(team,/organizationId" = 'septlion-operator'/);
+ assert.match(team,/revoke all on function public\.team_site_visitors\(date, boolean\) from public, anon/);
+ const card=await readFile(new URL('../apps/web/app/command-center/visitors-card.tsx',import.meta.url),'utf8');
+ assert.match(card,/rpc<Person\[\]>\('team_site_visitors'/);
+});

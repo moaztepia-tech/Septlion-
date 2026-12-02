@@ -76,8 +76,9 @@ as $$
     'id', left(p.visitor, 6), 'first', p.first_at, 'last', p.last_at,
     'country', p.country, 'city', p.city, 'lang', p.lang, 'device', p.device, 'os', p.os, 'browser', p.browser,
     'referrer', p.referrer, 'source', p.source, 'views', p.views,
-    -- time on site: the recorded seconds, or the gap between first and last page when longer
-    'seconds', greatest(p.seconds, extract(epoch from p.last_at - p.first_at)::int),
+    -- time on site: the recorded seconds; for visits sent before they were recorded,
+    -- the gap between first and last page, at most 30 minutes
+    'seconds', case when p.seconds > 0 then p.seconds else least(extract(epoch from p.last_at - p.first_at)::int, 1800) end,
     'scroll', p.scroll, 'current', p.current_page,
     'pages', coalesce(to_jsonb(p.pages), '[]'::jsonb), 'clicks', coalesce(to_jsonb(p.clicks), '[]'::jsonb),
     'firstSeen', h.first_day, 'daysSeen', coalesce(h.days, 1), 'ref', coalesce(p.ref, h.any_ref),
