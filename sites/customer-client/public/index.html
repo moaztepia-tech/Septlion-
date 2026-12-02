@@ -992,6 +992,14 @@ a.btn{text-decoration:none}
 #orders .card{background:#0f1f45!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:16px!important;box-shadow:none!important}
 #orders .card .pill,#orders .card .state{background:rgba(255,255,255,.06)!important;border:0!important;color:#c9d3e6!important;font-weight:500!important}
 .btn-ghost{border:1px solid rgba(255,255,255,.16)!important;background:transparent!important;font-weight:600!important}
+/* Design directors round 3 */
+.fields li.wide{line-height:1.5!important;padding-block:6px!important}
+.fields li.wide .v{white-space:pre-line!important;font-size:13px}
+.fields li.wide .v::first-line{font-size:14px;font-weight:700;color:#fff}
+#home.active .way,#home .way{margin-top:16px!important;padding-top:16px!important}
+#home.active .contact,#home .contact{margin-top:20px!important}
+.tm-head-end{display:flex;align-items:center;gap:8px}
+.tm-lang{height:40px;min-width:44px;padding:0 10px;display:grid;place-items:center;border:1px solid rgba(143,176,214,.35);border-radius:12px;color:#dbe6f7;font:700 13px var(--latin);letter-spacing:.05em;text-decoration:none}
 </style>
 </head>
 <body>
@@ -1004,8 +1012,9 @@ a.btn{text-decoration:none}
   <div class="brand"><span class="lg lg-s" role="img" aria-label="سبتليون Septlion"><svg viewBox="352.1 106.9 376.0 362.8" aria-hidden="true"><use href="#lg-sym"/></svg></span><span class="lg lg-h" role="img" aria-label="سبتليون Septlion"><svg viewBox="-58.7 -32.2 1291.5 387.0" aria-hidden="true"><use href="#lg-h"/></svg></span></div>
   <div class="tmenu"><button type="button" class="tmenu-btn" id="tmenuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="tmenu" aria-label="القائمة"><i></i><i></i><i></i></button>
   <div class="tmenu-scrim" id="tmenuScrim" hidden></div>
-  <nav class="tmenu-list" id="tmenu" aria-label="القائمة" hidden><div class="tm-head"><span class="lg lg-h" role="img" aria-label="سبتليون Septlion"><svg viewBox="-58.7 -32.2 1291.5 387.0" aria-hidden="true"><use href="#lg-h"/></svg></span><button type="button" class="tm-close" id="tmenuClose" aria-label="إغلاق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="tm-list" role="menu">
+  <nav class="tmenu-list" id="tmenu" aria-label="القائمة" hidden><div class="tm-head"><span class="lg lg-h" role="img" aria-label="سبتليون Septlion"><svg viewBox="-58.7 -32.2 1291.5 387.0" aria-hidden="true"><use href="#lg-h"/></svg></span><span class="tm-head-end"><a class="tm-lang" href="/en/" lang="en" aria-label="English">EN</a><button type="button" class="tm-close" id="tmenuClose" aria-label="إغلاق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></span></div><div class="tm-list" role="menu">
     <a role="menuitem" href="/require/"><span class="tm-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="tm-tx"><b>طلب جديد</b></span></a>
+    <button type="button" role="menuitem" data-go="orders"><span class="tm-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10l2 3v13H5V7zM5 7h14M9 11h6M9 15h4"/></svg></span><span class="tm-tx"><b>طلباتي</b></span></button>
     <button type="button" role="menuitem" data-go="notifications"><span class="tm-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4"/></svg></span><span class="tm-tx"><b>الإشعارات</b></span></button>
     <a role="menuitem" href="mailto:info@septlion.com"><span class="tm-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7.5 8 6 8-6"/></svg></span><span class="tm-tx"><b>البريد الإلكتروني</b></span></a>
   </div></nav></div>

@@ -286,12 +286,12 @@
         // "2,200 شرنك (22,000 عبوة)": thousands commas removed, and the largest count is the single packs.
         const units = t => Math.max(0, ...(String(t || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/(\d)[,٬](?=\d{3}\b)/g, '$1').match(/\d+(?:\.\d+)?/g) || []).map(Number));
         const tpc = num(spec.tonsPerContainer) || (units(spec.perContainer) && kgM ? Math.round(units(spec.perContainer) * Number(kgM[1])) / 1000 : 0);
-        // The minimum load with how much it holds: "حاوية 20 قدماً · 450 شوالاً · 22.5 طن".
+        // The minimum load and its tonnage, then what it holds on a second line: "حاوية 20 قدماً · 22.5 طن" / "450 شوالاً".
         const perBox = val('perContainer', 120).replace(/^نحو\s+/, '');
         // It gets its own full line under the six facts, so it is never cut short.
         const UNIT_AR = { MT: 'طن', KG: 'كجم', FCL: 'حاوية' };
         const moq = Number(sku.minimumOrderQty) > 0 && UNIT_AR[sku.unit] ? sku.minimumOrderQty + ' ' + UNIT_AR[sku.unit] : '';
-        const wide = !val('container') && moq ? [Object.assign(f('box', 'أقل طلب', 'أقل طلب: ' + moq, 's', 'أقل طلب', moq), { wide: true })] : val('container') ? [Object.assign(f('box', 'أقل طلب', 'أقل طلب: ' + ['حاوية ' + val('container'), perBox, tpc ? +tpc.toFixed(1) + ' طن' : ''].filter(Boolean).join(' · '), 's', 'أقل طلب', 'حاوية ' + val('container')), { wide: true })] : [];
+        const wide = !val('container') && moq ? [Object.assign(f('box', 'أقل طلب', 'أقل طلب: ' + moq, 's', 'أقل طلب', moq), { wide: true })] : val('container') ? [Object.assign(f('box', 'أقل طلب', 'أقل طلب: ' + ['حاوية ' + val('container'), tpc ? +tpc.toFixed(1) + ' طن' : ''].filter(Boolean).join(' · ') + (perBox ? '\n' + perBox : ''), 's', 'أقل طلب', 'حاوية ' + val('container')), { wide: true })] : [];
         // The card shows only the trade terms ("FOB أو CIF"); the enlarged view shows them in full.
         const terms = [...new Set(val('delivery', 80).toUpperCase().match(/\b(EXW|FCA|FOB|CFR|CIF|CPT|CIP|DAP|DPU|DDP)\b/g) || [])];
         // Sea and land terms together read "بحر أو بر" on the card.

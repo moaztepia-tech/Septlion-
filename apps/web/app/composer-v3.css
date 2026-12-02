@@ -473,7 +473,7 @@ html:has(.customer-composer),body:has(.customer-composer){overflow-x:clip!import
 /* Summary: start-aligned, Arabic values */
 .customer-composer .composer-summary dd{text-align:start!important;font-weight:600}
 /* Why the send button is waiting */
-.customer-composer .cs-hint{margin:8px 0 0;text-align:center;font-size:14px;color:#c9d3e6}
+
 .customer-composer .composer-summary .cs-head b{white-space:nowrap}
 /* Chat input stays at the bottom from the first screen */
 main.customer-composer{display:flex!important;flex-direction:column!important;min-height:100dvh!important}
@@ -511,3 +511,10 @@ main.customer-composer>.chat-stage>.chat-composer-wrap{margin-top:auto!important
 .customer-composer .chat-welcome,.customer-composer .chat-welcome::after{box-shadow:none!important;background:none!important}
 .customer-composer .chat-welcome::after{display:none!important}
 .customer-composer .composer-contact{border:0!important;background:transparent!important;box-shadow:none!important;padding-inline:0!important}
+
+/* Design directors round 3: send stays active; the missing detail is shown under its own field */
+.customer-composer .composer-contact .field-error{margin:6px 0 0;font-size:14px;font-weight:500;color:#ff9a90}
+.customer-composer .composer-contact input[aria-invalid=true]{border-color:#ff9a90!important}
+.customer-composer .composer-contact input{scroll-margin:96px 0 120px}
+.customer-composer .tm-list .tm-ic{background:transparent!important;width:28px!important;color:#c9d3e6!important}
+.customer-composer .tm-lang{background:transparent!important}
