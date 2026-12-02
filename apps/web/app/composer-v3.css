@@ -458,3 +458,28 @@ html:has(.customer-composer),body:has(.customer-composer){overflow-x:clip!import
 .customer-composer .chat-hint{font-size:13px!important;color:#b8c6e3!important}
 .customer-composer .composer-contact label small{font-size:13px!important;color:#b8c6e3!important}
 .customer-composer textarea::placeholder,.customer-composer input::placeholder{color:rgba(255,255,255,.55)!important}
+
+/* Design review 2: Latin letters and digits in Cairo too (same files as the home page) */
+@font-face{font-family:Cairo;font-weight:400;font-display:swap;src:url(/new-app/fonts/cairo-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Cairo;font-weight:600;font-display:swap;src:url(/new-app/fonts/cairo-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Cairo;font-weight:700;font-display:swap;src:url(/new-app/fonts/cairo-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+.customer-composer :is(input,textarea,select,button){font-family:inherit}
+/* Solid sticky header: messages no longer show through it */
+.customer-composer .composer-top{background:rgba(6,20,52,.95)!important;border-bottom:1px solid rgba(255,255,255,.08)!important}
+/* Contact fields visible in sunlight, clear focus */
+.customer-composer .composer-contact input,.customer-composer .composer-phone select{border:1.5px solid #6e82ad!important}
+.customer-composer .composer-contact input:focus,.customer-composer .composer-phone select:focus{border-color:#e6ecf5!important;box-shadow:0 0 0 3px rgba(230,236,245,.35)!important}
+.customer-composer .composer-contact input::placeholder,.customer-composer textarea::placeholder{color:#a9b6ce!important;opacity:1}
+/* Summary: start-aligned, Arabic values */
+.customer-composer .composer-summary dd{text-align:start!important;font-weight:600}
+/* Why the send button is waiting */
+.customer-composer .cs-hint{margin:8px 0 0;text-align:center;font-size:14px;color:#c9d3e6}
+.customer-composer .composer-summary .cs-head b{white-space:nowrap}
+/* Chat input stays at the bottom from the first screen */
+main.customer-composer{display:flex!important;flex-direction:column!important;min-height:100dvh!important}
+main.customer-composer>.chat-stage{flex:1 0 auto!important}
+main.customer-composer>.chat-stage>.chat-composer-wrap{margin-top:auto!important}
+.customer-composer .chat-composer-wrap:has(.chat-starters){display:flex!important;flex-direction:column!important}
+.customer-composer .chat-starters{order:-1;display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.customer-composer .chat-starters button{min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid #5b7bc0;background:rgba(255,255,255,.04);color:#e6ecf5;font:inherit;font-size:14px;cursor:pointer;text-align:start}
+.customer-composer .chat-starters button:active{transform:scale(.97)}

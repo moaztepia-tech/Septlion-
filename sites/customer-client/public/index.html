@@ -946,6 +946,30 @@ a.btn{text-decoration:none}
 @keyframes tmSlide{from{transform:translateX(-100%)}to{transform:none}}
 @keyframes tmFade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.tmenu-list,.tmenu-scrim{animation:none}}
+
+/* Design review 2: the home input is the same as the chat input (bevelled field, heptagon send outside) */
+#askForm .ask-box{padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;gap:12px!important;align-items:flex-end!important}
+#askForm .ask-field{position:relative;flex:1;display:block;min-height:56px}
+#askForm .ask-field>i{position:absolute;clip-path:polygon(50% 0,100% 10px,100% calc(100% - 10px),calc(100% - 14px) 100%,14px 100%,0 calc(100% - 10px),0 10px)}
+#askForm .af-e1,#askForm .af-e2{background:linear-gradient(#8fa6d6 0%,#3d5185 22%,#051945 50%,#3d5185 78%,#8fa6d6 100%)}
+#askForm .af-e1{inset:0}#askForm .af-e2{inset:3px}
+#askForm .af-e3{inset:5px;background:rgba(2,9,24,.7)}
+#askForm .ask-field:focus-within .af-e1{background:linear-gradient(#e6ecf5,#8fa6d6 30%,#8fa6d6 70%,#e6ecf5)}
+#askForm textarea{position:relative;z-index:1;display:block;width:100%;box-sizing:border-box;min-height:56px!important;max-height:132px;padding:16px 18px!important;font-size:15px!important;white-space:pre-wrap;line-height:1.6!important;clip-path:inset(10px 0 10px 0)}
+#askForm textarea::placeholder{color:#a9b6ce;font-weight:500}
+#askForm .ask-send{position:relative;width:56px!important;height:56px!important;border:0!important;border-radius:0!important;padding-top:4px;clip-path:polygon(50% 0%,89.09% 18.83%,98.74% 61.13%,71.69% 95.05%,28.31% 95.05%,1.26% 61.13%,10.91% 18.83%);background:rgba(255,255,255,.35)!important;color:#c8d6ee!important;font-size:22px;opacity:1!important;transition:transform .12s}
+#askForm .ask-send::before{content:"";position:absolute;inset:2px;clip-path:inherit;background:#0c2149}
+#askForm .ask-send>span{position:relative;z-index:1}
+#askForm.has-text .ask-send{background:linear-gradient(180deg,#ffffff,#b9c9e4)!important;color:#0a1f4d!important}
+#askForm.has-text .ask-send::before{background:linear-gradient(180deg,#ffffff,#dce6f5)}
+#askForm .ask-send:active{transform:scale(.94)}
+#home .contact .cbtn.wa{display:flex!important;align-items:center;gap:12px!important;width:100%;box-sizing:border-box;min-height:52px!important;padding:0 14px!important;border:1px solid #5b7bc0!important;border-radius:12px!important;background:rgba(255,255,255,.04)!important;color:#f2f6fd;text-decoration:none}
+#home .contact .cbtn.wa .ct{flex:1;display:flex;align-items:center;gap:8px}#home .contact .cbtn.wa .ct small{font-size:14px!important;color:#c9d3e6;font-weight:600}
+#home .contact .cbtn.wa .ct b{font-size:15px!important}
+#home .contact .cbtn.wa .go{display:inline!important;color:#c9d3e6}
+#home .browse-link{min-height:44px}
+.fields .v{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.5}
+.fields.w3{grid-template-rows:none!important;grid-auto-rows:auto!important;padding-bottom:5px!important}.fields li{line-height:1.5!important;align-items:flex-start!important}.fields li svg{margin-top:3px}
 </style>
 </head>
 <body>
@@ -972,7 +996,7 @@ a.btn{text-decoration:none}
   <div class="hero">
     <div class="hero-in">
       <div class="hero-top"><div><h1>من احتياجك<em>إلى تنفيذه.</em></h1><p class="hero-sub">نورّد ما تحتاجه من المصدر حتى يصل إليك.</p></div><figure class="hero-photo" id="heroPhoto" hidden></figure></div>
-      <form class="ask" id="askForm" novalidate><label for="askInput">ماذا تحتاج؟</label><div class="ask-box"><textarea id="askInput" rows="2" maxlength="4000" enterkeyhint="send" placeholder="مثال: أحتاج 5 حاويات دقيق مخابز بتعبئة 50 كجم إلى كوتونو، بنين"></textarea><button class="ask-send" type="submit" aria-label="ابدأ الطلب">↑</button></div></form>
+      <form class="ask" id="askForm" novalidate><label for="askInput">ماذا تحتاج؟</label><div class="ask-box"><span class="ask-field"><i class="af-e1" aria-hidden="true"></i><i class="af-e2" aria-hidden="true"></i><i class="af-e3" aria-hidden="true"></i><textarea id="askInput" rows="1" maxlength="4000" enterkeyhint="send" placeholder="اكتب ما تحتاجه…"></textarea></span><button class="ask-send" type="submit" aria-label="ابدأ الطلب"><span>↑</span></button></div></form>
       <ul class="trust" aria-label="لماذا سبتليون"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>شركة أمريكية مسجلة</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 4l9 6M5 10v8m4.7-8v8m4.6-8v8M19 10v8M3 20h18"/></svg>اعتماد مستندي</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15h18l-2.5 4.5h-13zM6 15V9h12v6M12 9V4"/></svg>شحن حتى ميناءك</li></ul>
       <div class="cta">
         <button class="browse-link" data-go="discover">أو تصفّح المنتجات <span aria-hidden="true">←</span></button>
@@ -987,7 +1011,7 @@ a.btn{text-decoration:none}
     </div>
   </div>
   <section class="contact" aria-label="تواصل مع فريق سبتليون">
-    <a class="cbtn pri wa" href="https://wa.me/249123667159" target="_blank" rel="noopener"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4.2A8 8 0 1 1 8.4 18.8z"/><path d="M9.3 8.8c.2 2.6 3.1 5.4 5.9 5.9l1-1.3-2-1-.9.7c-.9-.4-1.7-1.2-2.1-2.1l.7-.9-1-2z"/></svg></span><span class="ct"><b class="ltr" dir="ltr">+249 12 366 7159</b></span><span class="go" aria-hidden="true">←</span></a>
+    <a class="cbtn pri wa" href="https://wa.me/249123667159" target="_blank" rel="noopener"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4.2A8 8 0 1 1 8.4 18.8z"/><path d="M9.3 8.8c.2 2.6 3.1 5.4 5.9 5.9l1-1.3-2-1-.9.7c-.9-.4-1.7-1.2-2.1-2.1l.7-.9-1-2z"/></svg></span><span class="ct"><small>واتساب</small> <b class="ltr" dir="ltr">+249 12 366 7159</b></span><span class="go" aria-hidden="true">←</span></a>
   </section>
   <div class="home-sign"><b>SEPTLION LLC</b></div>
 </section>
@@ -996,7 +1020,7 @@ a.btn{text-decoration:none}
 <section class="page flex" id="discover" tabindex="-1" aria-label="اكتشف الأصناف">
   <div class="finder" id="finder">
     <div class="searchbar">
-      <div class="sbox"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.7" cy="10.7" r="6.5"/><path d="m16 16 5 5"/></svg><label class="sr-only" for="q">ابحث في الأصناف</label><input class="input" id="q" type="search" enterkeyhint="search" role="combobox" aria-expanded="false" aria-controls="suggest" placeholder="ابحث: دقيق، زيت، 50 كجم…" autocomplete="off"><button type="button" class="clear" id="clearQ" data-act="clear-q" aria-label="مسح البحث" hidden>×</button><button type="button" class="clear" id="micBtn" data-act="voice" aria-label="بحث صوتي" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+      <div class="sbox"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.7" cy="10.7" r="6.5"/><path d="m16 16 5 5"/></svg><label class="sr-only" for="q">ابحث في الأصناف</label><input class="input" id="q" type="search" enterkeyhint="search" role="combobox" aria-expanded="false" aria-controls="suggest" placeholder="ابحث: دقيق، زيت…" autocomplete="off"><button type="button" class="clear" id="clearQ" data-act="clear-q" aria-label="مسح البحث" hidden>×</button><button type="button" class="clear" id="micBtn" data-act="voice" aria-label="بحث صوتي" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
       <button class="icon-btn" id="viewBtn" data-act="view" aria-label="عرض الشبكة"></button>
       <button class="icon-btn" data-act="open-search" aria-haspopup="dialog" aria-label="تصفية وترتيب"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><i class="badge-dot" id="fbadge" hidden></i></button>
     </div>
@@ -1028,7 +1052,7 @@ a.btn{text-decoration:none}
 <section class="page" id="notifications" tabindex="-1" aria-label="الإشعارات">
   <button class="back" data-go="home">→ الرئيسية</button>
   <div class="ptitle"><h2>الإشعارات</h2></div>
-  <div class="empty-card"><span class="sym"><span class="lg lg-m" role="img" aria-label="سبتليون Septlion"><svg viewBox="352.1 106.9 376.0 362.8" aria-hidden="true"><use href="#lg-sym"/></svg></span></span><strong>لا توجد إشعارات</strong><p>ستظهر هنا تحديثات طلباتك وعروض الأسعار عند إطلاق النسخة التشغيلية.</p></div>
+  <div class="empty-card"><span class="sym"><span class="lg lg-m" role="img" aria-label="سبتليون Septlion"><svg viewBox="352.1 106.9 376.0 362.8" aria-hidden="true"><use href="#lg-sym"/></svg></span></span><strong>لا توجد إشعارات</strong><p>ستصلك هنا تحديثات طلبك وعرض السعر فور إعداده.</p></div>
 </section>
 
 <!-- محادثة الاحتياج -->
@@ -1167,7 +1191,7 @@ const FLOW=[['تقديم الاحتياج','يصل الطلب مباشرة إل�
 const S={cat:'الكل',sub:'الكل',brand:'الكل',size:'الكل',prefill:'',sort:'rel',view:store.get('septlion.preview.view.v1','feed'),q:'',items:[],idx:0,selected:null,qty:1,incoterm:'CIF',payment:'LC — اعتماد مستندي',trackId:null,needText:''};
 const app=$('#app');
 const ROUTES=['home','discover','orders','tracking','notifications','need','needDetails','needDone'];
-const NAVMAP={home:'home',notifications:'home',discover:'discover',orders:'orders',tracking:'orders'};
+const NAVMAP={home:'home',discover:'discover',orders:'orders',tracking:'orders'};
 
 /* ============ التنقل ============ */
 function openComposer(text){try{if(text&&text.trim())sessionStorage.setItem('septlion_requirement_seed',text.trim().slice(0,4000))}catch(e){}location.href='/require/'}
@@ -1667,7 +1691,7 @@ $('#chatSend').addEventListener('click',()=>send());
 const askIn=$('#askInput');
 $('#askForm').addEventListener('submit',e=>{e.preventDefault();const t=askIn.value.trim();if(!t){askIn.focus();return}openComposer(t)});
 askIn.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#askForm').requestSubmit()}});
-askIn.addEventListener('input',()=>{askIn.style.height='auto';askIn.style.height=Math.min(askIn.scrollHeight,150)+'px'});
+askIn.addEventListener('input',()=>{askIn.style.height='auto';askIn.style.height=Math.min(askIn.scrollHeight,132)+'px';$('#askForm').classList.toggle('has-text',!!askIn.value.trim())});
 
 /* ============ تفاصيل الاحتياج ============ */
 $('#needForm').addEventListener('submit',e=>{
@@ -1809,9 +1833,9 @@ if(PREVIEW){
 }else loadCatalog().then(applyData);
 /* service worker stays with /new-app/ */
 /* The ask box's example names the visitor's own port (guessed from the phone's time zone) and a real product. */
-(()=>{const box=document.getElementById('askInput');if(box){const c=typeof guessC==='string'?guessC:'';const port=(PORTS[c]&&PORTS[c][0]||c||'بورتسودان').split(' — ')[0];const sea='مثال: أحتاج 7 حاويات زولانا خبازو 50 كجم إلى '+port;box.placeholder=sea;
+(()=>{const box=document.getElementById('askInput');if(box){const c=typeof guessC==='string'?guessC:'';const port=(PORTS[c]&&PORTS[c][0]||c||'بورتسودان').split(' — ')[0];const sea='مثال: 7 حاويات إلى '+port;box.placeholder=sea;
   // Countries a mill in Egypt also reaches by truck (Sudan, Libya…) see the truck example too, in turn.
-  if(c&&LAND[c]){const land='مثال: أحتاج 7 شاحنات زولانا خبازو 50 كجم إلى '+(c==='السودان'?'الخرطوم':c);let k=0;setInterval(()=>{if(document.activeElement!==box&&!box.value)box.placeholder=(++k%2)?land:sea},4000)}}})();
+  if(c&&LAND[c]){const land='مثال: 7 شاحنات إلى '+(c==='السودان'?'الخرطوم':c);let k=0;setInterval(()=>{if(document.activeElement!==box&&!box.value)box.placeholder=(++k%2)?land:sea},4000)}}})();
 window.SeptlionPage={open,closeSheets,toast,sendWA,REQ_KEY,renderOrders};
 })();
 
