@@ -40,3 +40,33 @@ test('no IP address or cookie is stored, and only septlion.com is accepted',()=>
  assert.match(sql,/revoke all on core\."SiteVisit" from anon, authenticated/);
  assert.match(sql,/revoke all on function core\.site_visit_stats\(\) from public, anon, authenticated/);
 });
+
+const tz=await readFile(new URL('../supabase/functions/track-visit/tz-country.ts',import.meta.url),'utf8');
+const tzJs=ts.transpileModule(tz,{compilerOptions:{module:ts.ModuleKind.ES2022,target:ts.ScriptTarget.ES2022}}).outputText;
+const {TZ_COUNTRY}=await import('data:text/javascript;base64,'+Buffer.from(tzJs).toString('base64'));
+const details=await readFile(new URL('../supabase/migrations/20261202010000_site_visit_details.sql',import.meta.url),'utf8');
+test('country and city come from the header, or else from the browser time zone',()=>{
+ assert.equal(m.countryOf(new Headers(),'Africa/Khartoum',TZ_COUNTRY),'SD');
+ assert.equal(m.countryOf(new Headers(),'Asia/Riyadh',TZ_COUNTRY),'SA');
+ assert.equal(m.countryOf(new Headers(),'Asia/Calcutta',TZ_COUNTRY),'IN');
+ assert.equal(m.countryOf(new Headers({'cf-ipcountry':'EG'}),'Asia/Dubai',TZ_COUNTRY),'EG');
+ assert.equal(m.countryOf(new Headers(),'Not/A_Zone',TZ_COUNTRY),null);
+ assert.equal(m.countryOf(new Headers(),'<x>',TZ_COUNTRY),null);
+ assert.equal(m.cityOf(new Headers(),'America/New_York'),'New York');
+ assert.equal(m.cityOf(new Headers({'cf-ipcity':'Shubr%C4%81'}),'Africa/Cairo'),'Shubrā');
+ assert.equal(m.cityOf(new Headers(),''),null);
+});
+test('language, source, seconds, system and browser are cleaned',()=>{
+ assert.equal(m.cleanLang('ar-SD'),'ar-SD');assert.equal(m.cleanLang('<b>'),null);
+ assert.equal(m.cleanSource('LinkedIn'),'linkedin');assert.equal(m.cleanSource('a b'),null);assert.equal(m.cleanSource(''),null);
+ assert.equal(m.cleanSeconds(42.4),42);assert.equal(m.cleanSeconds(-1),null);assert.equal(m.cleanSeconds(1e9),14400);assert.equal(m.cleanSeconds('x'),null);
+ assert.equal(m.osOf('Mozilla/5.0 (Linux; Android 10; K) Chrome/158.0 Mobile Safari/537.36'),'Android');
+ assert.equal(m.osOf('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)'),'iOS');
+ assert.equal(m.browserOf('Mozilla/5.0 (Windows NT 10.0) Chrome/150.0 Safari/537.36 Edg/150.0'),'Edge');
+ assert.equal(m.browserOf('Mozilla/5.0 (iPhone) Version/18.0 Mobile/15E148 Safari/604.1'),'Safari');
+});
+test('visitor details stay private: no IP column and only the team service can read them',()=>{
+ assert.ok(!/\bip\b/i.test(details.replace(/IP address/g,'')));
+ assert.match(details,/revoke all on function core\.site_visit_today\(date\) from public, anon, authenticated/);
+ assert.match(index,/TZ_COUNTRY/);
+});

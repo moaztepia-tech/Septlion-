@@ -11,7 +11,44 @@ export function cleanPath(v: unknown): string | null {
 export function cleanReferrer(v: unknown): string | null {
   try { const u = new URL(String(v ?? "")); if (!/^https?:$/.test(u.protocol)) return null; const h = u.hostname.replace(/^www\./, ""); return h === "septlion.com" ? null : h.slice(0, 100); } catch { return null; }
 }
-export function countryOf(h: Headers): string | null {
+// Country: from the network header when there is one, otherwise from the
+// browser's time zone (e.g. "Africa/Khartoum" -> SD). Never from the IP.
+export function countryOf(h: Headers, tz?: unknown, tzMap: Record<string, string> = {}): string | null {
   const c = (h.get("cf-ipcountry") || h.get("x-country") || "").toUpperCase();
-  return /^[A-Z]{2}$/.test(c) && c !== "XX" ? c : null;
+  if (/^[A-Z]{2}$/.test(c) && c !== "XX" && c !== "T1") return c;
+  const z = cleanTimeZone(tz);
+  return z && tzMap[z] ? tzMap[z] : null;
+}
+export function cleanTimeZone(v: unknown): string | null {
+  const s = String(v ?? "");
+  return /^[A-Za-z_]+(\/[A-Za-z0-9_+\-]+){1,2}$/.test(s) && s.length <= 40 ? s : null;
+}
+// City: the network header if present, else the time-zone city ("Africa/Cairo" -> "Cairo").
+export function cityOf(h: Headers, tz?: unknown): string | null {
+  const raw = h.get("cf-ipcity") || h.get("x-city") || "";
+  if (raw) { try { const c = decodeURIComponent(raw).trim(); if (c && c.length <= 60 && !/[<>]/.test(c)) return c; } catch { /* ignore */ } }
+  const z = cleanTimeZone(tz);
+  return z ? z.split("/").pop()!.replace(/_/g, " ") : null;
+}
+export function cleanLang(v: unknown): string | null {
+  const s = String(v ?? "").trim();
+  return /^[a-zA-Z]{2,3}(-[a-zA-Z0-9]{2,8})?$/.test(s) ? s.slice(0, 12) : null;
+}
+// Campaign source from ?utm_source= (or ?ref=), short and plain only.
+export function cleanSource(v: unknown): string | null {
+  const s = String(v ?? "").trim().toLowerCase();
+  return /^[a-z0-9_.\-]{1,40}$/.test(s) ? s : null;
+}
+export function cleanSeconds(v: unknown): number | null {
+  const n = Math.round(Number(v));
+  return Number.isFinite(n) && n >= 0 ? Math.min(n, 4 * 3600) : null;
+}
+export function osOf(ua: string): string {
+  return /iPhone|iPad|iPod/i.test(ua) ? "iOS" : /Android/i.test(ua) ? "Android" : /Windows/i.test(ua) ? "Windows"
+    : /Mac OS X|Macintosh/i.test(ua) ? "macOS" : /CrOS/i.test(ua) ? "ChromeOS" : /Linux/i.test(ua) ? "Linux" : "other";
+}
+export function browserOf(ua: string): string {
+  return /Edg\//.test(ua) ? "Edge" : /OPR\/|Opera/.test(ua) ? "Opera" : /SamsungBrowser/.test(ua) ? "Samsung"
+    : /FBAN|FBAV|Instagram/.test(ua) ? "Facebook/Instagram"
+    : /Firefox|FxiOS/.test(ua) ? "Firefox" : /Chrome|CriOS/.test(ua) ? "Chrome" : /Safari/.test(ua) ? "Safari" : "other";
 }

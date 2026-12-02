@@ -14,6 +14,47 @@ const dayName=(d:string)=>new Date(d+'T12:00:00Z').toLocaleDateString('ar',{week
 const PAGE:Record<string,string>={'/':'الصفحة الرئيسية','/discover':'اكتشف','/require':'الطلب','/demand-intelligence':'الرادار','/markets':'فهرس الأسواق','/en':'الصفحة الإنجليزية'};
 const pageName=(p:string)=>PAGE[p]||(p.startsWith('/demand/')?'صفحة طلب: '+decodeURIComponent(p.slice(8)):p.startsWith('/markets/')?'سوق: '+decodeURIComponent(p.slice(9)):p);
 
+type Person = {id:string; first:string; last:string; country:string|null; city:string|null; lang:string|null;
+  device:string|null; os:string|null; browser:string|null; referrer:string|null; source:string|null;
+  views:number; seconds:number; pages:string[]; requestOpen:boolean; requestSent:boolean; requestError:boolean; whatsapp:boolean; email:boolean};
+const DEVICE:Record<string,string>={mobile:'جوال',desktop:'كمبيوتر',tablet:'تابلت'};
+const LANG=(()=>{try{return new Intl.DisplayNames(['ar'],{type:'language'})}catch{return null}})();
+const time=(t:string)=>new Date(t).toLocaleTimeString('ar',{hour:'numeric',minute:'2-digit'});
+const duration=(s:number)=>s<60?`${s} ث`:s<3600?`${Math.round(s/60)} د`:`${Math.floor(s/3600)} س ${Math.round(s%3600/60)} د`;
+const sourceOf=(p:Person)=>p.source?`حملة: ${p.source}`:p.referrer?`من ${p.referrer}`:'دخول مباشر';
+function stepOf(p:Person){
+  if(p.requestSent)return {t:'أرسل طلبًا',c:'ok'};
+  if(p.whatsapp)return {t:'ضغط واتساب',c:'ok'};
+  if(p.requestError)return {t:'واجه خطأ في الطلب',c:'bad'};
+  if(p.requestOpen)return {t:'فتح الطلب ولم يرسل',c:'warn'};
+  return null;
+}
+
+function TodayVisitors(){
+  const [list,setList]=useState<Person[]|null>(null);
+  const [err,setErr]=useState(false);
+  useEffect(()=>{edge<{visitors:Person[]}>('operator.visitors').then(r=>setList(r.visitors||[])).catch(()=>setErr(true))},[]);
+  if(err)return <p className="ops-sub">تعذر تحميل تفاصيل زوار اليوم.</p>;
+  if(!list)return null;
+  return <div className="ops-people">
+    <h3 className="ops-visit-h">زوار اليوم واحدًا واحدًا ({list.length})</h3>
+    {list.length===0?<div className="ops-empty">لا زوار اليوم بعد.</div>:<ul>{list.map(p=>{const st=stepOf(p);return <li key={p.id}>
+      <div className="ops-person-top">
+        <b>{p.country?isoFlag(p.country)+' '+countryName(p.country):'دولة غير معروفة'}{p.city?' · '+p.city:''}</b>
+        <small>{time(p.first)}{p.last!==p.first?' – '+time(p.last):''}</small>
+      </div>
+      <div className="ops-person-meta">
+        <span>{DEVICE[p.device||'']||'جهاز آخر'}{p.os&&p.os!=='other'?' · '+p.os:''}{p.browser&&p.browser!=='other'?' · '+p.browser:''}</span>
+        {p.lang&&<span>اللغة: {LANG?.of(p.lang)||p.lang}</span>}
+        <span>{sourceOf(p)}</span>
+        <span>{p.views} صفحة · {duration(p.seconds)}</span>
+        {st&&<span className={'ops-person-step '+st.c}>{st.t}</span>}
+      </div>
+      {p.pages.length>0&&<div className="ops-person-path" dir="rtl">{p.pages.map((x,i)=><span key={i} dir="auto">{pageName(x)}</span>)}</div>}
+    </li>})}</ul>}
+  </div>;
+}
+
 export function VisitorsCard(){
   const [v,setV]=useState<Visits|null>(null);
   const [err,setErr]=useState(false);
@@ -42,6 +83,7 @@ export function VisitorsCard(){
         <div><h3 className="ops-visit-h">من أين يأتون (7 أيام)</h3><ul>{v.countries.map(c=><li key={c.country}><span>{isoFlag(c.country)} {countryName(c.country)}</span><b>{c.visitors}</b></li>)}</ul></div>
         <div><h3 className="ops-visit-h">أكثر الصفحات زيارة</h3><ul>{v.pages.map(p=><li key={p.path}><span dir="auto">{pageName(p.path)}</span><b>{p.views}</b></li>)}</ul></div>
       </div>}
+      <TodayVisitors/>
     </>}
   </section>;
 }
