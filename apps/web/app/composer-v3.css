@@ -528,3 +528,15 @@ main.customer-composer>.chat-stage>.chat-composer-wrap{margin-top:auto!important
 .customer-composer .composer-contact input:focus:not([aria-invalid=true]){outline:2px solid var(--wheat)!important;outline-offset:1px;border-color:transparent!important}
 .customer-composer .cs-note.cs-time{color:#e6ecf5}
 @media(min-width:600px){body:has(.customer-composer){background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cpolygon points='60,26 86.6,38.8 93.1,67.6 74.8,90.6 45.2,90.6 26.9,67.6 33.4,38.8' fill='none' stroke='%23c8d2ea' stroke-opacity='.05' stroke-width='1'/%3E%3C/svg%3E") repeat,radial-gradient(ellipse 60% 70% at 50% 40%,#12306e 0%,#051945 70%) fixed #051945!important}.customer-composer{background:#051945}}
+
+/* Chat rules (3 Dec 2026): summary card with optional choices, answer chips, «أكمل مع الفريق». */
+.customer-composer .composer-summary .cs-lead{margin:0 0 12px;font-size:14px;color:#b8c6e3}
+.customer-composer .composer-summary dl>div.is-open dd{color:#ffd27a;font-weight:500}
+.customer-composer .cs-opts{display:grid;gap:14px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1)}
+.customer-composer .cs-opt>span{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-size:13px;color:#b8c6e3}
+.customer-composer .cs-opt>span small{font-size:12px;color:#8ea2c9}
+.customer-composer .cs-opt .composer-quick{margin-top:8px}
+.customer-composer .composer-quick button.is-on{background:#e6ebf5!important;border-color:#e6ebf5!important;color:#0B1B3F!important}
+.customer-composer .composer-quick button.is-soft{border-style:dashed!important;color:#b8c6e3!important}
+.customer-composer .cs-actions{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px}
+.customer-composer .cs-actions .cs-more{background:none;border:0;cursor:pointer;font-family:inherit}

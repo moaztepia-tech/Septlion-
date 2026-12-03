@@ -20,6 +20,12 @@ export type ComposerDraft = {
   supplyPlan?: SupplyPlan | null;
   input: string; notes: string; savedRequirementId?: string;
   reorder?: {transactionId: string; unit: string; testOnly: boolean};
+  // Fields the buyer said they do not know yet («ما أدري»): kept as not decided, never asked again.
+  unknown?: RequirementField[];
+  // How many times each question was shown; picks the next wording so no question repeats word for word.
+  asked?: Partial<Record<RequirementField, number>>;
+  lastAsked?: RequirementField; lastQuestion?: string;
+  containerSize?: '20' | '40' | 'unknown';
 };
 export function isFeedContext(value: unknown): value is FeedContext {
   if (!value || typeof value !== 'object') return false;
@@ -78,9 +84,33 @@ export function quantityDetails(value = ''): {amount: number; unit: string} | nu
   if (!Number.isFinite(amount) || amount <= 0 || amount > 1000000000 || (unit === 'FCL' && !Number.isInteger(amount))) return null;
   return {amount, unit};
 }
+// Only the product, the quantity and the destination are needed to send a request. Packing, trade
+// term and payment are optional choices on the summary card; what the buyer leaves open is sent
+// as not decided, never as the buyer's choice.
+export const chatFields: RequirementField[] = ['product', 'quantity', 'destination'];
 export function missingRequirementFields(data: RequirementData): RequirementField[] {
-  const required: RequirementField[] = ['product', ...(/flour|دقيق/i.test(data.product || '') ? ['application' as const] : []), 'quantity', 'packing', 'destination', 'incoterm', 'payment'];
-  return required.filter(key => !data[key]?.trim() || (key === 'quantity' && !quantityDetails(data.quantity)) || (key === 'incoterm' && !['CIF','CFR','FOB'].includes(data.incoterm || '')) || (key === 'payment' && !['L/C','T/T','OTHER'].includes(data.payment || '')));
+  return chatFields.filter(key => key === 'quantity' ? !quantityDetails(data.quantity) : !data[key]?.trim());
+}
+// The question the chat asks next: the first essential that is neither known nor left open.
+export function chatNext(draft: Pick<ComposerDraft, 'data' | 'unknown'>): RequirementField | undefined {
+  return missingRequirementFields(draft.data).find(field => !draft.unknown?.includes(field));
+}
+const unknownAnswer = /^(?:و?(?:الله )?(?:ما ادري|مادري|ما بدري|ما اعرف|ماعرف|ما عرف|لا ادري|لا اعرف|مش عارف|معرفش|مش متاكد|مو متاكد|غير متاكد|ما متاكد|لسه ما حددت|لسا ما حددت|ما حددت|بعدين|لاحقا|حسب العرض|على حسب العرض|نحددها لاحقا|نحددها معكم|نحددها معك|نحدده لاحقا|تحدد في العرض|يحدد في العرض|اتركها للعرض|not sure|i dont know|i don't know|dont know|don't know|later|tbd))(?: بعد| الحين| الان| حاليا)?[\s.!،,]*$/i;
+// «ما أدري», «مش متأكد», «بعدين», «حسب العرض»: a real answer that leaves the field open.
+export function isUnknownAnswer(text: string) {
+  return unknownAnswer.test(text.trim().toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[ً-ْ]/g, ''));
+}
+// «خليها 200 بدل 100» or «خليها 200»: the quantity changes and keeps its unit.
+export function quantityCorrection(text: string, current = ''): string {
+  const q = quantityDetails(current);
+  if (!q) return '';
+  const t = text.replace(/[٠-٩]/g, n => String('٠١٢٣٤٥٦٧٨٩'.indexOf(n)));
+  const m = t.match(/(?:خليها|خليه|اجعلها|اجعله|غيرها|غيره|عدلها|عدله|خلي الكميه|خلي الكمية|make it|change it to)\s*(?:الى|إلى|ل)?\s*(\d+(?:[.,]\d+)?)\s*(?:بدل|بدلا من|بدلاً من|instead of)?/i)
+    || t.match(/^\s*(\d+(?:[.,]\d+)?)\s*(?:بدل|بدلا من|بدلاً من|instead of)\s*\d+/i);
+  if (!m) return '';
+  const amount = Number(m[1].replace(',', '.'));
+  if (!Number.isFinite(amount) || amount <= 0 || (q.unit === 'FCL' && !Number.isInteger(amount))) return '';
+  return amount + ' ' + q.unit;
 }
 export function missingComposerFields(draft: ComposerDraft): RequirementField[] {
   if (!draft.reorder) return missingRequirementFields(draft.data);
@@ -91,10 +121,50 @@ export function reorderPayload(draft: ComposerDraft) {
   if (!draft.reorder || !quantity) throw new Error('راجع الكمية باستخدام وحدة الطلب السابق: ' + (draft.reorder?.unit || ''));
   return {transactionId: draft.reorder.transactionId, quantity: quantity.amount, idempotencyKey: draft.id};
 }
-export function requirementQuestion(field: RequirementField, lang: 'ar' | 'en', feed: FeedContext | null = null): string {
+export function requirementQuestion(field: RequirementField, lang: 'ar' | 'en', feed: FeedContext | null = null, attempt = 0, data: RequirementData = {}): string {
   const ar: Record<RequirementField, string> = {product: 'ما المنتج الذي تحتاجه؟', application: 'ما استخدام الدقيق: للمخابز أم لاستخدام آخر؟', quantity: 'ما الكمية مع الوحدة؟ مثل 5 حاويات أو 40 طنًا.', packing: feed ? 'أي حجم تعبئة تفضله من الخيارات المتاحة: ' + feed.product.packing + '؟ ويمكنك تحديد تعبئة أخرى.' : 'ما حجم التعبئة الذي تفضله؟ وإن لم تكن متأكدًا اكتب: نحددها معك.', destination: 'إلى أي دولة أو ميناء تريد التوريد؟', incoterm: 'ما شرط التجارة الذي تفضله: CIF أو CFR أو FOB؟', payment: 'ما طريقة الدفع التي تفضلها: L/C أو T/T، أم تُناقش في العرض؟'};
   const en: Record<RequirementField, string> = {product: 'What product do you need?', application: 'How will the flour be used: bakery or another use?', quantity: 'What quantity and unit do you need? For example, 5 containers or 40 MT.', packing: feed ? 'Which pack size do you prefer: ' + feed.product.packing + '? You can specify another pack.' : 'What pack size do you prefer? If unsure, say: agree with Septlion.', destination: 'Which country or port should we supply to?', incoterm: 'Which trade term do you prefer: CIF, CFR or FOB?', payment: 'Which payment method do you prefer: L/C, T/T, or discuss in the offer?'};
+  // The three essentials have three wordings: the first ask, after an unclear answer, the last try.
+  const product = data.product ? displayRequirementValue('product', data.product, lang) : '';
+  const wordings: Partial<Record<RequirementField, [string, string, string]>> = lang === 'ar' ? {
+    product: ['أي منتج تحتاج؟', 'اكتب اسم المنتج كما تعرفه في السوق، أو صف استخدامه.', 'اختر من منتجاتنا، أو صف ما تحتاجه ونكمل مع الفريق.'],
+    quantity: ['كم تحتاج تقريبًا؟ بالحاوية أو بالطن.', (product ? 'وصلني ' + product + '، وبقي' : 'بقي') + ' الرقم فقط: كم حاوية أو كم طن؟', 'اختر الأقرب، أو اكتب رقمًا تقريبيًا.'],
+    destination: ['إلى أي مدينة أو ميناء يكون التوريد؟', 'اكتب اسم المدينة أو الميناء، مثل بورتسودان أو كسلا أو جدة.', 'يكفي اسم البلد إن لم تحدد المدينة بعد.'],
+  } : {
+    product: ['Which product do you need?', 'Write the product name as you know it, or describe what it is for.', 'Pick one of our products, or describe what you need and continue with the team.'],
+    quantity: ['Roughly how much do you need? In containers or tons.', (product ? 'Got ' + product + '. Only' : 'Only') + ' the number is left: how many containers or tons?', 'Pick the closest, or type a rough number.'],
+    destination: ['Which city or port should we supply to?', 'Write the city or port, for example Port Sudan, Kassala or Jeddah.', 'The country alone is enough if the city is not decided yet.'],
+  };
+  const options = wordings[field];
+  if (options) return options[Math.min(Math.max(attempt, 0), 2)];
   return (lang === 'ar' ? ar : en)[field];
+}
+// The next line of the chat: the next essential question (its next wording), or the summary.
+export function askNext(draft: ComposerDraft, lang: 'ar' | 'en'): {text: string; asked: ComposerDraft['asked']; lastAsked?: RequirementField; lastQuestion?: string} {
+  const field = chatNext(draft);
+  if (!field) {
+    const open = missingRequirementFields(draft.data).map(f => displayLabel(f, lang));
+    const text = lang === 'ar'
+      ? open.length ? 'نكمل بما لدينا. راجع الملخص؛ نحتاج ' + open.join(' و') + ' قبل الإرسال، ويمكنك كتابتها في أي وقت.' : 'هذا يكفي لنجهّز طلبك. راجع الملخص وأضف بيانات التواصل لإرساله إلى الفريق.'
+      : open.length ? 'We will continue with what we have. Review the summary; we need the ' + open.join(' and ') + ' before sending.' : 'That is enough to prepare your request. Review the summary and add your contact details to send it to the team.';
+    return {text, asked: draft.asked};
+  }
+  const n = draft.asked?.[field] || 0;
+  const text = requirementQuestion(field, lang, draft.feed, n, draft.data);
+  return {text, asked: {...draft.asked, [field]: n + 1}, lastAsked: field, lastQuestion: text};
+}
+// Only the keys that have a value, so a saved and restored draft stays the same object.
+function askState(next: ReturnType<typeof askNext>): Partial<ComposerDraft> {
+  return {...(next.asked ? {asked: next.asked} : {}), ...(next.lastAsked ? {lastAsked: next.lastAsked, lastQuestion: next.lastQuestion} : {})};
+}
+function displayLabel(field: RequirementField, lang: 'ar' | 'en') {
+  return (lang === 'ar' ? {product: 'المنتج', application: 'الاستخدام', quantity: 'الكمية', packing: 'التعبئة', destination: 'الوجهة', incoterm: 'شرط الشحن', payment: 'طريقة الدفع'} : {product: 'product', application: 'use', quantity: 'quantity', packing: 'packing', destination: 'destination', incoterm: 'trade term', payment: 'payment'})[field];
+}
+// A short confirmation of what this message added: «تمام، زولانا خبازو · 5 حاويات.»
+export function echoLine(before: RequirementData, after: RequirementData, lang: 'ar' | 'en') {
+  const parts = (['product', 'quantity', 'destination', 'packing', 'incoterm', 'payment'] as RequirementField[])
+    .filter(f => after[f] && after[f] !== before[f]).map(f => displayRequirementValue(f, after[f] || '', lang));
+  return parts.length ? (lang === 'ar' ? 'تمام، ' : 'Noted: ') + parts.join(' · ') + '. ' : '';
 }
 // Greetings, thanks and small talk get a short human answer and the current question.
 // They are never stored as a product or any other field.
@@ -133,57 +203,70 @@ export function answerRequirement(draft: ComposerDraft, text: string, lang: 'ar'
     const quantity = parsed.quantity || (directQuantity ? directQuantity.amount + ' ' + directQuantity.unit : draft.data.quantity);
     return {...draft, data: {...draft.data, quantity}, input: '', messages: [...draft.messages, {role: 'user' as const, text: answer}, {role: 'assistant' as const, text: lang === 'ar' ? 'إعادة الطلب تحتفظ بالتكوين المعتمد. يمكنك تعديل الكمية بوحدة ' + draft.reorder.unit + '؛ راجعها قبل إرسال الطلب. لاحتياج مختلف، ابدأ طلبًا جديدًا.' : 'Reorder preserves the approved configuration. You can change the quantity in ' + draft.reorder.unit + ' before sending. Start a new request for different requirements.'}].slice(-100)};
   }
+  const ar = lang === 'ar';
+  // Every reply ends with the next question (its next wording) or the summary line.
+  const reply = (state: ComposerDraft, lead: string): ComposerDraft => {
+    const next = askNext(state, lang);
+    return {...state, ...askState(next), input: '',
+      messages: [...draft.messages, {role: 'user' as const, text: answer}, {role: 'assistant' as const, text: (lead + next.text).trim()}].slice(-100)};
+  };
   const talk = smallTalk(answer);
-  if (talk) {
-    const missingNow = missingRequirementFields(draft.data);
-    const opener = lang === 'ar'
-      ? talk === 'salam' ? 'وعليكم السلام ورحمة الله، أهلًا بك في سبتليون. ' : talk === 'thanks' ? 'العفو، بكل سرور. ' : 'أهلًا بك في سبتليون، يسعدنا خدمتك. '
-      : talk === 'thanks' ? 'You are welcome. ' : 'Hello, welcome to Septlion. ';
-    const question = missingNow.length ? requirementQuestion(missingNow[0], lang, draft.feed)
-      : lang === 'ar' ? 'طلبك جاهز للمراجعة متى شئت.' : 'Your request is ready to review.';
-    return {...draft, input: '', messages: [...draft.messages, {role: 'user' as const, text: answer}, {role: 'assistant' as const, text: opener + question}].slice(-100)};
-  }
+  // A greeting or thanks is answered and never stored as a product or any other field.
+  if (talk) return reply(draft, ar ? talk === 'salam' ? 'وعليكم السلام ورحمة الله. ' : talk === 'thanks' ? 'العفو. ' : 'أهلًا بك. ' : talk === 'thanks' ? 'You are welcome. ' : 'Hello. ');
   const data: RequirementData = mergeRequirementInput(answer, draft.data);
+  const corrected = quantityCorrection(answer, draft.data.quantity);
+  if (corrected) {data.quantity = corrected; parsed.quantity = corrected;}
   // A trade term or payment named inside a question («ما الفرق بين CIF و FOB؟») is not a choice.
   if (looksLikeQuestion(answer)) for (const term of ['incoterm', 'payment'] as const) {
     if (parsed[term]) {if (draft.data[term]) data[term] = draft.data[term]; else delete data[term]; delete parsed[term];}
   }
-  const next = missingRequirementFields(draft.data)[0];
-  const asked = looksLikeQuestion(answer) && Object.keys(parsed).length === 0;
-  if (asked) {
-    const missingNow = missingRequirementFields(draft.data);
-    const holding = lang === 'ar' ? 'سؤال في محله. الأسعار والمواعيد وشروط الدفع تصلك في عرض سبتليون المكتوب بعد مراجعة طلبك.' : 'Good question. Prices, dates and payment terms come in Septlion\'s written offer after your request is reviewed.';
-    const follow = missingNow.length ? requirementQuestion(missingNow[0], lang, draft.feed) : lang === 'ar' ? 'طلبك جاهز للمراجعة متى شئت.' : 'Your request is ready to review.';
-    return {...draft, input: '', messages: [...draft.messages, {role: 'user' as const, text: answer}, {role: 'assistant' as const, text: holding + '\n\n' + follow}].slice(-100)};
+  const next = chatNext(draft);
+  if (looksLikeQuestion(answer) && Object.keys(parsed).length === 0) {
+    const holding = ar ? 'سؤال في محله. الأسعار والمواعيد وشروط الدفع تصلك في عرض سبتليون المكتوب بعد مراجعة طلبك.' : 'Good question. Prices, dates and payment terms come in Septlion\'s written offer after your request is reviewed.';
+    // The question already on screen stays as it was, so it is not shown twice in new words.
+    if (draft.lastQuestion && draft.lastAsked === next) return {...draft, input: '', messages: [...draft.messages, {role: 'user' as const, text: answer}, {role: 'assistant' as const, text: holding + '\n\n' + draft.lastQuestion}].slice(-100)};
+    return reply(draft, holding + '\n\n');
   }
-  // Strict: unclear words are never stored. The same question is asked again.
+  const unknown = (draft.unknown || []).filter(f => !data[f]);
+  // «ما أدري»: the field is left open; that question is not asked again.
+  if (next && !parsed[next] && isUnknownAnswer(answer)) {
+    return reply({...draft, data, unknown: [...unknown, next]}, ar ? 'لا بأس، نتركها الآن. ' : 'No problem, we can leave it for now. ');
+  }
+  // An unclear answer gets the next wording of the same question; after the third try the
+  // field is left for the team instead of asking again.
   if (next && !parsed[next] && Object.keys(parsed).length === 0 && !clearAnswer(next, answer)) {
-    const again = (lang === 'ar' ? 'لم أفهم قصدك تمامًا. ' : 'Sorry, I did not quite understand. ') + requirementQuestion(next, lang, draft.feed);
-    return {...draft, input: '', messages: [...draft.messages, {role: 'user' as const, text: answer}, {role: 'assistant' as const, text: again}].slice(-100)};
+    if ((draft.asked?.[next] || 0) >= 3) return reply({...draft, data, unknown: [...unknown, next]}, ar ? 'لا بأس، نكمل وتحددها مع الفريق. ' : 'No problem, the team will settle it with you. ');
+    return reply({...draft, data}, (draft.asked?.[next] || 0) === 0 ? (ar ? 'لم يتضح لي المقصود. ' : 'That was not clear to me. ') : '');
   }
-  if (next && !parsed[next] && Object.keys(parsed).length === 0) {
-    data[next] = next === 'payment' && /ناقش|تحدد|تُحدد|أخرى|اخرى|other|discuss/i.test(answer) ? 'OTHER'
-      : next === 'packing' && /لا أعرف|لا اعرف|غير متأكد|not sure|تُحدد|تحدد|نحدد|agree with/i.test(answer) ? (lang === 'ar' ? 'نحددها معك' : 'Agree with Septlion') : answer;
-  }
-  const missing = missingRequirementFields(data);
-  const reply = missing.length ? requirementQuestion(missing[0], lang, draft.feed)
-    : lang === 'ar' ? 'اكتملت الأساسيات. بقي أن تخبرنا أين نرسل لك العرض.' : 'The essentials are complete. Tell us where to send your offer.';
-  const salam = lang === 'ar' && /^\s*(?:ال)?سلام عليكم/.test(answer) ? 'وعليكم السلام. ' : '';
-  return {...draft, data, input: '', messages: [...draft.messages, {role: 'user' as const, text: answer}, {role: 'assistant' as const, text: salam + reply}].slice(-100)};
+  if (next && !parsed[next] && Object.keys(parsed).length === 0) data[next] = answer;
+  // The use of a bakery flour is known from its name («خبازو»), so it is not asked.
+  if (!data.application && /خبازو|مخابز|bakery/i.test((data.product || '') + ' ' + answer) && /flour|دقيق|طحين|خبازو/i.test((data.product || '') + ' ' + answer)) data.application = 'Bakery';
+  const salam = ar && /^\s*(?:ال)?سلام عليكم/.test(answer) ? 'وعليكم السلام. ' : '';
+  return reply({...draft, data, unknown: unknown.filter(f => !data[f])}, salam + echoLine(draft.data, data, lang));
 }
 export function requirementPayload(draft: ComposerDraft): Record<string, unknown> {
-  if (missingRequirementFields(draft.data).length) throw new Error('أكمل المعلومات الأساسية وراجع الكمية ووحدتها.');
+  if (missingRequirementFields(draft.data).length) throw new Error('أكمل المنتج والكمية والوجهة قبل الإرسال.');
   const quantity = quantityDetails(draft.data.quantity)!;
+  // The server still needs a trade term and a payment value. What the buyer did not choose is sent
+  // as a placeholder and marked «not decided» in the facts and the notes, never as their choice.
+  const incoterm = ['CIF', 'CFR', 'FOB'].includes(draft.data.incoterm || '') ? draft.data.incoterm! : '';
+  const payment = ['L/C', 'T/T', 'OTHER'].includes(draft.data.payment || '') ? draft.data.payment! : '';
+  const fieldStatus = {incoterm: incoterm ? 'BUYER' : 'NOT_DECIDED', payment: payment === 'OTHER' ? 'TO_DISCUSS' : payment ? 'BUYER' : 'NOT_DECIDED',
+    packing: draft.data.packing ? 'BUYER' : 'NOT_DECIDED', containerSize: draft.containerSize && draft.containerSize !== 'unknown' ? 'BUYER' : 'NOT_DECIDED',
+    application: draft.data.application ? 'BUYER_OR_PRODUCT_NAME' : 'NOT_DECIDED'};
+  const openNotes = [...(!incoterm ? ['شرط الشحن: لم يحدده المشتري (قيمة CIF في الطلب مؤقتة لأن النظام يتطلب قيمة).'] : []),
+    ...(!payment ? ['طريقة الدفع: لم يحددها المشتري.'] : []), ...(draft.containerSize === '20' || draft.containerSize === '40' ? ['حجم الحاوية: ' + draft.containerSize + ' قدم.'] : [])];
+  const notes = [draft.notes.trim(), ...openNotes].filter(Boolean).join('\n');
   const originalDestination = draft.feed?.destination;
   return {
     ...draft.data, idempotencyKey: draft.id, quantity: quantity.amount + ' ' + quantity.unit, unit: quantity.unit,
     containerCount: quantity.unit === 'FCL' ? quantity.amount : null,
-    paymentPreference: draft.data.payment,
+    incoterm: incoterm || 'CIF', payment: payment || 'OTHER', paymentPreference: payment || 'OTHER',
     ...(originalDestination && draft.data.destination === (originalDestination.port || originalDestination.country) ? {deliveryCountry: originalDestination.country, ...(originalDestination.code ? {destinationCode: originalDestination.code} : {})} : {}),
     ...(draft.feed?.catalogProductId?{catalogProductId:draft.feed.catalogProductId,variants:draft.feed.variants?.length===1?[{...draft.feed.variants[0],containers:quantity.amount}]:draft.feed.variants}:{}),
     source: draft.feed ? 'PRODUCT_FEED' : 'AI_COMPOSER',
     sourceContext: draft.feed ? {...draft.feed, reviewedRequirement: draft.data} : {path: 'require'},
-    knownFacts: {...draft.data, ...(draft.feed?.catalogProductId?{catalogProductId:draft.feed.catalogProductId,variants:draft.feed.variants?.length===1?[{...draft.feed.variants[0],containers:quantity.amount}]:draft.feed.variants}:{}), ...(draft.supplyPlan ? {supplyPlan: normalizeSupplyPlan(draft.supplyPlan, quantity)} : {}), notes: draft.notes.trim(), conversation: draft.messages.filter(x => x.role === 'user').map(x => x.text)},
+    knownFacts: {...draft.data, ...(draft.feed?.catalogProductId?{catalogProductId:draft.feed.catalogProductId,variants:draft.feed.variants?.length===1?[{...draft.feed.variants[0],containers:quantity.amount}]:draft.feed.variants}:{}), ...(draft.supplyPlan ? {supplyPlan: normalizeSupplyPlan(draft.supplyPlan, quantity)} : {}), fieldStatus, notDecided: draft.unknown || [], ...(draft.containerSize ? {containerSize: draft.containerSize} : {}), notes, conversation: draft.messages.filter(x => x.role === 'user').map(x => x.text)},
   };
 }
 export function restoreComposerDraft(raw: string | null, ownerId?: string): ComposerDraft | null {
@@ -197,7 +280,11 @@ export function restoreComposerDraft(raw: string | null, ownerId?: string): Comp
       input: typeof draft.input === 'string' ? draft.input.slice(0,4000) : '', notes: typeof draft.notes === 'string' ? draft.notes.slice(0,8000) : '',
       ...(typeof draft.reorder?.transactionId === 'string' && typeof draft.reorder.unit === 'string' ? {reorder: {transactionId: draft.reorder.transactionId, unit: draft.reorder.unit, testOnly: Boolean(draft.reorder.testOnly)}} : {}),
       ...(draft.supplyPlan?.version === 1 && Array.isArray(draft.supplyPlan.batches) && draft.supplyPlan.batches.length >= 2 && draft.supplyPlan.batches.length <= 24 && draft.supplyPlan.batches.every((b: any) => b && typeof b.quantity === 'number' && typeof b.unit === 'string' && typeof b.plannedDate === 'string' && typeof b.notes === 'string') && typeof draft.supplyPlan.terms === 'string' && draft.supplyPlan.automaticPurchaseOrders === false ? {supplyPlan: draft.supplyPlan} : {}),
-      ...(typeof draft.savedRequirementId === 'string' ? {savedRequirementId: draft.savedRequirementId} : {})};
+      ...(typeof draft.savedRequirementId === 'string' ? {savedRequirementId: draft.savedRequirementId} : {}),
+      ...(Array.isArray(draft.unknown) ? {unknown: draft.unknown.filter((f: unknown): f is RequirementField => (requirementFields as readonly unknown[]).includes(f))} : {}),
+      ...(draft.asked && typeof draft.asked === 'object' ? {asked: Object.fromEntries(Object.entries(draft.asked).filter(([k, v]) => (requirementFields as readonly string[]).includes(k) && Number.isInteger(v) && (v as number) >= 0 && (v as number) < 100)) as ComposerDraft['asked']} : {}),
+      ...((requirementFields as readonly unknown[]).includes(draft.lastAsked) && typeof draft.lastQuestion === 'string' ? {lastAsked: draft.lastAsked, lastQuestion: draft.lastQuestion.slice(0, 400)} : {}),
+      ...(['20', '40', 'unknown'].includes(draft.containerSize) ? {containerSize: draft.containerSize} : {})};
   } catch { return null; }
 }
 
@@ -224,7 +311,7 @@ const coreFields: RequirementField[] = ['product', 'quantity', 'destination'];
 export function needsGuidance(draft: ComposerDraft) {
   return !draft.reorder && coreFields.some(field => !draft.data[field]);
 }
-export function applyGuidance(draft: ComposerDraft, fields: unknown, lang: 'ar' | 'en', submitted = '', aiReply = '', intent = 'request', changedByBuyer: readonly string[] = []): ComposerDraft {
+export function applyGuidance(draft: ComposerDraft, fields: unknown, lang: 'ar' | 'en', submitted = '', aiReply = '', intent = 'request', changedByBuyer: readonly string[] = [], answering?: RequirementField): ComposerDraft {
   if (!fields || typeof fields !== 'object' || Array.isArray(fields) || draft.reorder || draft.savedRequirementId) return draft;
   const given = fields as Record<string, unknown>;
   const known = (field: string) => {
@@ -250,15 +337,22 @@ export function applyGuidance(draft: ComposerDraft, fields: unknown, lang: 'ar' 
       : parsed[field];
     if (next && next !== data[field]) {data[field] = next; changed = true;}
   }
+  // The field the buyer was answering, when the reader marked it as not decided («غير محدد»), is
+  // left open instead of being asked again.
+  let unknown = (draft.unknown || []).filter(f => !data[f]);
+  const said0 = answering && typeof given[answering] === 'string' ? (given[answering] as string).trim() : '';
+  if (answering && !data[answering] && said0 && !known(answering) && !unknown.includes(answering)) {unknown = [...unknown, answering]; changed = true;}
   const answer = aiReply.replace(/[ \t]+/g, ' ').trim().slice(0, 600);
   if (!changed && !answer) return draft;
-  const missing = missingRequirementFields(data);
-  const question = missing.length ? requirementQuestion(missing[0], lang, draft.feed)
-    : lang === 'ar' ? 'اكتملت الأساسيات. بقي أن تخبرنا أين نرسل لك العرض.' : 'The essentials are complete. Tell us where to send your offer.';
+  // The question on screen stays word for word when it is still the right one; a new field gets its
+  // own question, counted so a later re-ask uses another wording.
+  const state = {...draft, data, unknown};
+  const nextField = chatNext(state);
+  const next = nextField && nextField === draft.lastAsked && draft.lastQuestion ? {text: draft.lastQuestion, asked: draft.asked, lastAsked: draft.lastAsked, lastQuestion: draft.lastQuestion} : askNext(state, lang);
   // The AI answers in its own words; the app always asks the next question, so the question and
   // the answer options always match. A question the AI added itself is dropped.
   const said = answer.split(/(?<=[.!؟?])\s+/).filter(x => !/[?؟]\s*$/.test(x)).join(' ').trim();
-  return {...draft, data, messages: [...draft.messages.slice(0, -1), {role: 'assistant' as const, text: said ? said + '\n\n' + question : question}]};
+  return {...state, ...askState(next), messages: [...draft.messages.slice(0, -1), {role: 'assistant' as const, text: said ? said + '\n\n' + next.text : next.text}]};
 }
 
 // A question (ends with ? or starts with a question word) is never kept as a field value.

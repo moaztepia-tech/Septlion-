@@ -9,6 +9,7 @@ async function moduleUrl(name,imports={}) {
  return 'data:text/javascript;base64,'+Buffer.from(js).toString('base64');
 }
 const inputUrl=await moduleUrl('requirement-input');
+const input=await import(inputUrl);
 const supplyUrl=await moduleUrl('supply-plan');
 const draft=await import(await moduleUrl('composer-draft',{'./requirement-input':inputUrl,'./supply-plan':supplyUrl}));
 const contact=await import(await moduleUrl('buyer-contact'));
@@ -32,9 +33,9 @@ test('the Composer visit and scheduled deliveries survive review and authenticat
  assert.equal(draft.restoreComposerDraft(JSON.stringify({...d,composerVisited:'yes'}),'buyer-1').composerVisited,undefined);
 });
 
-test('Feed preserves all selected details and asks only for the pack choice',()=>{
+test('Feed preserves all selected details and needs nothing more to send',()=>{
  const result=draft.draftFromFeed(feed,'fixture');
- assert.deepEqual(draft.missingRequirementFields(result.data),['packing']);
+ assert.deepEqual(draft.missingRequirementFields(result.data),[]);
  assert.equal(result.data.product,'Bakery Flour');assert.equal(result.data.application,'Bakery');
  assert.equal(result.data.quantity,'5 FCL');assert.equal(result.data.destination,'Dar es Salaam');
  assert.match(draft.requirementQuestion('packing','ar',feed),/50 كجم · 25 كجم/);
@@ -51,14 +52,15 @@ test('edited Feed fields, tonnage and payment are the authoritative saved payloa
 test('existing structured details are never re-asked or replaced by an unrelated answer',()=>{
  let d=draft.draftFromFeed(feed,'fixture');
  d=draft.answerRequirement(d,'الوجهة غانا','ar');
- assert.deepEqual(draft.missingRequirementFields(d.data),['packing']);
+ assert.deepEqual(draft.missingRequirementFields(d.data),[]);
  assert.equal(d.data.packing,undefined);assert.equal(d.data.destination,'غانا');
  d=draft.answerRequirement(d,'50 كجم','ar');
- assert.deepEqual(draft.missingRequirementFields(d.data),[]);
+ assert.equal(d.data.packing,'50kg');assert.equal(d.data.destination,'غانا');
 });
-test('unknown packing remains an explicit agreement task rather than an invented pack',()=>{
+test('a pack the buyer did not choose is sent as not decided, never invented',()=>{
  const d=draft.answerRequirement(draft.draftFromFeed(feed,'fixture'),'لا أعرف','ar');
- assert.equal(d.data.packing,'نحددها معك');assert.doesNotMatch(d.data.packing,/50/);
+ assert.equal(d.data.packing,undefined);
+ const facts=draft.requirementPayload(d).knownFacts;assert.equal(facts.fieldStatus.packing,'NOT_DECIDED');
 });
 test('reload and authentication handoff preserve edits, notes, input and conversation',()=>{
  const d={...draft.answerRequirement(complete(),'الكمية ٨ حاويات','ar'),input:'An unsent note',notes:'Buyer notes',ownerId:'buyer-1'};
@@ -167,14 +169,14 @@ test('greetings and small talk get a friendly answer and are never stored as a f
  for(const text of ['السلام عليكم','مرحبا كيف حالك؟','هلا والله','صباح الخير يا أستاذ','Hi, how are you?','شكرا','تمام']){
   const d=draft.answerRequirement(draft.emptyComposerDraft('home'),text,'ar');
   assert.deepEqual(d.data,{},text);
-  assert.match(d.messages.at(-1).text,/المنتج/,text);
+  assert.match(d.messages.at(-1).text,/منتج/,text);
  }
  assert.match(draft.answerRequirement(draft.emptyComposerDraft('home'),'السلام عليكم ورحمة الله','ar').messages.at(-1).text,/^وعليكم السلام/);
  const mixed=draft.answerRequirement(draft.emptyComposerDraft('home'),'السلام عليكم، أحتاج 5 حاويات دقيق مخابز إلى كوتونو','ar');
  assert.equal(mixed.data.destination,'كوتونو');assert.match(mixed.messages.at(-1).text,/^وعليكم السلام\. /);
  assert.equal(draft.smallTalk('دار السلام'),null);
  // Strict: unclear words are never stored as the product or any other field.
- for (const junk of ['كسبشس','ضصثق','asdfgh','هههه','خلاص','ايوه']) {const j=draft.answerRequirement(draft.emptyComposerDraft('junk'),junk,'ar');assert.equal(j.data.product,undefined,junk);assert.match(j.messages.at(-1).text,/لم أفهم/);}
+ for (const junk of ['كسبشس','ضصثق','asdfgh','هههه','خلاص','ايوه']) {const j=draft.answerRequirement(draft.emptyComposerDraft('junk'),junk,'ar');assert.equal(j.data.product,undefined,junk);assert.match(j.messages.at(-1).text,/لم يتضح لي/);}
  const q=draft.answerRequirement({...draft.emptyComposerDraft('q'),data:{product:'سكر'}},'كثير','ar');assert.equal(q.data.quantity,undefined);
  assert.equal(draft.answerRequirement(draft.emptyComposerDraft('ok'),'بن','ar').data.product,'بن');
  assert.equal(draft.smallTalk('سلام عليكم عندي طلب'),'salam'); assert.equal(draft.smallTalk('السلام'),'salam');
@@ -188,17 +190,17 @@ test('AI guidance may replace a field that only holds the buyer whole sentence',
 test('questions are answered, never stored, and the AI reply leads the next question',()=>{
  const start=draft.emptyComposerDraft('home');
  const q=draft.answerRequirement(start,'كم سعر الطن عندكم؟','ar');
- assert.deepEqual(q.data,{});assert.match(q.messages.at(-1).text,/عرض سبتليون المكتوب/);assert.match(q.messages.at(-1).text,/المنتج/);
+ assert.deepEqual(q.data,{});assert.match(q.messages.at(-1).text,/عرض سبتليون المكتوب/);assert.match(q.messages.at(-1).text,/منتج/);
  assert.equal(draft.needsAI(start,q,'كم سعر الطن عندكم؟'),true);
  const g=draft.applyGuidance(q,{product:'',quantity:'',destination:'',packing:'',incoterm:'',payment:''},'ar','كم سعر الطن عندكم؟','السعر يصلك في العرض المكتوب.','question');
- assert.match(g.messages.at(-1).text,/^السعر يصلك في العرض المكتوب\.\n\nما المنتج/);
+ assert.match(g.messages.at(-1).text,/^السعر يصلك في العرض المكتوب\.\n\nأي منتج تحتاج؟$/);
  assert.equal(draft.needsAI(start,draft.answerRequirement(start,'السلام عليكم','ar'),'السلام عليكم'),false);
 });
-test('a complaint kept as a field by the local fallback is removed when the AI says it is not a request',()=>{
+test('a complaint is never kept as a field, and the AI reply leads',()=>{
  const base={...draft.emptyComposerDraft('home'),data:{product:'Wheat Flour',quantity:'5 FCL',destination:'كوتونو'}};
  const text='انتم بطيئين جدا في الرد';
  const d=draft.answerRequirement(base,text,'ar');
- const field=Object.keys(d.data).find(k=>d.data[k]===text);assert.ok(field);
+ assert.equal(Object.values(d.data).includes(text),false);
  const g=draft.applyGuidance(d,{product:'',quantity:'',destination:'',packing:'',incoterm:'',payment:''},'ar',text,'نعتذر عن التأخير، سنهتم بطلبك.','other');
  assert.equal(Object.values(g.data).includes(text),false);assert.match(g.messages.at(-1).text,/^نعتذر/);
 });
@@ -207,7 +209,7 @@ test('a correction the AI marks as changed replaces the earlier value; the app a
  const d=draft.answerRequirement(base,'لا خليها 10 حاويات وإلى لومي','ar');
  const g=draft.applyGuidance(d,{product:'Wheat Flour',quantity:'10 حاويات',destination:'لومي',packing:'',incoterm:'',payment:''},'ar','لا خليها 10 حاويات وإلى لومي','تمام، 10 حاويات إلى لومي. ما حجم التعبئة؟','request',['quantity','destination']);
  assert.equal(g.data.quantity,'10 FCL');assert.equal(g.data.destination,'لومي');
- assert.equal(g.messages.at(-1).text,'تمام، 10 حاويات إلى لومي.\n\n'+draft.requirementQuestion(draft.missingRequirementFields(g.data)[0],'ar'));
+ assert.equal(g.messages.at(-1).text,'تمام، 10 حاويات إلى لومي.\n\nهذا يكفي لنجهّز طلبك. راجع الملخص وأضف بيانات التواصل لإرساله إلى الفريق.');
  const same=draft.applyGuidance(d,{product:'دقيق',quantity:'',destination:'',packing:'',incoterm:'',payment:''},'ar','x','', 'request',[]);
  assert.equal(same.data.product,'Wheat Flour');
  assert.deepEqual(Object.keys(draft.aiContext(base)),['fields','history']);
@@ -216,4 +218,53 @@ test('a trade term named inside a question is not taken as the choice',()=>{
  const d=draft.answerRequirement({...draft.emptyComposerDraft('home'),data:{product:'Wheat Flour',destination:'جيبوتي'}},'حوالي 10 حاويات، بس ايش الفرق بين CIF و FOB؟','ar');
  assert.equal(d.data.quantity,'10 FCL');assert.equal(d.data.incoterm,undefined);
  assert.equal(draft.answerRequirement(d,'CIF','ar').data.incoterm,'CIF');
+});
+
+// Chat rules (3 December 2026): three essentials, «ما أدري» accepted, no question repeated word for word.
+test('Ahmed\'s chat: no loop, «ما أدري» accepted, the request is ready after the three essentials',()=>{
+ let d=draft.emptyComposerDraft('ahmed');const said=[];
+ for(const text of ['السلام عليكم ابغى دقيق خبازو','كثير','5 حاويات','ما ادري']){d=draft.answerRequirement(d,text,'ar');said.push(d.messages.at(-1).text);}
+ assert.equal(d.data.application,'Bakery');assert.equal(d.data.quantity,'5 FCL');assert.deepEqual(d.unknown,['destination']);
+ assert.match(said[0],/^وعليكم السلام/);assert.match(said[1],/بقي الرقم فقط/);assert.match(said[2],/^تمام، 5 حاويات\. إلى أي مدينة أو ميناء/);
+ assert.match(said[3],/^لا بأس، نتركها الآن\. نكمل بما لدينا/);
+ // Every question was different from the one before it.
+ for(let i=1;i<said.length;i++)assert.notEqual(said[i],said[i-1]);
+ d=draft.answerRequirement(d,'بورتسودان','ar');
+ assert.equal(d.data.destination,'بورتسودان');assert.deepEqual(d.unknown,[]);assert.deepEqual(draft.missingRequirementFields(d.data),[]);
+ assert.match(d.messages.at(-1).text,/هذا يكفي لنجهّز طلبك/);
+});
+test('an unclear answer gets another wording, then options, then is left for the team',()=>{
+ let d={...draft.emptyComposerDraft('q'),data:{product:'Sugar'}};
+ d=draft.answerRequirement(d,'السكر','ar');const first=d.messages.at(-1).text;
+ d=draft.answerRequirement(d,'كثير','ar');const second=d.messages.at(-1).text;
+ d=draft.answerRequirement(d,'والله كثير','ar');const third=d.messages.at(-1).text;
+ assert.notEqual(first,second);assert.notEqual(second,third);assert.match(third,/اختر الأقرب/);
+ d=draft.answerRequirement(d,'كثيير','ar');assert.ok(d.unknown.includes('quantity'));assert.match(d.messages.at(-1).text,/مع الفريق/);
+});
+test('the local reader understands Kassala, a single container and number words',()=>{
+ for(const [text,field,value] of [['كسلا','destination','كسلا'],['الى كسلا','destination','كسلا'],['حاوية','quantity','1 FCL'],['حاويه وحده','quantity','1 FCL'],['ألف طن','quantity','1000 MT'],['خمسمائة طن','quantity','500 MT'],['حاويتين','quantity','2 FCL']])
+  assert.equal(input.extractRequirement(text)[field],value,text);
+ for(const text of ['ما أدري','مادري','لا اعرف','مش متأكد','بعدين','حسب العرض','ما ادري والله'.replace(' والله','')])assert.equal(draft.isUnknownAnswer(text),true,text);
+ for(const text of ['5 حاويات','بورتسودان','دقيق'])assert.equal(draft.isUnknownAnswer(text),false,text);
+});
+test('«خليها 200 بدل 100» changes the quantity and keeps its unit',()=>{
+ const base={...draft.emptyComposerDraft('fix'),data:{product:'Sugar',quantity:'100 MT',destination:'جدة'}};
+ assert.equal(draft.answerRequirement(base,'خليها 200 بدل 100','ar').data.quantity,'200 MT');
+ assert.equal(draft.answerRequirement({...base,data:{...base.data,quantity:'5 FCL'}},'خليها 8','ar').data.quantity,'8 FCL');
+});
+test('the field the AI marks as not decided is left open, not asked again',()=>{
+ let d={...draft.emptyComposerDraft('ai'),data:{product:'Wheat Flour'}};
+ d=draft.answerRequirement(d,'كم','ar');
+ const before={...d};const answered=draft.answerRequirement(before,'والله ما ندري للحين','ar');
+ const g=draft.applyGuidance(answered,{product:'Wheat Flour',quantity:'غير محدد',destination:''},'ar','والله ما ندري للحين','ولا يهمك.','request',[],'quantity');
+ assert.ok(g.unknown.includes('quantity'));assert.match(g.messages.at(-1).text,/^ولا يهمك\.\n\nإلى أي مدينة أو ميناء/);
+});
+test('a trade term and payment the buyer did not choose are sent as not decided',()=>{
+ const d={...draft.emptyComposerDraft('terms'),data:{product:'Sugar',quantity:'2 FCL',destination:'كسلا'},unknown:[]};
+ const p=draft.requirementPayload(d);
+ assert.equal(p.incoterm,'CIF');assert.equal(p.paymentPreference,'OTHER');
+ assert.equal(p.knownFacts.fieldStatus.incoterm,'NOT_DECIDED');assert.equal(p.knownFacts.fieldStatus.payment,'NOT_DECIDED');
+ assert.match(p.knownFacts.notes,/شرط الشحن: لم يحدده المشتري/);
+ const chosen=draft.requirementPayload({...d,data:{...d.data,incoterm:'FOB',payment:'T/T'}});
+ assert.equal(chosen.incoterm,'FOB');assert.equal(chosen.knownFacts.fieldStatus.incoterm,'BUYER');assert.doesNotMatch(chosen.knownFacts.notes,/شرط الشحن/);
 });
