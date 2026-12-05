@@ -47,7 +47,7 @@ test('edited Feed fields, tonnage and payment are the authoritative saved payloa
  assert.equal(payload.destination,'Tema');assert.equal(payload.packing,'25kg');assert.equal(payload.paymentPreference,'T/T');
  assert.equal(payload.deliveryCountry,undefined);assert.equal(payload.destinationCode,undefined);
  assert.equal(payload.sourceContext.destination.port,'Dar es Salaam');assert.equal(payload.sourceContext.reviewedRequirement.destination,'Tema');
- assert.equal(payload.knownFacts.notes,'Specific quality requirement');
+ assert.match(payload.knownFacts.notes,/^Specific quality requirement\n/);
 });
 test('existing structured details are never re-asked or replaced by an unrelated answer',()=>{
  let d=draft.draftFromFeed(feed,'fixture');
@@ -60,7 +60,7 @@ test('existing structured details are never re-asked or replaced by an unrelated
 test('a pack the buyer did not choose is sent as not decided, never invented',()=>{
  const d=draft.answerRequirement(draft.draftFromFeed(feed,'fixture'),'لا أعرف','ar');
  assert.equal(d.data.packing,undefined);
- const facts=draft.requirementPayload(d).knownFacts;assert.equal(facts.fieldStatus.packing,'NOT_DECIDED');
+ const facts=draft.requirementPayload(d).knownFacts;assert.equal(facts.fieldStatus.packing,'TEAM_ASSUMES');assert.match(facts.notes,/يحدده الفريق في العرض \(افتراض قابل للتعديل، ليس اختيار المشتري\): العبوة المعتادة/);
 });
 test('reload and authentication handoff preserve edits, notes, input and conversation',()=>{
  const d={...draft.answerRequirement(complete(),'الكمية ٨ حاويات','ar'),input:'An unsent note',notes:'Buyer notes',ownerId:'buyer-1'};
@@ -209,7 +209,7 @@ test('a correction the AI marks as changed replaces the earlier value; the app a
  const d=draft.answerRequirement(base,'لا خليها 10 حاويات وإلى لومي','ar');
  const g=draft.applyGuidance(d,{product:'Wheat Flour',quantity:'10 حاويات',destination:'لومي',packing:'',incoterm:'',payment:''},'ar','لا خليها 10 حاويات وإلى لومي','تمام، 10 حاويات إلى لومي. ما حجم التعبئة؟','request',['quantity','destination']);
  assert.equal(g.data.quantity,'10 FCL');assert.equal(g.data.destination,'لومي');
- assert.equal(g.messages.at(-1).text,'تمام، 10 حاويات إلى لومي.\n\nهذا يكفي لنجهّز طلبك. راجع الملخص وأضف بيانات التواصل لإرساله إلى الفريق.');
+ assert.equal(g.messages.at(-1).text,'تمام، 10 حاويات إلى لومي.\n\nسؤال أخير يحدد السعر: تريده شاملًا الشحن إلى لومي (CIF)، أم عند ميناء التحميل (FOB)؟');
  const same=draft.applyGuidance(d,{product:'دقيق',quantity:'',destination:'',packing:'',incoterm:'',payment:''},'ar','x','', 'request',[]);
  assert.equal(same.data.product,'Wheat Flour');
  assert.deepEqual(Object.keys(draft.aiContext(base)),['fields','history']);
@@ -221,17 +221,27 @@ test('a trade term named inside a question is not taken as the choice',()=>{
 });
 
 // Chat rules (3 December 2026): three essentials, «ما أدري» accepted, no question repeated word for word.
-test('Ahmed\'s chat: no loop, «ما أدري» accepted, the request is ready after the three essentials',()=>{
+test('Ahmed\'s chat: no loop, «ما أدري» gets help for the destination, then the trade term is asked once',()=>{
  let d=draft.emptyComposerDraft('ahmed');const said=[];
  for(const text of ['السلام عليكم ابغى دقيق خبازو','كثير','5 حاويات','ما ادري']){d=draft.answerRequirement(d,text,'ar');said.push(d.messages.at(-1).text);}
- assert.equal(d.data.application,'Bakery');assert.equal(d.data.quantity,'5 FCL');assert.deepEqual(d.unknown,['destination']);
+ assert.equal(d.data.application,'Bakery');assert.equal(d.data.quantity,'5 FCL');assert.deepEqual(d.unknown,[]);
  assert.match(said[0],/^وعليكم السلام/);assert.match(said[1],/بقي الرقم فقط/);assert.match(said[2],/^تمام، 5 حاويات\. إلى أي مدينة أو ميناء/);
- assert.match(said[3],/^لا بأس، نتركها الآن\. نكمل بما لدينا/);
+ // The destination is needed for a price: the first «ما أدري» gets help, not a skip.
+ assert.equal(said[3],'لا بأس. يكفي اسم البلد، مثل السودان أو السعودية.');
  // Every question was different from the one before it.
  for(let i=1;i<said.length;i++)assert.notEqual(said[i],said[i-1]);
  d=draft.answerRequirement(d,'بورتسودان','ar');
  assert.equal(d.data.destination,'بورتسودان');assert.deepEqual(d.unknown,[]);assert.deepEqual(draft.missingRequirementFields(d.data),[]);
- assert.match(d.messages.at(-1).text,/هذا يكفي لنجهّز طلبك/);
+ assert.match(d.messages.at(-1).text,/^تمام، بورتسودان\. سؤال أخير يحدد السعر: تريده شاملًا الشحن إلى بورتسودان \(CIF\)، أم عند ميناء التحميل \(FOB\)؟$/);
+ assert.equal(draft.chatNext(d),'incoterm');
+ assert.match(draft.answerRequirement({...d,asked:{},data:{...d.data,destination:undefined}},'كسلا','ar').messages.at(-1).text,/إلى ميناء بورتسودان \(CIF\)/);
+ const both=draft.answerRequirement(d,'سعّروا لي الاثنين','ar');
+ assert.equal(both.data.incoterm,undefined);assert.deepEqual(both.unknown,['incoterm']);assert.equal(draft.chatNext(both),undefined);
+ assert.match(both.messages.at(-1).text,/^تمام، نسعّر لك الاثنين\. هذا يكفي لنجهّز طلبك/);
+ const cif=draft.answerRequirement(d,'CIF','ar');assert.equal(cif.data.incoterm,'CIF');assert.match(cif.messages.at(-1).text,/هذا يكفي لنجهّز طلبك/);
+ // A second «ما أدري» about the destination leaves it open, and the request cannot be sent without it.
+ let open=draft.answerRequirement(draft.answerRequirement({...draft.emptyComposerDraft('x'),data:{product:'Sugar',quantity:'2 FCL'}},'ما ادري','ar'),'ما ادري','ar');
+ assert.ok(open.unknown.includes('destination'));assert.throws(()=>draft.requirementPayload(open),/الوجهة/);
 });
 test('an unclear answer gets another wording, then options, then is left for the team',()=>{
  let d={...draft.emptyComposerDraft('q'),data:{product:'Sugar'}};
@@ -263,8 +273,8 @@ test('a trade term and payment the buyer did not choose are sent as not decided'
  const d={...draft.emptyComposerDraft('terms'),data:{product:'Sugar',quantity:'2 FCL',destination:'كسلا'},unknown:[]};
  const p=draft.requirementPayload(d);
  assert.equal(p.incoterm,'CIF');assert.equal(p.paymentPreference,'OTHER');
- assert.equal(p.knownFacts.fieldStatus.incoterm,'NOT_DECIDED');assert.equal(p.knownFacts.fieldStatus.payment,'NOT_DECIDED');
- assert.match(p.knownFacts.notes,/شرط الشحن: لم يحدده المشتري/);
+ assert.equal(p.knownFacts.fieldStatus.incoterm,'QUOTE_CIF_AND_FOB');assert.equal(p.knownFacts.fieldStatus.payment,'TEAM_ASSUMES');
+ assert.match(p.knownFacts.notes,/شرط الشحن: لم يحدده المشتري؛ سعّروا CIF وFOB/);assert.match(p.knownFacts.notes,/تحويل بنكي/);
  const chosen=draft.requirementPayload({...d,data:{...d.data,incoterm:'FOB',payment:'T/T'}});
  assert.equal(chosen.incoterm,'FOB');assert.equal(chosen.knownFacts.fieldStatus.incoterm,'BUYER');assert.doesNotMatch(chosen.knownFacts.notes,/شرط الشحن/);
 });

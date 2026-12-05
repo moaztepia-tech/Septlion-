@@ -91,9 +91,13 @@ export const chatFields: RequirementField[] = ['product', 'quantity', 'destinati
 export function missingRequirementFields(data: RequirementData): RequirementField[] {
   return chatFields.filter(key => key === 'quantity' ? !quantityDetails(data.quantity) : !data[key]?.trim());
 }
-// The question the chat asks next: the first essential that is neither known nor left open.
+// The question the chat asks next: the first essential that is neither known nor left open, then
+// the trade term once, because CIF and FOB change the price. A trade term left open means the
+// team quotes both CIF and FOB.
 export function chatNext(draft: Pick<ComposerDraft, 'data' | 'unknown'>): RequirementField | undefined {
-  return missingRequirementFields(draft.data).find(field => !draft.unknown?.includes(field));
+  const core = missingRequirementFields(draft.data).find(field => !draft.unknown?.includes(field));
+  if (core || missingRequirementFields(draft.data).length) return core;
+  return !draft.data.incoterm && !draft.unknown?.includes('incoterm') ? 'incoterm' : undefined;
 }
 const unknownAnswer = /^(?:و?(?:الله )?(?:ما ادري|مادري|ما بدري|ما اعرف|ماعرف|ما عرف|لا ادري|لا اعرف|مش عارف|معرفش|مش متاكد|مو متاكد|غير متاكد|ما متاكد|لسه ما حددت|لسا ما حددت|ما حددت|بعدين|لاحقا|حسب العرض|على حسب العرض|نحددها لاحقا|نحددها معكم|نحددها معك|نحدده لاحقا|تحدد في العرض|يحدد في العرض|اتركها للعرض|not sure|i dont know|i don't know|dont know|don't know|later|tbd))(?: بعد| الحين| الان| حاليا)?[\s.!،,]*$/i;
 // «ما أدري», «مش متأكد», «بعدين», «حسب العرض»: a real answer that leaves the field open.
@@ -121,6 +125,13 @@ export function reorderPayload(draft: ComposerDraft) {
   if (!draft.reorder || !quantity) throw new Error('راجع الكمية باستخدام وحدة الطلب السابق: ' + (draft.reorder?.unit || ''));
   return {transactionId: draft.reorder.transactionId, quantity: quantity.amount, idempotencyKey: draft.id};
 }
+// CIF and FOB are sea terms: an inland Sudanese city is priced to the port of Port Sudan.
+const inlandSudan = /كسلا|القضارف|عطبرة|عطبره|ود مدني|الخرطوم|الأبيض|الابيض|نيالا|kassala|gedaref|atbara|wad madani|khartoum|el obeid|nyala/i;
+function seaPort(destination: string | undefined, lang: 'ar' | 'en') {
+  if (!destination) return lang === 'ar' ? 'وجهتك' : 'your destination';
+  if (inlandSudan.test(destination)) return lang === 'ar' ? 'ميناء بورتسودان' : 'Port Sudan';
+  return lang === 'ar' ? displayRequirementValue('destination', destination, lang) : destination;
+}
 export function requirementQuestion(field: RequirementField, lang: 'ar' | 'en', feed: FeedContext | null = null, attempt = 0, data: RequirementData = {}): string {
   const ar: Record<RequirementField, string> = {product: 'ما المنتج الذي تحتاجه؟', application: 'ما استخدام الدقيق: للمخابز أم لاستخدام آخر؟', quantity: 'ما الكمية مع الوحدة؟ مثل 5 حاويات أو 40 طنًا.', packing: feed ? 'أي حجم تعبئة تفضله من الخيارات المتاحة: ' + feed.product.packing + '؟ ويمكنك تحديد تعبئة أخرى.' : 'ما حجم التعبئة الذي تفضله؟ وإن لم تكن متأكدًا اكتب: نحددها معك.', destination: 'إلى أي دولة أو ميناء تريد التوريد؟', incoterm: 'ما شرط التجارة الذي تفضله: CIF أو CFR أو FOB؟', payment: 'ما طريقة الدفع التي تفضلها: L/C أو T/T، أم تُناقش في العرض؟'};
   const en: Record<RequirementField, string> = {product: 'What product do you need?', application: 'How will the flour be used: bakery or another use?', quantity: 'What quantity and unit do you need? For example, 5 containers or 40 MT.', packing: feed ? 'Which pack size do you prefer: ' + feed.product.packing + '? You can specify another pack.' : 'What pack size do you prefer? If unsure, say: agree with Septlion.', destination: 'Which country or port should we supply to?', incoterm: 'Which trade term do you prefer: CIF, CFR or FOB?', payment: 'Which payment method do you prefer: L/C, T/T, or discuss in the offer?'};
@@ -129,11 +140,13 @@ export function requirementQuestion(field: RequirementField, lang: 'ar' | 'en', 
   const wordings: Partial<Record<RequirementField, [string, string, string]>> = lang === 'ar' ? {
     product: ['أي منتج تحتاج؟', 'اكتب اسم المنتج كما تعرفه في السوق، أو صف استخدامه.', 'اختر من منتجاتنا، أو صف ما تحتاجه ونكمل مع الفريق.'],
     quantity: ['كم تحتاج تقريبًا؟ بالحاوية أو بالطن.', (product ? 'وصلني ' + product + '، وبقي' : 'بقي') + ' الرقم فقط: كم حاوية أو كم طن؟', 'اختر الأقرب، أو اكتب رقمًا تقريبيًا.'],
-    destination: ['إلى أي مدينة أو ميناء يكون التوريد؟', 'اكتب اسم المدينة أو الميناء، مثل بورتسودان أو كسلا أو جدة.', 'يكفي اسم البلد إن لم تحدد المدينة بعد.'],
+    destination: ['إلى أي مدينة أو ميناء يكون التوريد؟', 'اكتب اسم المدينة أو الميناء، مثل بورتسودان أو كسلا أو جدة.', 'يكفي اسم البلد، مثل السودان أو السعودية.'],
+    incoterm: ['سؤال أخير يحدد السعر: تريده شاملًا الشحن إلى ' + seaPort(data.destination, lang) + ' (CIF)، أم عند ميناء التحميل (FOB)؟', 'اختر CIF إن كنا نحن من يشحن، أو FOB إن كان لديك شاحن، أو «سعّروا لي الاثنين».', 'اختر من الأزرار، أو «سعّروا لي الاثنين».'],
   } : {
     product: ['Which product do you need?', 'Write the product name as you know it, or describe what it is for.', 'Pick one of our products, or describe what you need and continue with the team.'],
     quantity: ['Roughly how much do you need? In containers or tons.', (product ? 'Got ' + product + '. Only' : 'Only') + ' the number is left: how many containers or tons?', 'Pick the closest, or type a rough number.'],
-    destination: ['Which city or port should we supply to?', 'Write the city or port, for example Port Sudan, Kassala or Jeddah.', 'The country alone is enough if the city is not decided yet.'],
+    destination: ['Which city or port should we supply to?', 'Write the city or port, for example Port Sudan, Kassala or Jeddah.', 'The country alone is enough, for example Sudan or Saudi Arabia.'],
+    incoterm: ['One last question that sets the price: delivered to ' + seaPort(data.destination, lang) + ' (CIF), or at the loading port (FOB)?', 'Choose CIF if we ship, FOB if you have a forwarder, or «Quote both».', 'Pick a button, or «Quote both».'],
   };
   const options = wordings[field];
   if (options) return options[Math.min(Math.max(attempt, 0), 2)];
@@ -228,6 +241,16 @@ export function answerRequirement(draft: ComposerDraft, text: string, lang: 'ar'
     return reply(draft, holding + '\n\n');
   }
   const unknown = (draft.unknown || []).filter(f => !data[f]);
+  // The trade term is asked once: CIF or FOB is the choice; «الاثنين», «ما أدري» or anything
+  // unclear means the team quotes both, and it is not asked again.
+  if (next === 'incoterm' && !parsed.incoterm && Object.keys(parsed).length === 0) {
+    return reply({...draft, data, unknown: [...unknown, 'incoterm']}, ar ? 'تمام، نسعّر لك الاثنين. ' : 'Fine, we will quote both CIF and FOB. ');
+  }
+  // The destination is needed to price the request: the first «ما أدري» gets help (the country is
+  // enough); only the second leaves it open, and the request cannot be sent without it.
+  if (next === 'destination' && !parsed.destination && isUnknownAnswer(answer) && !(draft.unknown || []).includes('destination') && (draft.asked?.destination || 0) < 3) {
+    return reply({...draft, data, asked: {...draft.asked, destination: 2}}, ar ? 'لا بأس. ' : 'No problem. ');
+  }
   // «ما أدري»: the field is left open; that question is not asked again.
   if (next && !parsed[next] && isUnknownAnswer(answer)) {
     return reply({...draft, data, unknown: [...unknown, next]}, ar ? 'لا بأس، نتركها الآن. ' : 'No problem, we can leave it for now. ');
@@ -251,11 +274,13 @@ export function requirementPayload(draft: ComposerDraft): Record<string, unknown
   // as a placeholder and marked «not decided» in the facts and the notes, never as their choice.
   const incoterm = ['CIF', 'CFR', 'FOB'].includes(draft.data.incoterm || '') ? draft.data.incoterm! : '';
   const payment = ['L/C', 'T/T', 'OTHER'].includes(draft.data.payment || '') ? draft.data.payment! : '';
-  const fieldStatus = {incoterm: incoterm ? 'BUYER' : 'NOT_DECIDED', payment: payment === 'OTHER' ? 'TO_DISCUSS' : payment ? 'BUYER' : 'NOT_DECIDED',
-    packing: draft.data.packing ? 'BUYER' : 'NOT_DECIDED', containerSize: draft.containerSize && draft.containerSize !== 'unknown' ? 'BUYER' : 'NOT_DECIDED',
+  const fieldStatus = {incoterm: incoterm ? 'BUYER' : 'QUOTE_CIF_AND_FOB', payment: payment === 'OTHER' ? 'TO_DISCUSS' : payment ? 'BUYER' : 'TEAM_ASSUMES',
+    packing: draft.data.packing ? 'BUYER' : 'TEAM_ASSUMES', containerSize: draft.containerSize && draft.containerSize !== 'unknown' ? 'BUYER' : 'TEAM_ASSUMES',
     application: draft.data.application ? 'BUYER_OR_PRODUCT_NAME' : 'NOT_DECIDED'};
-  const openNotes = [...(!incoterm ? ['شرط الشحن: لم يحدده المشتري (قيمة CIF في الطلب مؤقتة لأن النظام يتطلب قيمة).'] : []),
-    ...(!payment ? ['طريقة الدفع: لم يحددها المشتري.'] : []), ...(draft.containerSize === '20' || draft.containerSize === '40' ? ['حجم الحاوية: ' + draft.containerSize + ' قدم.'] : [])];
+  const assumed = [...(!draft.data.packing ? ['العبوة المعتادة'] : []), ...(!payment ? ['تحويل بنكي'] : []), ...(draft.containerSize !== '20' && draft.containerSize !== '40' && !draft.feed?.containerSize ? ['حجم الحاوية'] : [])];
+  const openNotes = [...(!incoterm ? ['شرط الشحن: لم يحدده المشتري؛ سعّروا CIF وFOB (قيمة CIF في الطلب مؤقتة لأن النظام يتطلب قيمة).'] : []),
+    ...(draft.containerSize === '20' || draft.containerSize === '40' ? ['حجم الحاوية: ' + draft.containerSize + ' قدم.'] : []),
+    ...(assumed.length ? ['يحدده الفريق في العرض (افتراض قابل للتعديل، ليس اختيار المشتري): ' + assumed.join('، ') + '.'] : [])];
   const notes = [draft.notes.trim(), ...openNotes].filter(Boolean).join('\n');
   const originalDestination = draft.feed?.destination;
   return {
@@ -341,7 +366,7 @@ export function applyGuidance(draft: ComposerDraft, fields: unknown, lang: 'ar' 
   // left open instead of being asked again.
   let unknown = (draft.unknown || []).filter(f => !data[f]);
   const said0 = answering && typeof given[answering] === 'string' ? (given[answering] as string).trim() : '';
-  if (answering && !data[answering] && said0 && !known(answering) && !unknown.includes(answering)) {unknown = [...unknown, answering]; changed = true;}
+  if (answering && !data[answering] && said0 && !known(answering) && !unknown.includes(answering) && (answering !== 'destination' || (draft.asked?.destination || 0) >= 3)) {unknown = [...unknown, answering]; changed = true;}
   const answer = aiReply.replace(/[ \t]+/g, ' ').trim().slice(0, 600);
   if (!changed && !answer) return draft;
   // The question on screen stays word for word when it is still the right one; a new field gets its
