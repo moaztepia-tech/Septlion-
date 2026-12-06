@@ -132,6 +132,17 @@ function seaPort(destination: string | undefined, lang: 'ar' | 'en') {
   if (inlandSudan.test(destination)) return lang === 'ar' ? 'ميناء بورتسودان' : 'Port Sudan';
   return lang === 'ar' ? displayRequirementValue('destination', destination, lang) : destination;
 }
+// Heavy foodstuffs ship in the standard 20-foot container, so its size is not asked or offered.
+// Flour fills a 20-foot container at about 25 tons, so a quantity in tons also shows as containers.
+const heavyGoods = /دقيق|طحين|خبازو|flour|سكر|sugar|رز|أرز|ارز|rice|قمح|wheat|ذرة|ذره|corn|maize|عدس|lentil|ملح|salt/i;
+export function standardContainer(data: RequirementData): '20' | undefined {
+  return heavyGoods.test(data.product || '') ? '20' : undefined;
+}
+export function approxContainers(data: RequirementData): number | undefined {
+  const q = quantityDetails(data.quantity);
+  if (!q || q.unit !== 'MT' || !/دقيق|طحين|خبازو|flour/i.test(data.product || '')) return undefined;
+  return Math.max(1, Math.ceil(q.amount / 25));
+}
 export function requirementQuestion(field: RequirementField, lang: 'ar' | 'en', feed: FeedContext | null = null, attempt = 0, data: RequirementData = {}): string {
   const ar: Record<RequirementField, string> = {product: 'ما المنتج الذي تحتاجه؟', application: 'ما استخدام الدقيق: للمخابز أم لاستخدام آخر؟', quantity: 'ما الكمية مع الوحدة؟ مثل 5 حاويات أو 40 طنًا.', packing: feed ? 'أي حجم تعبئة تفضله من الخيارات المتاحة: ' + feed.product.packing + '؟ ويمكنك تحديد تعبئة أخرى.' : 'ما حجم التعبئة الذي تفضله؟ وإن لم تكن متأكدًا اكتب: نحددها معك.', destination: 'إلى أي دولة أو ميناء تريد التوريد؟', incoterm: 'ما شرط التجارة الذي تفضله: CIF أو CFR أو FOB؟', payment: 'ما طريقة الدفع التي تفضلها: L/C أو T/T، أم تُناقش في العرض؟'};
   const en: Record<RequirementField, string> = {product: 'What product do you need?', application: 'How will the flour be used: bakery or another use?', quantity: 'What quantity and unit do you need? For example, 5 containers or 40 MT.', packing: feed ? 'Which pack size do you prefer: ' + feed.product.packing + '? You can specify another pack.' : 'What pack size do you prefer? If unsure, say: agree with Septlion.', destination: 'Which country or port should we supply to?', incoterm: 'Which trade term do you prefer: CIF, CFR or FOB?', payment: 'Which payment method do you prefer: L/C, T/T, or discuss in the offer?'};
@@ -275,11 +286,11 @@ export function requirementPayload(draft: ComposerDraft): Record<string, unknown
   const incoterm = ['CIF', 'CFR', 'FOB'].includes(draft.data.incoterm || '') ? draft.data.incoterm! : '';
   const payment = ['L/C', 'T/T', 'OTHER'].includes(draft.data.payment || '') ? draft.data.payment! : '';
   const fieldStatus = {incoterm: incoterm ? 'BUYER' : 'QUOTE_CIF_AND_FOB', payment: payment === 'OTHER' ? 'TO_DISCUSS' : payment ? 'BUYER' : 'TEAM_ASSUMES',
-    packing: draft.data.packing ? 'BUYER' : 'TEAM_ASSUMES', containerSize: draft.containerSize && draft.containerSize !== 'unknown' ? 'BUYER' : 'TEAM_ASSUMES',
+    packing: draft.data.packing ? 'BUYER' : 'TEAM_ASSUMES', containerSize: draft.containerSize && draft.containerSize !== 'unknown' ? 'BUYER' : standardContainer(draft.data) ? 'PRODUCT_STANDARD' : 'TEAM_ASSUMES',
     application: draft.data.application ? 'BUYER_OR_PRODUCT_NAME' : 'NOT_DECIDED'};
-  const assumed = [...(!draft.data.packing ? ['العبوة المعتادة'] : []), ...(!payment ? ['تحويل بنكي'] : []), ...(draft.containerSize !== '20' && draft.containerSize !== '40' && !draft.feed?.containerSize ? ['حجم الحاوية'] : [])];
+  const assumed = [...(!draft.data.packing ? ['العبوة المعتادة'] : []), ...(!payment ? ['تحويل بنكي'] : []), ...(draft.containerSize !== '20' && draft.containerSize !== '40' && !draft.feed?.containerSize && !standardContainer(draft.data) ? ['حجم الحاوية'] : [])];
   const openNotes = [...(!incoterm ? ['شرط الشحن: لم يحدده المشتري؛ سعّروا CIF وFOB (قيمة CIF في الطلب مؤقتة لأن النظام يتطلب قيمة).'] : []),
-    ...(draft.containerSize === '20' || draft.containerSize === '40' ? ['حجم الحاوية: ' + draft.containerSize + ' قدم.'] : []),
+    ...(draft.containerSize === '20' || draft.containerSize === '40' ? ['حجم الحاوية: ' + draft.containerSize + ' قدم.'] : standardContainer(draft.data) ? ['حجم الحاوية: 20 قدم (القياسية لهذا المنتج)' + (approxContainers(draft.data) ? '، نحو ' + approxContainers(draft.data) + ' حاوية بحساب 25 طنًا للحاوية تقريبًا' : '') + '.'] : []),
     ...(assumed.length ? ['يحدده الفريق في العرض (افتراض قابل للتعديل، ليس اختيار المشتري): ' + assumed.join('، ') + '.'] : [])];
   const notes = [draft.notes.trim(), ...openNotes].filter(Boolean).join('\n');
   const originalDestination = draft.feed?.destination;

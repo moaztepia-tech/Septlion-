@@ -278,3 +278,11 @@ test('a trade term and payment the buyer did not choose are sent as not decided'
  const chosen=draft.requirementPayload({...d,data:{...d.data,incoterm:'FOB',payment:'T/T'}});
  assert.equal(chosen.incoterm,'FOB');assert.equal(chosen.knownFacts.fieldStatus.incoterm,'BUYER');assert.doesNotMatch(chosen.knownFacts.notes,/شرط الشحن/);
 });
+
+test('heavy goods use the standard 20-foot container; flour in tons also shows as containers',()=>{
+ const d={...draft.emptyComposerDraft('std'),data:{product:'دقيق قمح',quantity:'300 MT',destination:'كسلا'},unknown:['incoterm']};
+ assert.equal(draft.standardContainer(d.data),'20');assert.equal(draft.approxContainers(d.data),12);
+ const f=draft.requirementPayload(d).knownFacts;
+ assert.equal(f.fieldStatus.containerSize,'PRODUCT_STANDARD');assert.match(f.notes,/حجم الحاوية: 20 قدم \(القياسية لهذا المنتج\)، نحو 12 حاوية/);assert.doesNotMatch(f.notes,/افتراض.*حجم الحاوية/);
+ assert.equal(draft.standardContainer({product:'Sunflower oil'}),undefined);
+});
