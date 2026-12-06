@@ -1,6 +1,6 @@
 // Priority markets first (Africa and the Middle East), then ports. Longer names come first so
 // "جنوب السودان" wins over "السودان". Matching is on whole words, so "إجمالي" is not Mali.
-const destinations = ['جنوب السودان','south sudan','بورتسودان','port sudan','دار السلام','dar es salaam','ساحل العاج','كوت ديفوار',"cote d'ivoire",'ivory coast','بوركينا فاسو','burkina faso','غينيا بيساو','guinea-bissau','سيراليون','sierra leone','الكونغو','congo','كوتونو','cotonou','لومي','lome','لاغوس','lagos','داكار','dakar','أبيدجان','ابيدجان','abidjan','مومباسا','mombasa','جيبوتي','djibouti','عدن','aden','جدة','jeddah','بنين','benin','مالي','mali','نيجيريا','nigeria','النيجر','niger','السنغال','senegal','الكاميرون','cameroon','توغو','togo','غينيا','guinea','غامبيا','gambia','ليبيريا','liberia','إثيوبيا','اثيوبيا','ethiopia','إريتريا','اريتريا','eritrea','أوغندا','اوغندا','uganda','رواندا','rwanda','بوروندي','burundi','موزمبيق','mozambique','أنغولا','انغولا','angola','زامبيا','zambia','زيمبابوي','zimbabwe','مالاوي','malawi','مدغشقر','madagascar','المغرب','morocco','الجزائر','algeria','تونس','tunisia','اليمن','yemen','العراق','iraq','الأردن','الاردن','jordan','لبنان','lebanon','سوريا','syria','الكويت','kuwait','البحرين','bahrain','عمان','oman','الإمارات','الامارات','uae','تنزانيا','tanzania','غانا','ghana','كينيا','kenya','السعودية','saudi','مصر','egypt','الصومال','somalia','تشاد','chad','موريتانيا','mauritania','ليبيا','libya','قطر','qatar','السودان','sudan'];
+const destinations = ['جنوب السودان','south sudan','كسلا','kassala','القضارف','gedaref','عطبرة','atbara','ود مدني','wad madani','الخرطوم','khartoum','الأبيض','el obeid','نيالا','nyala','جوبا','juba','الحديدة','hodeidah','المكلا','mukalla','بورتسودان','port sudan','دار السلام','dar es salaam','ساحل العاج','كوت ديفوار',"cote d'ivoire",'ivory coast','بوركينا فاسو','burkina faso','غينيا بيساو','guinea-bissau','سيراليون','sierra leone','الكونغو','congo','كوتونو','cotonou','لومي','lome','لاغوس','lagos','داكار','dakar','أبيدجان','ابيدجان','abidjan','مومباسا','mombasa','جيبوتي','djibouti','عدن','aden','جدة','jeddah','بنين','benin','مالي','mali','نيجيريا','nigeria','النيجر','niger','السنغال','senegal','الكاميرون','cameroon','توغو','togo','غينيا','guinea','غامبيا','gambia','ليبيريا','liberia','إثيوبيا','اثيوبيا','ethiopia','إريتريا','اريتريا','eritrea','أوغندا','اوغندا','uganda','رواندا','rwanda','بوروندي','burundi','موزمبيق','mozambique','أنغولا','انغولا','angola','زامبيا','zambia','زيمبابوي','zimbabwe','مالاوي','malawi','مدغشقر','madagascar','المغرب','morocco','الجزائر','algeria','تونس','tunisia','اليمن','yemen','العراق','iraq','الأردن','الاردن','jordan','لبنان','lebanon','سوريا','syria','الكويت','kuwait','البحرين','bahrain','عمان','oman','الإمارات','الامارات','uae','تنزانيا','tanzania','غانا','ghana','كينيا','kenya','السعودية','saudi','مصر','egypt','الصومال','somalia','تشاد','chad','موريتانيا','mauritania','ليبيا','libya','قطر','qatar','السودان','sudan'];
 const escapeRe = (v: string) => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const mentions = (text: string, name: string) => new RegExp('(?:^|[^\\p{L}])(?:[لبو])?' + escapeRe(name) + '(?:$|[^\\p{L}])', 'iu').test(text);
 // Matching runs on a normalised copy: Arabic letter variants, diacritics and tatweel are unified,
@@ -56,6 +56,9 @@ export function extractRequirement(raw: string): Record<string,string> {
   let text = ' ' + normalizeForMatch(raw) + ' ';
   for (const [pattern, digit] of wordNumbers) text = text.replace(pattern, digit);
   text = text.replace(/(\d+(?:[.,]\d+)?)\s*(?:الف|آلاف|الاف|k)\s*(?=طن|اطنان|mt|ton)/g, (_, n) => String(Number(toNumber(n)) * 1000) + ' ');
+  // Number words without digits before a unit: «ألف طن», «ألفين طن», «خمسمائة طن».
+  for (const [word, n] of [['الفين','2000'],['الف','1000'],['(?:ميتين|ميتان)','200'],['(?:ثلاثمايه|ثلاثميه|تلتميه)','300'],['(?:اربعمايه|اربعميه)','400'],['(?:خمسمايه|خمسميه)','500']] as const)
+    text = text.replace(new RegExp('(^|\\s)' + word + '(?=\\s*(?:طن|اطنان|mt|ton|حاويه|حاويات|كيلو|كجم))', 'g'), '$1' + n);
   const out: Record<string,string> = {};
   const product = products.find(([pattern]) => pattern.test(text));
   if (product) out.product = product[1];
@@ -69,7 +72,7 @@ export function extractRequirement(raw: string): Record<string,string> {
   const containers = text.match(/([+-]?\d+(?:[.,]\d+)?)\s*(?:x\s*)?(?:حاويات|حاويه|كونتينرات|كونتينر|fcl|containers?|cntrs?)(?:$|[^\p{L}])/u);
   if (containers) out.quantity = toNumber(containers[1]) + ' FCL';
   else if (/حاويتين|حاويتان|كونتينرين/.test(text)) out.quantity = '2 FCL';
-  else if (/(?:^|[^\p{L}])(?:حاويه|كونتينر)(?: واحده| واحد)?(?:$|[^\p{L}\d])/u.test(text) && !/\d+\s*(?:طن|اطنان|طنا|mt|tons?|tonnes?)/.test(text) && /(?:احتاج|اريد|نريد|نحتاج|طلب|need|want)/.test(text)) out.quantity = '1 FCL';
+  else if (/(?:^|[^\p{L}])(?:حاويه|كونتينر)(?: واحده| واحد| وحده)?(?:$|[^\p{L}\d])/u.test(text) && !/\d+\s*(?:طن|اطنان|طنا|mt|tons?|tonnes?)/.test(text) && (/(?:احتاج|اريد|نريد|نحتاج|طلب|need|want)/.test(text) || /^\s*(?:حاويه|كونتينر)(?: واحده| واحد| وحده)?\s*$/.test(text))) out.quantity = '1 FCL';
   const tons = text.match(/([+-]?\d+(?:[.,]\d+)?)\s*(?:طن|اطنان|طنا|mt|m\/t|tons?|tonnes?)(?:$|[^\p{L}])/u);
   if (tons) out.quantity = toNumber(tons[1]) + ' MT';
   const packing = text.match(/(\d+(?:[.,]\d+)?)\s*(?:كجم|كغ|كيلوجرام|كيلو|kgs?)(?:$|[^\p{L}])/u);
@@ -82,7 +85,7 @@ export function extractRequirement(raw: string): Record<string,string> {
   const incoterm = text.match(/(?:^|[^a-z])(cif|cfr|c&f|cnf|fob)(?:$|[^a-z])/) || text.match(/(?:^|[^\p{L}])(سيف|فوب)(?:$|[^\p{L}])/u);
   if (incoterm) out.incoterm = ({'c&f':'CFR','cnf':'CFR','سيف':'CIF','فوب':'FOB'} as Record<string,string>)[incoterm[1]] || incoterm[1].toUpperCase();
   if (/(?:^|[^a-z])l\/?c(?:$|[^a-z])|اعتماد|letter of credit/.test(text)) out.payment = 'L/C';
-  else if (/(?:^|[^a-z])t\/?t(?:$|[^a-z])|تحويل بنكي|حواله|wire transfer|bank transfer/.test(text)) out.payment = 'T/T';
+  else if (/(?:^|[^a-z])t\/?t(?:$|[^a-z])|تحويل بنكي|حواله|wire transfer|bank transfer/.test(text) || /^\s*(?:ب)?(?:ال)?تحويل\s*$/.test(text)) out.payment = 'T/T';
   else if (/(?:^|[^a-z])(?:d\/p|cad)(?:$|[^a-z])|مستندات مقابل|مقابل المستندات|cash against documents/.test(text)) out.payment = 'OTHER';
   return out;
 }

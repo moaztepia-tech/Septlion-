@@ -89,3 +89,21 @@ test('the public catalog reaches the reader as short data lines, before the buye
  assert.ok(sent.startsWith('SEPTLION public catalog (data):\n- دقيق قمح'));assert.ok(sent.endsWith('New buyer message: أحتاج دقيق'));
  assert.ok(m.SYSTEM_PROMPT.includes('public catalog'));
 });
+test('reply guard drops an unprompted welcome and any availability claim for a product outside the catalog',()=>{
+ const cat='- زولانا أساسي (الأغذية): 1 كجم\n- زولانا خبازو (الأغذية): 50 كجم';
+ assert.equal(m.guardReply('أهلاً بك في سبتليون، سجلنا دقيق للمخابز.','أبغى دقيق للمخابز','دقيق للمخابز',cat),'سجلنا دقيق للمخابز.');
+ assert.equal(m.guardReply('وعليكم السلام، أهلاً بك.','السلام عليكم','',cat),'وعليكم السلام، أهلاً بك.');
+ assert.equal(m.guardReply('نعم، متوفر لدينا السكر.','عندكم سكر؟','سكر',cat),'يمكنك إرسال احتياجك للفريق لدراسة المواصفات وإمكانية التوريد.');
+ assert.equal(m.guardReply('لا تقلق، في سبتليون نلبي مختلف الطلبات. تمام، 5 حاويات.','كثير','',cat),'تمام، 5 حاويات.');
+ assert.equal(m.guardReply('نجهز العرض بسعر CIF واصل بورتسودان. تمام.','CIF','',cat),'تمام.');
+ assert.equal(m.guardReply('متوفر بعبوة 50 كجم.','زولانا خبازو','زولانا خبازو',cat),'متوفر بعبوة 50 كجم.');
+});
+test('the prompt keeps catalog names and forbids unprompted welcomes',()=>{
+ assert.ok(m.SYSTEM_PROMPT.includes('Return the salam only if the buyer greeted'));
+ assert.ok(m.SYSTEM_PROMPT.includes('never a generic word such as طحين'));
+ // Chat rules of 3 December 2026: no questions from the model, no promises, correct sea terms.
+ assert.ok(m.SYSTEM_PROMPT.includes('Never ask the buyer anything'));
+ for(const banned of ['خلال 24 ساعة','متوفر بعبوة','Do not ask the buyer anything: the app asks the next missing detail itself, in this order'])assert.ok(!m.SYSTEM_PROMPT.includes(banned),banned);
+ assert.ok(m.SYSTEM_PROMPT.includes('never use the word «واصل»'));
+ assert.ok(m.SYSTEM_PROMPT.includes('Never mention artificial intelligence'));
+});
