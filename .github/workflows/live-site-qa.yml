@@ -1,0 +1,60 @@
+name: Live website QA
+on:
+  push:
+    branches: [qa/live-site-20261213]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  live-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Read-only browser checks
+        run: |
+          node <<'JS'
+          const { chromium } = require('playwright');
+          (async () => {
+            const browser = await chromium.launch();
+            let failures = 0;
+            for (const viewport of [{width:1280,height:800},{width:384,height:832}]) {
+              const page = await browser.newPage({viewport});
+              page.on('pageerror', e => { console.log('JS ERROR:',e.message); failures++; });
+              page.on('requestfailed', r => console.log('REQUEST FAILED:',r.url(),r.failure()));
+              page.on('response', r => {if(r.status()>=400) console.log('HTTP ERROR:',r.status(),r.url());});
+              try {
+                const response=await page.goto('https://www.septlion.com/',{waitUntil:'domcontentloaded',timeout:30000});
+                console.log('VIEWPORT',viewport,'HTTP',response.status(),'TITLE',await page.title());
+                if(!response.ok()) failures++;
+                const body=await page.locator('body').innerText();
+                console.log('VISIBLE TEXT:',body.slice(0,3500));
+                const discover=page.getByText('أو تصفّح المنتجات',{exact:false}).first();
+                if(await discover.isVisible()) {
+                  await discover.click();
+                  console.log('AFTER DISCOVER:',(await page.locator('body').innerText()).slice(0,3000));
+                } else console.log('DISCOVER CONTROL NOT VISIBLE');
+                const imgs=await page.locator('img').evaluateAll(nodes=>nodes.map(n=>({src:n.getAttribute('src'),loaded:n.complete&&n.naturalWidth>0,visible:!!n.getClientRects().length})));
+                console.log('IMAGES:',JSON.stringify(imgs));
+                const search=page.getByPlaceholder('ابحث: دقيق، زيت…');
+                if(await search.isVisible()) {await search.fill('خبازو'); console.log('SEARCH RESULT:',(await page.locator('body').innerText()).slice(0,1800));}
+                console.log('HORIZONTAL OVERFLOW:',await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth));
+                await page.screenshot({path:'site-'+viewport.width+'.png',fullPage:true});
+              } catch(e) {failures++;console.log('CHECK ERROR:',e.message);}
+              await page.close();
+            }
+            const p=await browser.newPage();
+            try {const r=await p.goto('https://septlion.com/',{timeout:20000,waitUntil:'domcontentloaded'});console.log('APEX:',r.status(),p.url());} catch(e){console.log('APEX ERROR:',e.message);}
+            await browser.close(); if(failures) process.exitCode=1;
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-qa-screenshots
+          path: site-*.png
+          if-no-files-found: ignore
