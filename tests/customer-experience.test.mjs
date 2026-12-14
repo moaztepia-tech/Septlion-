@@ -176,7 +176,7 @@ test('greetings and small talk get a friendly answer and are never stored as a f
  assert.equal(mixed.data.destination,'كوتونو');assert.match(mixed.messages.at(-1).text,/^وعليكم السلام\. /);
  assert.equal(draft.smallTalk('دار السلام'),null);
  // Strict: unclear words are never stored as the product or any other field.
- for (const junk of ['كسبشس','ضصثق','asdfgh','هههه','خلاص','ايوه']) {const j=draft.answerRequirement(draft.emptyComposerDraft('junk'),junk,'ar');assert.equal(j.data.product,undefined,junk);assert.match(j.messages.at(-1).text,/لم يتضح لي/);}
+ for (const junk of ['كسبشس','ضصثق','asdfgh','هههه','خلاص','ايوه']) {const j=draft.answerRequirement(draft.emptyComposerDraft('junk'),junk,'ar');assert.equal(j.data.product,undefined,junk);assert.match(j.messages.at(-1).text,/لم يتضح لنا/);}
  const q=draft.answerRequirement({...draft.emptyComposerDraft('q'),data:{product:'سكر'}},'كثير','ar');assert.equal(q.data.quantity,undefined);
  assert.equal(draft.answerRequirement(draft.emptyComposerDraft('ok'),'بن','ar').data.product,'بن');
  assert.equal(draft.smallTalk('سلام عليكم عندي طلب'),'salam'); assert.equal(draft.smallTalk('السلام'),'salam');
@@ -209,7 +209,7 @@ test('a correction the AI marks as changed replaces the earlier value; the app a
  const d=draft.answerRequirement(base,'لا خليها 10 حاويات وإلى لومي','ar');
  const g=draft.applyGuidance(d,{product:'Wheat Flour',quantity:'10 حاويات',destination:'لومي',packing:'',incoterm:'',payment:''},'ar','لا خليها 10 حاويات وإلى لومي','تمام، 10 حاويات إلى لومي. ما حجم التعبئة؟','request',['quantity','destination']);
  assert.equal(g.data.quantity,'10 FCL');assert.equal(g.data.destination,'لومي');
- assert.equal(g.messages.at(-1).text,'تمام، 10 حاويات إلى لومي.\n\nسؤال أخير يحدد السعر: تريده شاملًا الشحن إلى لومي (CIF)، أم عند ميناء التحميل (FOB)؟');
+ assert.equal(g.messages.at(-1).text,'تمام، 10 حاويات إلى لومي.\n\nسؤال أخير: السعر شاملًا الشحن والتأمين حتى لومي (CIF)، أم عند ميناء التحميل وتتولى أنت الشحن (FOB)؟');
  const same=draft.applyGuidance(d,{product:'دقيق',quantity:'',destination:'',packing:'',incoterm:'',payment:''},'ar','x','', 'request',[]);
  assert.equal(same.data.product,'Wheat Flour');
  assert.deepEqual(Object.keys(draft.aiContext(base)),['fields','history']);
@@ -225,20 +225,20 @@ test('Ahmed\'s chat: no loop, «ما أدري» gets help for the destination, t
  let d=draft.emptyComposerDraft('ahmed');const said=[];
  for(const text of ['السلام عليكم ابغى دقيق خبازو','كثير','5 حاويات','ما ادري']){d=draft.answerRequirement(d,text,'ar');said.push(d.messages.at(-1).text);}
  assert.equal(d.data.application,'Bakery');assert.equal(d.data.quantity,'5 FCL');assert.deepEqual(d.unknown,[]);
- assert.match(said[0],/^وعليكم السلام/);assert.match(said[1],/بقي الرقم فقط/);assert.match(said[2],/^تمام، 5 حاويات\. إلى أي مدينة أو ميناء/);
+ assert.match(said[0],/^وعليكم السلام/);assert.match(said[1],/^سجّلنا دقيق قمح، ويبقى تحديد الكمية/);assert.match(said[2],/^سجّلنا 5 حاويات\.\n\nإلى أي مدينة أو ميناء/);
  // The destination is needed for a price: the first «ما أدري» gets help, not a skip.
- assert.equal(said[3],'لا بأس. يكفي اسم البلد، مثل السودان أو السعودية.');
+ assert.equal(said[3],'لا بأس.\n\nيكفي اسم البلد، مثل السودان أو السعودية.');
  // Every question was different from the one before it.
  for(let i=1;i<said.length;i++)assert.notEqual(said[i],said[i-1]);
  d=draft.answerRequirement(d,'بورتسودان','ar');
  assert.equal(d.data.destination,'بورتسودان');assert.deepEqual(d.unknown,[]);assert.deepEqual(draft.missingRequirementFields(d.data),[]);
- assert.match(d.messages.at(-1).text,/^تمام، بورتسودان\. سؤال أخير يحدد السعر: تريده شاملًا الشحن إلى بورتسودان \(CIF\)، أم عند ميناء التحميل \(FOB\)؟$/);
+ assert.match(d.messages.at(-1).text,/^سجّلنا بورتسودان\.\n\nسؤال أخير: السعر شاملًا الشحن والتأمين حتى بورتسودان \(CIF\)، أم عند ميناء التحميل وتتولى أنت الشحن \(FOB\)؟$/);
  assert.equal(draft.chatNext(d),'incoterm');
- assert.match(draft.answerRequirement({...d,asked:{},data:{...d.data,destination:undefined}},'كسلا','ar').messages.at(-1).text,/إلى ميناء بورتسودان \(CIF\)/);
+ assert.match(draft.answerRequirement({...d,asked:{},data:{...d.data,destination:undefined}},'كسلا','ar').messages.at(-1).text,/كسلا مدينة داخلية، فالسعر البحري ينتهي في ميناء بورتسودان[^]*حتى ميناء بورتسودان \(CIF\)/);
  const both=draft.answerRequirement(d,'سعّروا لي الاثنين','ar');
  assert.equal(both.data.incoterm,undefined);assert.deepEqual(both.unknown,['incoterm']);assert.equal(draft.chatNext(both),undefined);
- assert.match(both.messages.at(-1).text,/^تمام، نسعّر لك الاثنين\. هذا يكفي لنجهّز طلبك/);
- const cif=draft.answerRequirement(d,'CIF','ar');assert.equal(cif.data.incoterm,'CIF');assert.match(cif.messages.at(-1).text,/هذا يكفي لنجهّز طلبك/);
+ assert.match(both.messages.at(-1).text,/^سجّلنا طلب سعرين: CIF وFOB\.\n\nاكتمل طلبك/);
+ const cif=draft.answerRequirement(d,'CIF','ar');assert.equal(cif.data.incoterm,'CIF');assert.match(cif.messages.at(-1).text,/اكتمل طلبك/);
  // A second «ما أدري» about the destination leaves it open, and the request cannot be sent without it.
  let open=draft.answerRequirement(draft.answerRequirement({...draft.emptyComposerDraft('x'),data:{product:'Sugar',quantity:'2 FCL'}},'ما ادري','ar'),'ما ادري','ar');
  assert.ok(open.unknown.includes('destination'));assert.throws(()=>draft.requirementPayload(open),/الوجهة/);
