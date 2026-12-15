@@ -174,16 +174,17 @@ export function RequirementComposer({reviewOnly=false}: {reviewOnly?:boolean}) {
   const port=draft.data.destination||(ar?'ميناءك':'your port');
   // Answer chips for the question on screen: common answers, «لا أعرف» and «أكمل مع الفريق».
   const inland=isInland(draft.data.destination),next=chatNext(draft), wrap=!reviewOnly&&!draft.reorder&&draft.messages.length>0&&!next&&!draft.savedRequirementId;
-  const hint:[string,string][]=waiting&&next==='quantity'?(ar?[['حاوية واحدة',''],['5 حاويات',''],['10 حاويات','']]:[['1 container',''],['5 containers',''],['10 containers','']]):waiting&&next==='destination'?(ar?[['بورتسودان',''],['كسلا',''],['جدة',''],['عدن','']]:[['Port Sudan',''],['Kassala',''],['Jeddah',''],['Aden','']]):waiting&&next==='incoterm'?(ar?[['CIF',''],['FOB',''],['سعّروا لي الاثنين','']]:[['CIF',''],['FOB',''],['Quote both','']]):[];
+  const flourPacks=chosen?[...new Set(chosen.skus.map(k=>(k.specifications?.packing||k.name).split(' · ')[0]).filter(Boolean))]:[];
+  const hint:[string,string][]=waiting&&next==='packing'?(flourPacks.length?flourPacks:(ar?['50 كجم','25 كجم']:['50 kg','25 kg'])).map(x=>[x,''] as [string,string]):waiting&&next==='quantity'?(ar?[['حاوية واحدة',''],['5 حاويات',''],['10 حاويات','']]:[['1 container',''],['5 containers',''],['10 containers','']]):waiting&&next==='destination'?(ar?[['بورتسودان',''],['كسلا',''],['جدة',''],['عدن','']]:[['Port Sudan',''],['Kassala',''],['Jeddah',''],['Aden','']]):waiting&&next==='incoterm'?(ar?[['CIF',''],['FOB',''],['سعّروا لي الاثنين','']]:[['CIF',''],['FOB',''],['Quote both','']]):[];
   const answerHint=ar?'اكتب إجابتك…':'Type your answer…';
   // «أكمل مع الفريق»: the questions stop, the summary opens, and what is still open goes to the team.
   function teamUp(){
     if(saving||thinking||draft.savedRequirementId)return;
-    setDraft(d=>{const open=[...missingComposerFields(d),...(!d.data.incoterm?['incoterm' as const]:[])].filter(f=>!d.unknown?.includes(f));const state={...d,unknown:[...(d.unknown||[]),...open]};const nx=askNext(state,lang);
+    setDraft(d=>{const open=[...missingComposerFields(d),...(!d.data.incoterm?['incoterm' as const]:[])].filter(f=>f!=='packing'&&!d.unknown?.includes(f));const state={...d,unknown:[...(d.unknown||[]),...open]};const nx=askNext(state,lang);
       return {...state,input:d.input,messages:[...d.messages,{role:'user' as const,text:ar?'أكمل مع الفريق':'Continue with the team'},{role:'assistant' as const,text:nx.text}].slice(-100)};});
     requestAnimationFrame(()=>end.current?.scrollIntoView({block:'nearest'}));
   }
-  const chipRow:{t:string;go:()=>void;soft?:boolean}[]=waiting&&next?[...hint.map(([t])=>({t,go:()=>submit(undefined,t)})),...(next!=='product'&&next!=='incoterm'?[{t:ar?'لا أعرف':'Not sure',soft:true,go:()=>submit(undefined,ar?'لا أعرف':'not sure')}]:[]),{t:ar?'أكمل مع الفريق':'Continue with the team',soft:true,go:teamUp}]:[];
+  const chipRow:{t:string;go:()=>void;soft?:boolean}[]=waiting&&next?[...hint.map(([t])=>({t,go:()=>submit(undefined,t)})),...(next!=='product'&&next!=='incoterm'&&next!=='packing'?[{t:ar?'لا أعرف':'Not sure',soft:true,go:()=>submit(undefined,ar?'لا أعرف':'not sure')}]:[]),...(next!=='packing'?[{t:ar?'أكمل مع الفريق':'Continue with the team',soft:true,go:teamUp}]:[])]:[];
   const choices=matches.length>1?matches:[];
   const packsOf=(p:typeof catalog[number])=>[...new Set(p.skus.map(k=>k.specifications?.packing||k.name).filter(Boolean))];
   // Tapping a pack size answers the packing question, as if the buyer had typed it.
@@ -286,7 +287,7 @@ export function RequirementComposer({reviewOnly=false}: {reviewOnly?:boolean}) {
         {draft.feed&&<div className="feed-context-card"><div><small>{ar?'منتج اخترته من اكتشف':'Selected in Discover'}{draft.feed.buyer.company ? ' · '+draft.feed.buyer.company : ''}</small><b>{draft.feed.product.name}</b>{draft.feed.containerSize&&<small>{ar?'مقاس الحاوية المفضل: ':'Preferred container size: '}{draft.feed.containerSize} {ar?'قدم':'ft'}</small>}</div><span>{ar?'معلومات اختيارك مرفقة، والتعديلات أدناه هي تفاصيل الطلب الذي سيُرسل.':'Your selection is attached. The edited details below will be sent.'}</span></div>}
         {!reviewOnly&&<div className="composer-conversation" role="log" aria-label={ar?'محادثة الطلب':'Request conversation'}>
           {draft.feed&&!draft.messages.length&&missing.length>0&&<div className="chat-msg assistant"><div>{requirementQuestion(missing[0],lang,draft.feed)}</div></div>}
-          {draft.messages.map((message,i)=>i===askAfter?null:thinking&&i===draft.messages.length-1&&message.role==='assistant'?<div key={i} className="chat-msg assistant thinking" aria-label={ar?'سبتليون يفكّر…':'Septlion is thinking…'}><div><SeptlionThinking size={34}/></div></div>:<div key={i} className={'chat-msg '+message.role}><div>{message.role==='assistant'?turnParts(message.text).map((t,j)=><p key={j} className="ack">{t}</p>):message.text}</div></div>)}
+          {draft.messages.map((message,i)=>i===askAfter?null:thinking&&i===draft.messages.length-1&&message.role==='assistant'?<div key={i} className="chat-msg assistant thinking" aria-label={ar?'سبتليون يفكّر…':'Septlion is thinking…'}><div><SeptlionThinking size={34}/></div></div>:<div key={i} className={'chat-msg '+message.role}><div>{message.role==='assistant'?turnParts(message.text).map((t,j,a)=><p key={j} className={i===lastIx&&waiting&&j===a.length-1?'ask':'ack'}>{t}</p>):message.text}</div></div>)}
         </div>}
         {askAfter<0&&chipRow.length>0&&<div className="composer-quick composer-quick-solo" role="group" aria-label={ar?'اختر إجابة':'Choose an answer'}>{chipRow.map(c=><button key={c.t} type="button" className={c.soft?'is-soft':undefined} disabled={saving||thinking||!!draft.savedRequirementId} onClick={c.go}><b dir="auto">{c.t}</b></button>)}</div>}
         <span className="sr-only" aria-live="polite">{lastReply}</span>

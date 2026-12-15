@@ -89,11 +89,16 @@ export function quantityDetails(value = ''): {amount: number; unit: string} | nu
 // as not decided, never as the buyer's choice.
 export const chatFields: RequirementField[] = ['product', 'quantity', 'destination'];
 export function missingRequirementFields(data: RequirementData): RequirementField[] {
-  return chatFields.filter(key => key === 'quantity' ? !quantityDetails(data.quantity) : !data[key]?.trim());
+  // Flour is priced by its bag weight, so the founder made it required (14 Dec 2026).
+  const fields: RequirementField[] = isFlour(data.product) ? ['product', 'packing', 'quantity', 'destination'] : chatFields;
+  return fields.filter(key => key === 'quantity' ? !quantityDetails(data.quantity) : !data[key]?.trim());
 }
 // The question the chat asks next: the first essential that is neither known nor left open, then
 // the trade term once, because CIF and FOB change the price. A trade term left open means the
 // team quotes both CIF and FOB.
+// Flour is priced by its type and bag weight, so that is asked once, right after the product.
+export const isFlour = (product: string = '') => /دقيق|طحين|خبازو|زولانا|flour/i.test(product);
+const genericFlour = /^\s*(?:دقيق|طحين)(?: قمح| ابيض| أبيض)?\s*$|^\s*(?:wheat )?flour\s*$/i;
 export function chatNext(draft: Pick<ComposerDraft, 'data' | 'unknown'>): RequirementField | undefined {
   const core = missingRequirementFields(draft.data).find(field => !draft.unknown?.includes(field));
   if (core || missingRequirementFields(draft.data).length) return core;
@@ -155,11 +160,13 @@ export function requirementQuestion(field: RequirementField, lang: 'ar' | 'en', 
     product: ['أي منتج تحتاج؟', 'اكتب اسم المنتج كما تعرفه في السوق، أو صف استخدامه.', 'اختر من منتجاتنا، أو صف ما تحتاجه ونكمل مع الفريق.'],
     quantity: ['ما الكمية التقريبية؟ بالطن أو بعدد الحاويات.', (product ? 'سجّلنا ' + product + '، ويبقى' : 'يبقى') + ' تحديد الكمية: كم طنًا أو كم حاوية؟', 'اختر الأقرب، أو اكتب رقمًا تقريبيًا.'],
     destination: ['إلى أي مدينة أو ميناء يكون التوريد؟', 'اكتب اسم المدينة أو الميناء، مثل بورتسودان أو كسلا أو جدة.', 'يكفي اسم البلد، مثل السودان أو السعودية.'],
+    packing: [feed ? 'كم وزن الشوال الذي تفضّله: ' + feed.product.packing + '؟' : genericFlour.test(data.product || '') ? 'أي نوع دقيق، وكم وزن الشوال؟ مثلًا: دقيق خبز، 50 كجم.' : 'كم وزن الشوال الذي تفضّله؟', 'اكتب وزن الشوال، مثل 50 كجم أو 25 كجم.', 'اختر وزن الشوال من الأزرار.'],
     incoterm: [(isInland(data.destination) ? displayRequirementValue('destination', data.destination!, lang) + ' مدينة داخلية، فالسعر البحري ينتهي في ميناء بورتسودان، والنقل إليها يوضّحه العرض.\n\n' : '') + 'سؤال أخير: السعر شاملًا الشحن والتأمين حتى ' + seaPort(data.destination, lang) + ' (CIF)، أم عند ميناء التحميل وتتولى أنت الشحن (FOB)؟', 'اختر CIF إن كنا نحن من يشحن، أو FOB إن كان لديك شاحن، أو «سعّروا لي الاثنين».', 'اختر من الأزرار، أو «سعّروا لي الاثنين».'],
   } : {
     product: ['Which product do you need?', 'Write the product name as you know it, or describe what it is for.', 'Pick one of our products, or describe what you need and continue with the team.'],
     quantity: ['Roughly how much do you need? In containers or tons.', (product ? 'Got ' + product + '. Only' : 'Only') + ' the number is left: how many containers or tons?', 'Pick the closest, or type a rough number.'],
     destination: ['Which city or port should we supply to?', 'Write the city or port, for example Port Sudan, Kassala or Jeddah.', 'The country alone is enough, for example Sudan or Saudi Arabia.'],
+    packing: [feed ? 'Which bag weight do you prefer: ' + feed.product.packing + '?' : genericFlour.test(data.product || '') ? 'Which flour type, and what bag weight? For example: bread flour, 50 kg.' : 'Which bag weight do you prefer?', 'Write the bag weight, such as 50 kg or 25 kg.', 'Pick the bag weight from the buttons.'],
     incoterm: [(isInland(data.destination) ? data.destination + ' is inland, so the sea price ends at Port Sudan; the offer covers the transport inland.\n\n' : '') + 'One last question: a price including freight and insurance to ' + seaPort(data.destination, lang) + ' (CIF), or at the loading port with you arranging shipping (FOB)?', 'Choose CIF if we ship, FOB if you have a forwarder, or «Quote both».', 'Pick a button, or «Quote both».'],
   };
   const options = wordings[field];
@@ -211,6 +218,8 @@ export function clearAnswer(field: RequirementField, text: string): boolean {
   if (field === 'quantity') return !!quantityDetails(t);
   if (field === 'payment' || field === 'incoterm') return true;
   if (field === 'packing' && /لا أعرف|لا اعرف|غير متأكد|مش متأكد|not sure|تُحدد|تحدد|agree with/i.test(t)) return true;
+  // A flour type or bag weight names a number, a weight unit or a flour grade; anything else is unclear.
+  if (field === 'packing') return /\d|[٠-٩]|كجم|كيلو|kg|شوال|كيس|خبز|مخابز|حلويات|فاخر|زيرو|بلدي|استخلاص|متعدد|bread|pastry|all.purpose/i.test(t) && !looksLikeQuestion(t);
   const letters = t.replace(/[^\p{L}]/gu, '');
   if (letters.length < 2 || fillerAnswer.test(t.replace(/[\s\p{P}]+/gu, ''))) return false;
   if (/(.)\1{2,}/u.test(letters) && new Set(letters).size <= 2) return false;
@@ -265,6 +274,10 @@ export function answerRequirement(draft: ComposerDraft, text: string, lang: 'ar'
   if (next === 'destination' && !parsed.destination && isUnknownAnswer(answer) && !(draft.unknown || []).includes('destination') && (draft.asked?.destination || 0) < 3) {
     return reply({...draft, data, asked: {...draft.asked, destination: 2}}, ar ? 'لا بأس. ' : 'No problem. ');
   }
+  // The bag weight is required: «ما أدري» gets the choices again, never a skip.
+  if (next === 'packing' && !parsed.packing && isUnknownAnswer(answer)) {
+    return reply({...draft, data, asked: {...draft.asked, packing: 2}}, ar ? 'نحتاج وزن الشوال لتسعير الطلب.' : 'We need the bag weight to price the request.');
+  }
   // «ما أدري»: the field is left open; that question is not asked again.
   if (next && !parsed[next] && isUnknownAnswer(answer)) {
     return reply({...draft, data, unknown: [...unknown, next]}, ar ? 'لا بأس، نتركها الآن. ' : 'No problem, we can leave it for now. ');
@@ -272,7 +285,7 @@ export function answerRequirement(draft: ComposerDraft, text: string, lang: 'ar'
   // An unclear answer gets the next wording of the same question; after the third try the
   // field is left for the team instead of asking again.
   if (next && !parsed[next] && Object.keys(parsed).length === 0 && !clearAnswer(next, answer)) {
-    if ((draft.asked?.[next] || 0) >= 3) return reply({...draft, data, unknown: [...unknown, next]}, ar ? 'لا بأس، نكمل وتحددها مع الفريق. ' : 'No problem, the team will settle it with you. ');
+    if ((draft.asked?.[next] || 0) >= 3 && next !== 'packing') return reply({...draft, data, unknown: [...unknown, next]}, ar ? 'لا بأس، نكمل وتحددها مع الفريق. ' : 'No problem, the team will settle it with you. ');
     return reply({...draft, data}, (draft.asked?.[next] || 0) === 0 ? (ar ? 'لم يتضح لنا المقصود. ' : 'That was not clear to us. ') : '');
   }
   if (next && !parsed[next] && Object.keys(parsed).length === 0) data[next] = answer;
@@ -282,7 +295,7 @@ export function answerRequirement(draft: ComposerDraft, text: string, lang: 'ar'
   return reply({...draft, data, unknown: unknown.filter(f => !data[f])}, salam + echoLine(draft.data, data, lang));
 }
 export function requirementPayload(draft: ComposerDraft): Record<string, unknown> {
-  if (missingRequirementFields(draft.data).length) throw new Error('أكمل المنتج والكمية والوجهة قبل الإرسال.');
+  if (missingRequirementFields(draft.data).length) throw new Error(isFlour(draft.data.product) ? 'أكمل المنتج ووزن الشوال والكمية والوجهة قبل الإرسال.' : 'أكمل المنتج والكمية والوجهة قبل الإرسال.');
   const quantity = quantityDetails(draft.data.quantity)!;
   // The server still needs a trade term and a payment value. What the buyer did not choose is sent
   // as a placeholder and marked «not decided» in the facts and the notes, never as their choice.

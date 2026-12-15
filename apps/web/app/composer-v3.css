@@ -554,3 +554,4 @@ main.customer-composer>.chat-stage>.chat-composer-wrap{margin-top:auto!important
 .customer-composer .composer-conversation{gap:10px!important}
 .customer-composer .composer-summary .cs-actions{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:flex-start;margin-top:10px}
 .customer-composer .composer-summary .cs-actions>*{flex:none!important;width:auto!important;display:inline-flex!important;margin:0!important}
+.customer-composer .chat-msg.assistant p.ask{font-size:16px!important;font-weight:600!important;color:#fff!important;line-height:1.65}
