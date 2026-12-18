@@ -3,6 +3,7 @@ import {existsSync} from 'node:fs';
 import path from 'node:path';
 import {arabicMarket,arabicDemandPage} from './demand-page-ar.mjs';
 import {visitBeacon} from './visit-beacon-snippet.mjs';
+import {MARKETS,marketUrl} from './market-pages.mjs';
 
 const SUPABASE_URL=process.env.NEXT_PUBLIC_SUPABASE_URL||'https://jfbmxowdmfdzyoauqgwn.supabase.co';
 const SUPABASE_KEY=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY||'sb_publishable_u6QtC_XIPHKn08EuWosI4g_DL8DdgbD';
@@ -19,6 +20,11 @@ const demandRoot=path.join(outRoot,'demand');
 await mkdir(demandRoot,{recursive:true});
 
 const esc=(v='')=>String(v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+// The evergreen /markets/<country>/ page for a demand page's market, when SEPTLION has one.
+const MARKET_BY_NAME=new Map(MARKETS.flatMap(m=>[[m.names.en.toLowerCase(),m],[m.slug.replace(/-/g,' '),m]]));
+MARKET_BY_NAME.set('uae',MARKET_BY_NAME.get('united arab emirates'));MARKET_BY_NAME.set('ksa',MARKET_BY_NAME.get('saudi arabia'));
+const marketFor=(market='')=>{const last=String(market).split(',').map(x=>x.trim()).filter(Boolean).pop()||'';return MARKET_BY_NAME.get(last.toLowerCase())||null};
+const countryOf=(market='')=>(String(market).split(',').map(x=>x.trim()).filter(Boolean).pop()||'').toLowerCase().replace(/^usa$/,'united states').replace(/^uk$/,'united kingdom').replace(/^uae$/,'united arab emirates');
 const json=(v)=>JSON.stringify(v).replace(/</g,'\\u003c');
 const displayDate=(v)=>v?String(v).slice(0,10):'Recent';
 const qtyLabel=(c)=>{
@@ -42,6 +48,14 @@ h1{font-size:clamp(34px,5vw,56px);line-height:1.2;margin:16px 0 24px;letter-spac
 @media(max-width:760px){.shell{width:calc(100% - 32px)}.grid,.index-grid{grid-template-columns:1fr}.hero{padding-top:32px}.nav{gap:16px;min-height:72px}.brand img{width:112px}.nav nav{gap:12px;font-size:14px}.nav small{display:none}.nav .nav-home{display:none}}
 `;
 
+// Links between pages: the country's market page and the other demand routes for the same country.
+const relatedBlock=(p)=>{
+ const m=marketFor(p.market);
+ const same=pages.filter(o=>o.slug!==p.slug&&countryOf(o.market)===countryOf(p.market)).slice(0,6);
+ const links=[...(m?[`<a class="index-card" href="${marketUrl(m,m.langs[0])}"><small>MARKET PAGE</small><h3>Wheat flour supply to ${esc(m.names.en)}</h3><p>Products, packing, ports and how quoting works for ${esc(m.names.en)}.</p></a>`]:[]),
+  ...same.map(o=>`<a class="index-card" href="/demand/${o.slug}/"><small>${esc(o.market)}</small><h3>${esc(o.content?.product||o.title)}</h3><p>${esc(o.title)}</p></a>`)];
+ return `<section class="section"><div class="shell"><p class="kicker">Related</p><h2>More for ${esc(p.market)}</h2>${links.length?`<div class="index-grid">${links.join('')}</div>`:''}<p class="copy"><a href="/demand/">All demand routes →</a> · <a href="/markets/">All markets →</a></p></div></section>`;
+};
 const generated=[];
 for(const p of pages){
  const c=p.content||{};
@@ -131,7 +145,7 @@ for(const p of pages){
 <script type="application/ld+json">${json(datasetSchema)}</script>
 <script type="application/ld+json">${json(faq)}</script>
 <style>${shellCss}</style></head><body>
-<header class="nav shell"><a class="brand" href="/" aria-label="Septlion Home"><img src="/brand/septlion-wordmark-navy.svg" alt="SEPTLION" width="144" height="52"></a><nav aria-label="Main navigation"><a class="nav-home" href="/">Home</a><a href="/discover">Discover</a><a href="/requests">Trade</a><a href="/require">Start a requirement</a>${arUrl?`<a href="${arUrl}" hreflang="ar" lang="ar">العربية</a>`:''}</nav></header>
+<header class="nav shell"><a class="brand" href="/" aria-label="Septlion Home"><img src="/brand/septlion-wordmark-navy.svg" alt="SEPTLION" width="144" height="52"></a><nav aria-label="Main navigation"><a class="nav-home" href="/">Home</a><a href="/markets/">Markets</a><a href="/demand/">Demand routes</a><a href="/discover">Discover</a><a href="/requests">Trade</a><a href="/require">Start a requirement</a>${arUrl?`<a href="${arUrl}" hreflang="ar" lang="ar">العربية</a>`:''}</nav></header>
 <main>
 <section class="hero shell"><p class="kicker">Demand-led market route</p><h1>${esc(product)}<br><em>${esc(p.market)}</em></h1><p class="lead">${esc(description)}</p><a class="cta" href="${intent}">Request a supply offer ↗</a></section>
 <section class="shell"><div class="grid">
@@ -143,7 +157,7 @@ for(const p of pages){
 <section class="section soft"><div class="shell"><p class="kicker">Why this page exists</p><h2>Built from observed demand.</h2><p class="copy">Septlion creates market-specific supply routes from recent public B2B buying signals. Buyer identities are not published here. The demand pattern determines the product, market and commercial context; your submitted RFQ determines the final specification, quantity and delivery structure.</p>
 <div class="faq"><article><h3>What should I send?</h3><p>Destination, quantity, preferred packing, product specification, target delivery window and preferred Incoterm.</p></article><article><h3>What happens next?</h3><p>Your RFQ enters Septlion Demand Intelligence for qualification, supplier-route matching and commercial offer construction.</p></article><article><h3>Is this a fixed-price listing?</h3><p>No. This is a demand route. Pricing is built against the actual requirement and supply path.</p></article></div>
 <a class="cta" href="${intent}">Create RFQ for ${esc(p.market)} ↗</a></div></section>
-</main><footer class="footer shell">Septlion LLC · Demand Intelligence · Demand score ${esc(score??'—')} · Updated ${esc(displayDate(p.updatedAt))}</footer>
+${relatedBlock(p)}</main><footer class="footer shell">Septlion LLC · Demand Intelligence · Demand score ${esc(score??'—')} · Updated ${esc(displayDate(p.updatedAt))}</footer>
 ${beacon}</body></html>`;
 
  const dir=path.join(demandRoot,p.slug);
@@ -155,9 +169,9 @@ ${beacon}</body></html>`;
 }
 
 const indexHtml=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Live Market Demand Routes | Septlion Supply</title><meta name="description" content="Demand-led supply routes created from recent public B2B buying signals across markets."><link rel="canonical" href="https://www.septlion.com/demand/"><meta name="robots" content="index,follow"><style>${shellCss}</style></head><body>
-<header class="nav shell"><a class="brand" href="/" aria-label="Septlion Home"><img src="/brand/septlion-wordmark-navy.svg" alt="SEPTLION" width="144" height="52"></a><nav aria-label="Main navigation"><a class="nav-home" href="/">Home</a><a href="/discover">Discover</a><a href="/requests">Trade</a><a href="/require">Start a requirement</a></nav></header>
+<header class="nav shell"><a class="brand" href="/" aria-label="Septlion Home"><img src="/brand/septlion-wordmark-navy.svg" alt="SEPTLION" width="144" height="52"></a><nav aria-label="Main navigation"><a class="nav-home" href="/">Home</a><a href="/markets/">Markets</a><a href="/demand/">Demand routes</a><a href="/discover">Discover</a><a href="/requests">Trade</a><a href="/require">Start a requirement</a></nav></header>
 <main class="shell"><section class="hero"><p class="kicker">Find demand → attract demand</p><h1>What buyers are<br><em>asking for now.</em></h1><p class="lead">Market-specific supply pages generated from recent public B2B buying signals. Choose a route and submit the exact requirement to Septlion.</p></section>
-<div class="index-grid">${generated.map(p=>`<a class="index-card" href="/demand/${p.slug}/"><small>${esc(p.market)}</small><h3>${esc(p.product)}</h3><p>${esc(p.description)}</p></a>`).join('')}</div></main>
+<p class="copy">Looking for a specific country? See <a href="/markets/"><b>our market pages</b></a> for the Middle East and Africa.</p><div class="index-grid">${generated.map(p=>`<a class="index-card" href="/demand/${p.slug}/"><small>${esc(p.market)}</small><h3>${esc(p.product)}</h3><p>${esc(p.description)}</p></a>`).join('')}</div></main>
 <footer class="footer shell">Septlion LLC · Demand Intelligence · ${generated.length} live demand routes</footer>${beacon}</body></html>`;
 await writeFile(path.join(demandRoot,'index.html'),indexHtml);
 await writeFile(path.join(demandRoot,'feed.json'),JSON.stringify({generatedAt:new Date().toISOString(),count:generated.length,pages:generated},null,2));

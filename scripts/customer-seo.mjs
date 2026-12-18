@@ -103,6 +103,12 @@ export function homepageSeo(html, products) {
   if (out.split(feed).length !== 2) throw new Error('Home page: product feed container not found exactly once');
   if (out.split('<link rel="canonical" href="https://www.septlion.com/">').length !== 2) throw new Error('Home page: canonical link not found exactly once');
   out = out.replace(feed, feed.replace('></div>', '>' + staticCards(products) + '</div>'));
+  // The home page is the site's strongest page: its menu links to the market and demand
+  // pages so search engines (and people) reach them from here, not only from the sitemap.
+  const menuAnchor = '<a role="menuitem" href="/require/">';
+  if (out.split(menuAnchor).length !== 2) throw new Error('Home page: menu "new request" link not found exactly once');
+  const item = (href, label, d) => `<a role="menuitem" href="${href}"><span class="tm-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg></span><span class="tm-tx"><b>${label}</b></span></a>\n    `;
+  out = out.replace(menuAnchor, item('/markets/', 'أسواقنا', 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18') + item('/demand/', 'الطلب في الأسواق', 'M4 19h16M7 16V10M12 16V6M17 16v-4') + menuAnchor);
   out = out.replace('<link rel="canonical" href="https://www.septlion.com/">', '<link rel="canonical" href="https://www.septlion.com/">\n' + HREFLANG);
   out = out.replace('<meta property="og:locale" content="ar_AR">', '<meta property="og:locale" content="ar_AR"><meta property="og:locale:alternate" content="en_US">');
   out = out.replace('</head>', `<script type="application/ld+json">${ld(structuredData(products, 'ar'))}</script>\n</head>`);
@@ -219,7 +225,7 @@ export async function applySeo(deployDir = path.join(ROOT, 'deploy'), {fetchImpl
   const logo = logoFromClient(await readFile(home, 'utf8'));
   if (logo) { await mkdir(path.join(deployDir, 'brand'), {recursive: true}); await writeFile(path.join(deployDir, 'brand/septlion-lockup-white.svg'), logo); }
   else throw new Error('Home page: logo sprite not found; the static pages would show no logo');
-  const markets = allMarketPages(products);
+  const markets = allMarketPages(products, demand);
   for (const m of markets) {
     await mkdir(path.dirname(path.join(deployDir, m.path)), {recursive: true});
     await writeFile(path.join(deployDir, m.path), m.html);

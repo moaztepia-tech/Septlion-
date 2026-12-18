@@ -319,7 +319,7 @@ export const stepsList = lang => `<ol class="steps">${T[lang].steps.map(([a, b])
 export const tradeBlock = lang => `<div class="tgrid">${TRADE[lang].items.map(([k, v]) => `<div class="panel"><h3>${esc(k)}</h3><p>${esc(v)}</p></div>`).join('')}</div>`;
 export const faqList = items => `<div class="faq">${items.map(([q, a], i) => `<details${i === 0 ? ' open' : ''}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>`;
 
-export function marketPage(m, lang, products) {
+export function marketPage(m, lang, products, demand = []) {
   const t = T[lang], u = U[lang], name = nameIn(m, lang), say = phraseIn(m, lang), port = portIn(m, lang), url = marketUrl(m, lang);
   const alternates = m.langs.length > 1 ? [...m.langs.map(l => ({lang: l, href: marketUrl(m, l)})), {lang: 'x-default', href: marketUrl(m, m.langs[0])}] : [];
   const title = t.title(say), desc = t.desc(say, port), faq = t.faq(say, port);
@@ -354,6 +354,7 @@ ${(BRIEFS[m.slug]?.[lang] || []).length ? `<section class="block wrap" aria-labe
 <div class="panel"><p class="sub" style="margin:0 0 12px">${esc(u.msgLabel)}</p><p class="msg">${esc(u.msg(say))}</p><a class="btn pri" style="width:100%" href="${esc(wa)}">${ICON_WA}${esc(t.wa)}</a></div></div></section>
 <section class="block wrap" aria-labelledby="fH"><div class="head"><h2 id="fH">${esc(t.faqH)}</h2></div>${faqList(faq)}</section>
 <section class="wrap"><div class="band"><div><h2>${esc(u.bandH)}</h2><p>${esc(u.bandP)}</p></div><div class="cta"><a class="btn pri" href="${esc(wa)}">${ICON_WA}${esc(t.wa)}</a><a class="btn" href="mailto:${EMAIL}">${esc(u.email)}</a></div></div></section>
+${demandRoutes(m, lang, demand)}
 ${same ? `<section class="block wrap" aria-labelledby="oH"><div class="head"><h2 id="oH" style="font-size:24px">${esc(t.others)}</h2></div><ul class="chips">${same}</ul></section>` : ''}
 </main>
 ${footer(lang, t.home)}${dock(lang, wa)}
@@ -378,11 +379,21 @@ ${footer(lang, t.home)}${dock(lang, wa)}</body></html>
 }
 
 /** Every market page as {path, html, url, lang, alternates} for writing and for the sitemap. */
-export function allMarketPages(products) {
+// Live demand routes (/demand/<slug>/) for this country, so the market page links to them.
+const ROUTES_H = {ar: 'طلبات حالية من هذا السوق', fr: 'Demandes récentes sur ce marché', en: 'Recent demand from this market', pt: 'Procura recente neste mercado'};
+function demandRoutes(m, lang, demand) {
+  const country = s => (String(s || '').split(',').map(x => x.trim()).filter(Boolean).pop() || '').toLowerCase();
+  const names = new Set([m.names.en.toLowerCase(), m.slug.replace(/-/g, ' '), ...(m.slug === 'united-arab-emirates' ? ['uae'] : [])]);
+  const rows = demand.filter(p => names.has(country(p.market)));
+  if (!rows.length) return '';
+  const li = rows.map(p => `<li><a href="/demand/${esc(p.slug)}/${lang === 'ar' && p.arUrl ? 'ar/' : ''}">${esc(p.title || p.product || p.slug)}</a></li>`).join('');
+  return `<section class="block wrap" aria-labelledby="rH"><div class="head"><h2 id="rH" style="font-size:24px">${esc(ROUTES_H[lang] || ROUTES_H.en)}</h2></div><ul class="chips">${li}</ul></section>`;
+}
+export function allMarketPages(products, demand = []) {
   const pages = [{path: 'markets/index.html', html: marketsIndex(), url: SITE + '/markets/', lang: 'en', alternates: []}];
   for (const m of MARKETS) for (const lang of m.langs) {
     const url = marketUrl(m, lang);
-    pages.push({path: 'markets/' + m.slug + '/' + (lang === m.langs[0] ? '' : lang + '/') + 'index.html', html: marketPage(m, lang, products), url, lang, market: m.names.en,
+    pages.push({path: 'markets/' + m.slug + '/' + (lang === m.langs[0] ? '' : lang + '/') + 'index.html', html: marketPage(m, lang, products, demand), url, lang, market: m.names.en,
       alternates: m.langs.length > 1 ? [...m.langs.map(l => ({lang: l, href: marketUrl(m, l)})), {lang: 'x-default', href: marketUrl(m, m.langs[0])}] : []});
   }
   return pages;
