@@ -165,7 +165,7 @@ export function requirementQuestion(field: RequirementField, lang: 'ar' | 'en', 
   } : {
     product: ['Which product do you need?', 'Write the product name as you know it, or describe what it is for.', 'Pick one of our products, or describe what you need and continue with the team.'],
     quantity: ['Roughly how much do you need? In containers or tons.', (product ? 'Got ' + product + '. Only' : 'Only') + ' the number is left: how many containers or tons?', 'Pick the closest, or type a rough number.'],
-    destination: ['Which city or port should we supply to?', 'Write the city or port, for example Port Sudan, Kassala or Jeddah.', 'The country alone is enough, for example Sudan or Saudi Arabia.'],
+    destination: ['Which city or port should we supply to?', 'Write the city or port, for example Mombasa, Dar es Salaam or Jeddah.', 'The country alone is enough, for example Sudan or Saudi Arabia.'],
     packing: [feed ? 'Which bag weight do you prefer: ' + feed.product.packing + '?' : genericFlour.test(data.product || '') ? 'Which flour type, and what bag weight? For example: bread flour, 50 kg.' : 'Which bag weight do you prefer?', 'Write the bag weight, such as 50 kg or 25 kg.', 'Pick the bag weight from the buttons.'],
     incoterm: [(isInland(data.destination) ? data.destination + ' is inland, so the sea price ends at Port Sudan; the offer covers the transport inland.\n\n' : '') + 'One last question: a price including freight and insurance to ' + seaPort(data.destination, lang) + ' (CIF), or at the loading port with you arranging shipping (FOB)?', 'Choose CIF if we ship, FOB if you have a forwarder, or «Quote both».', 'Pick a button, or «Quote both».'],
   };
