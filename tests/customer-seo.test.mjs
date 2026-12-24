@@ -99,3 +99,14 @@ test('each market page states how cargo gets there: sea, road, or sea then road'
  assert.ok(by('ethiopia/').includes('Djibouti–Addis Ababa'));
  assert.ok(!by('morocco/').includes('براً'));
 });
+
+test('every market page has the short request form, with WhatsApp still one tap away',async()=>{
+ const {allMarketPages,MARKETS}=await import('../scripts/market-pages.mjs');
+ const {DIAL}=await import('../scripts/quote-form.mjs');
+ for(const m of MARKETS)assert.ok(DIAL[m.slug],'calling code: '+m.slug);
+ for(const p of allMarketPages(products).slice(1)){
+  assert.equal(p.html.split('id="request"').length,2,p.url);
+  assert.ok(p.html.includes('href="#request"')&&p.html.includes('https://wa.me/249123667159'),p.url);
+  assert.ok(p.html.includes('functions/v1/submit-demand-rfq'),p.url);
+ }
+});

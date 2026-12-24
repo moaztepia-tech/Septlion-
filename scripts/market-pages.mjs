@@ -7,6 +7,7 @@
 import {visitScript} from './visit-beacon-snippet.mjs';
 import {SITE, esc, englishProduct} from './customer-seo.mjs';
 import {themeCss, ICON_WA, productVisual} from './seo-theme.mjs';
+import {quoteForm} from './quote-form.mjs';
 import {BRIEFS, BRIEF_TITLE, TRADE} from './market-briefs.mjs';
 
 const WHATSAPP = '249123667159', EMAIL = 'info@septlion.com';
@@ -292,11 +293,12 @@ ${jsonld.map(j => `<script type="application/ld+json">${ld(j)}</script>`).join('
 </head><body>`;
 }
 
-export function topBar(lang, {home, alt = [], wa, anchors = true}) {
+// `request`: the page has its own quotation form (#request), so the main button goes there.
+export function topBar(lang, {home, alt = [], wa, anchors = true, request = false}) {
   const u = U[lang];
   return `<header class="top"><div class="wrap"><a class="logo" href="${home}" aria-label="SEPTLION"><img src="/brand/septlion-lockup-white.svg" alt="SEPTLION سبتليون" width="150" height="45"></a>
 <nav aria-label="SEPTLION">${anchors ? `<a class="hide-s" href="#products">${u.products}</a><a class="hide-s" href="#how">${u.how}</a>` : ''}<a href="/markets/">${u.markets}</a>${alt.map(a => `<a class="lang" href="${a.href}" hreflang="${a.lang}" lang="${a.lang}">${a.label}</a>`).join('')}</nav>
-<a class="btn pri" href="${esc(wa)}">${ICON_WA}${u.quote}</a></div></header>`;
+${request ? `<a class="btn pri" href="#request">${u.quote}</a>` : `<a class="btn pri" href="${esc(wa)}">${ICON_WA}${u.quote}</a>`}</div></header>`;
 }
 
 // Same visitor counter as the customer site (scripts/visit-beacon-snippet.mjs).
@@ -307,7 +309,7 @@ export function footer(lang, home) {
   return `<footer class="foot"><div class="wrap"><img src="/brand/septlion-lockup-white.svg" alt="SEPTLION سبتليون" width="134" height="40"><nav><a href="${home}">${u.foot[0]}</a><a href="/markets/">${u.foot[1]}</a><a href="/demand/">${u.foot[2]}</a><a href="mailto:${EMAIL}">${EMAIL}</a></nav><span>${esc(t.footer)}</span></div></footer>${VISIT_SCRIPT}`;
 }
 
-export const dock = (lang, wa) => `<div class="dock"><a class="btn pri" href="${esc(wa)}">${ICON_WA}${U[lang].quote}</a></div>`;
+export const dock = (lang, wa, request = false) => request ? `<div class="dock two"><a class="btn pri" href="#request">${U[lang].quote}</a><a class="btn" href="${esc(wa)}">${ICON_WA}WhatsApp</a></div>` : `<div class="dock"><a class="btn pri" href="${esc(wa)}">${ICON_WA}${U[lang].quote}</a></div>`;
 
 export function productGrid(products, lang) {
   const t = T[lang];
@@ -341,10 +343,11 @@ export function marketPage(m, lang, products, demand = []) {
     {'@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: lang, mainEntity: faq.map(([q, a]) => ({'@type': 'Question', name: q, acceptedAnswer: {'@type': 'Answer', text: a}}))},
     {'@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{'@type': 'ListItem', position: 1, name: 'SEPTLION', item: SITE + '/'}, {'@type': 'ListItem', position: 2, name: t.all, item: SITE + '/markets/'}, {'@type': 'ListItem', position: 3, name, item: url}]},
   ];
-  return pageHead({lang, title, desc, url, alternates, jsonld}) + topBar(lang, {home: t.home, alt, wa}) + `
+  return pageHead({lang, title, desc, url, alternates, jsonld}) + topBar(lang, {home: t.home, alt, wa, request: true}) + `
 <main>
 <section class="hero wrap"><span class="eyebrow">${esc(t.kicker(REGIONS[m.region][lang]))}</span><h1>${esc(t.h1(say))}</h1><p class="lead">${esc(t.lead(say, port))}</p>${landNote}
-<div class="cta"><a class="btn pri" href="${esc(wa)}">${ICON_WA}${esc(t.wa)}</a><a class="btn" href="mailto:${EMAIL}">${esc(t.mail)}</a></div>
+<div class="cta"><a class="btn pri" href="#request">${esc(u.quote)}</a><a class="btn" href="${esc(wa)}">${ICON_WA}WhatsApp</a></div>
+${quoteForm(m, lang)}
 <div class="facts">${factNames.map((f, i) => `<div><span>${esc(f)}</span><b>${esc(factVals[i])}</b></div>`).join('')}</div></section>
 ${(BRIEFS[m.slug]?.[lang] || []).length ? `<section class="block wrap" aria-labelledby="bH"><div class="brief"><div><span class="eyebrow">${esc(REGIONS[m.region][lang])}</span><h2 id="bH">${esc(BRIEF_TITLE[lang](lang === 'fr' ? phraseIn(m, 'fr').replace(/^(au|en|à|pour) /, (x) => ({'au ': 'au ', 'en ': 'en ', 'à ': 'à ', 'pour ': 'vers '})[x]) : name))}</h2></div><ol class="points">${BRIEFS[m.slug][lang].map(b => `<li>${esc(b)}</li>`).join('')}</ol></div></section>` : ''}
 <section class="block wrap" id="products" aria-labelledby="pH"><div class="head"><div><span class="eyebrow">ZOLLANA</span><h2 id="pH">${esc(t.prodH)}</h2><p class="sub">${esc(t.prodSub)}</p></div></div>${productGrid(products, lang)}</section>
@@ -357,7 +360,7 @@ ${(BRIEFS[m.slug]?.[lang] || []).length ? `<section class="block wrap" aria-labe
 ${demandRoutes(m, lang, demand)}
 ${same ? `<section class="block wrap" aria-labelledby="oH"><div class="head"><h2 id="oH" style="font-size:24px">${esc(t.others)}</h2></div><ul class="chips">${same}</ul></section>` : ''}
 </main>
-${footer(lang, t.home)}${dock(lang, wa)}
+${footer(lang, t.home)}${dock(lang, wa, true)}
 </body></html>
 `;
 }

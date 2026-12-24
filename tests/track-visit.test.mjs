@@ -90,6 +90,9 @@ test('team alerts: first page from outside Egypt, or anyone opening the request 
  assert.equal(m.alertKind('/',null,true),null);
  assert.equal(m.alertKind('/e/leave','SD',true),null);
  assert.equal(m.alertKind('/e/request-open','EG',false),'request');
+ assert.equal(m.alertKind('/e/wa/markets/tunisia','TN',false),'contact');
+ assert.equal(m.alertKind('/e/email/markets/djibouti',null,false),'contact');
+ assert.equal(m.alertKind('/e/click','TN',false),null);
  assert.match(stronger,/revoke all on function core\.site_visit_alert\(text, text, text\) from public, anon, authenticated/);
  assert.match(stronger,/revoke all on function core\.site_visit_people\(date, boolean\) from public, anon, authenticated/);
  assert.match(index,/site_visit_alert/);
