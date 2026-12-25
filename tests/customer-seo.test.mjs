@@ -110,3 +110,12 @@ test('every market page has the short request form, with WhatsApp still one tap 
   assert.ok(p.html.includes('functions/v1/submit-demand-rfq'),p.url);
  }
 });
+
+test('the market pages wear the home page look: its logo, frame, font and bottom bar',async()=>{
+ const {allMarketPages}=await import('../scripts/market-pages.mjs');
+ for(const p of allMarketPages(products)){
+  assert.ok(p.html.includes('<g id="lg-h">')&&p.html.includes('class="frame"')&&p.html.includes('font-family:Readex'),p.url);
+  assert.ok(!p.html.includes('septlion-lockup-white'),'logo is inline: '+p.url);
+  assert.equal(p.html.includes('href="/#orders"'),p.lang==='ar','client screens are Arabic: '+p.url);
+ }
+});
