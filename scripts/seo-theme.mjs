@@ -4,7 +4,7 @@
 // comes from the same address the client uses, Cairo is the fallback.
 import {readFileSync} from 'node:fs';
 
-const CLIENT = readFileSync(new URL('../sites/customer-client/public/index.html', import.meta.url), 'utf8');
+export const CLIENT = readFileSync(new URL('../sites/customer-client/public/index.html', import.meta.url), 'utf8');
 const LOGO_SHAPE = /<g id="lg-h">[\s\S]*?<\/g><\/g>/.exec(CLIENT)?.[0];
 const READEX = CLIENT.match(/@font-face\{font-family:Readex;[^}]*\}/g);
 if (!LOGO_SHAPE || READEX?.length !== 2) throw new Error('Home page: logo or Readex font not found');

@@ -119,3 +119,18 @@ test('the market pages wear the home page look: its logo, frame, font and bottom
   assert.equal(p.html.includes('href="/#orders"'),p.lang==='ar','client screens are Arabic: '+p.url);
  }
 });
+
+test('the market form offers the same choices as the client quotation sheet',async()=>{
+ const {allMarketPages}=await import('../scripts/market-pages.mjs');
+ const {LEVELS}=await import('../scripts/quote-form.mjs');
+ const client=await readFile(new URL('../sites/customer-client/public/index.html',import.meta.url),'utf8');
+ assert.equal(LEVELS.length,7);
+ const land=/const LAND=\{(.*?)\},TRUCK_T/.exec(client)[1].match(/'[^':]+':/g).map(x=>x.slice(1,-2));
+ for(const p of allMarketPages(products).slice(1)){
+  const form=p.html.slice(p.html.indexOf('id="request"'),p.html.indexOf('</form>'));
+  assert.equal(form.split('<option ').length-1,products.length,'one choice per catalog product: '+p.url);
+  assert.ok(form.includes('name="quantity" type="number"'),p.url);
+ }
+ const ar=allMarketPages(products).filter(p=>p.lang==='ar'&&p.html.includes('value="land"')).map(p=>/إلى ([^<]+)<\/h1>/.exec(p.html)[1]);
+ assert.deepEqual([...ar].sort(),[...land].sort(),'trucks are offered for the same countries as in the client');
+});

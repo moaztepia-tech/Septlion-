@@ -357,7 +357,7 @@ export function marketPage(m, lang, products, demand = []) {
   return pageHead({lang, title, desc, url, alternates, jsonld}) + topBar(lang, {home: t.home, alt, wa, request: true}) + `
 <main>
 <section class="hero market wrap"><div class="hx-top"><span>${esc(REGIONS[m.region][lang])}</span><span dir="ltr">SEPTLION LLC · USA</span></div><h1>${esc(t.h1(say))}</h1>
-${quoteForm(m, lang, wa)}
+${quoteForm(m, lang, wa, products, ship?.mode === 'both')}
 <p class="lead">${esc(t.lead(say, port))}</p>${landNote}
 <div class="facts">${factNames.map((f, i) => `<div><span>${esc(f)}</span><b>${esc(factVals[i])}</b></div>`).join('')}</div></section>
 ${(BRIEFS[m.slug]?.[lang] || []).length ? `<section class="block wrap" aria-labelledby="bH"><div class="brief"><div><span class="eyebrow">${esc(REGIONS[m.region][lang])}</span><h2 id="bH">${esc(BRIEF_TITLE[lang](lang === 'fr' ? phraseIn(m, 'fr').replace(/^(au|en|à|pour) /, (x) => ({'au ': 'au ', 'en ': 'en ', 'à ': 'à ', 'pour ': 'vers '})[x]) : name))}</h2></div><ol class="points">${BRIEFS[m.slug][lang].map(b => `<li>${esc(b)}</li>`).join('')}</ol></div></section>` : ''}
