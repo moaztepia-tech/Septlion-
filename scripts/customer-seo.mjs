@@ -19,6 +19,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {allMarketPages, pageHead, topBar, productGrid, stepsList, faqList, footer, dock, MARKETS, marketUrl, tradeBlock} from './market-pages.mjs';
 import {allProductPages, PHOTO_DIR} from './product-pages.mjs';
+import {LOADS} from './product-copy.mjs';
 import {ICON_WA} from './seo-theme.mjs';
 
 export const SITE = 'https://www.septlion.com';
@@ -199,13 +200,18 @@ export function llmsTxt(products, demand = [], markets = [], goods = []) {
   ].join('\n');
 }
 
+// The catalog file still carries old counts for some packs (450 and 880 sacks of Asasi). Every
+// static page states the same container load as the product pages and the live cards.
+export const withLoads = products => products.map(p => !LOADS[p.id] ? p : {...p, fields: (p.fields || []).map(f => f.l !== 'كمية الحاوية' ? f :
+  {...f, v: f.v.replace(/[\d٠-٩][\d٠-٩٬,]*/, LOADS[p.id].toLocaleString('en-US'))})});
+
 export async function loadProducts(fetchImpl = globalThis.fetch) {
   try {
     const r = await fetchImpl(PRODUCTS_URL, {signal: AbortSignal.timeout(8000)});
-    if (r.ok) { const d = await r.json(); if (Array.isArray(d?.products) && d.products.length) return {products: d.products, source: 'live'}; }
+    if (r.ok) { const d = await r.json(); if (Array.isArray(d?.products) && d.products.length) return {products: withLoads(d.products), source: 'live'}; }
   } catch { /* fall back to the snapshot */ }
   const d = JSON.parse(await readFile(path.join(ROOT, 'sites/customer-client/seo/products.snapshot.json'), 'utf8'));
-  return {products: d.products, source: 'snapshot'};
+  return {products: withLoads(d.products), source: 'snapshot'};
 }
 
 // The lion and wordmark lockup the customer client draws in its header, saved as a file the

@@ -190,3 +190,10 @@ test('a catalog edit never stops the release or leaves a dead product link',asyn
  assert.equal(less.length,12);
  assert.ok(!less.some(p=>p.html.includes('/products/whole-wheat-flour/')));
 });
+
+test('every static page states one container load per pack',()=>{
+ const fixed=seo.withLoads(products),of=id=>seo.englishProduct(fixed.find(p=>p.id===id)).perContainer;
+ assert.match(of('asasi50'),/About 480 sacks/);
+ assert.match(of('asasi25'),/About 960 sacks/);
+ assert.match(of('asasi1'),/2,200 shrink packs/);
+});

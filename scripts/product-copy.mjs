@@ -2,11 +2,12 @@
 // English and French. Search terms were checked against Google's own suggestions on
 // 2026-12-26. No price is stated anywhere: quotations are priced per request.
 
-// Quality figures are the ones stored on the catalog's SKUs (core."SKU".specifications).
+// Khabbazo and Asasi carry the mill's own published figures (elmasagroup.com.eg/products, read
+// 26 Dec 2026: Arabian Bread and All Purpose); 72% extraction is printed on the mill's sacks.
 // Kamel's are industry reference values, not one mill's analysis, so its page says so.
 export const SPECS = {
-  khabbazo: {protein: '12.5%', gluten: '27–28%', ash: '0.60–0.65%', moisture: ['max', '14%'], absorption: ['min', '58%'], extraction: '72%', shelf: 12},
-  asasi: {protein: '12.5%', gluten: '27–28%', ash: '0.60–0.65%', moisture: ['max', '14%'], absorption: ['min', '58%'], extraction: '72%', shelf: 12},
+  khabbazo: {protein: ['min', '12.5%'], gluten: '25–27%', ash: '0.60–0.65%', moisture: ['max', '14%'], absorption: ['min', '55%'], falling: '250–350 s', extraction: '72%', shelf: 12},
+  asasi: {protein: ['min', '11.5%'], gluten: '24–26%', ash: '0.60–0.65%', moisture: ['max', '14%'], absorption: ['min', '55%'], falling: '250–300 s', extraction: '72%', shelf: 12},
   kamel: {protein: ['min', '12%'], ash: ['max', '1.9%'], moisture: ['max', '14%'], falling: ['min', '250 s'], extraction: ['about', '100%'], shelf: 6},
 };
 // A pair is a bound: ['max', '14%'] reads "14% كحد أقصى", "max. 14%".
@@ -27,7 +28,7 @@ export const UI = {
     bound: {max: v => `${v} كحد أقصى`, min: v => `${v} فأكثر`, about: v => `نحو ${v}`}, seconds: 'ثانية',
     specs: {protein: 'البروتين', gluten: 'الجلوتين الرطب', ash: 'الرماد', moisture: 'الرطوبة', absorption: 'امتصاص الماء', falling: 'رقم السقوط', extraction: 'نسبة الاستخراج', shelf: 'الصلاحية'},
     months: n => n === 12 ? '12 شهراً من تاريخ الإنتاج' : `${n} أشهر من تاريخ الإنتاج`,
-    specH: 'المواصفات', specNote: 'قيم نموذجية. تُحسب الصلاحية مع التخزين في مكان بارد وجاف. ونذكر رقم السقوط وأساس التحليل والحدود النهائية في عرض السعر. إذا احتجت أرقاماً أخرى أو تدعيماً، راسلنا على واتساب.',
+    specH: 'المواصفات', specNote: 'قيم نموذجية. تُحسب الصلاحية مع التخزين في مكان بارد وجاف. ونذكر أساس التحليل والحدود النهائية في عرض السعر. إذا احتجت أرقاماً أخرى أو تدعيماً، راسلنا على واتساب.',
     refNote: 'هذه قيم مرجعية لدقيق القمح الكامل. وتُثبَّت مواصفات المطحن في عرض السعر والعقد قبل الشحن.',
     packH: 'العبوات وحمولة الحاوية', packSub: 'أقصى حمولة لحاوية 20 قدماً مع الرص على الأرض بدون طبالٍ. المعتاد من 22 إلى 24 طناً، ويقل مع الطبالي أو حد الوزن في بلدك. العدد النهائي يُثبَّت في عرض السعر.', atQuote: 'يُحدَّد في عرض السعر', cols: ['العبوة', 'العدد في الحاوية', 'الوزن الصافي'],
     sack: 'كيس', shrink: 'ربطة (10 × 1 كجم)', ton: 'طن', kg: 'كجم', compareH: 'أي دقيق يناسبك؟', compareCols: ['الصنف', 'الأنسب له', 'العبوات'],
@@ -41,7 +42,7 @@ export const UI = {
     bound: {max: v => `max. ${v}`, min: v => `min. ${v}`, about: v => `about ${v}`}, seconds: 'seconds',
     specs: {protein: 'Protein', gluten: 'Wet gluten', ash: 'Ash', moisture: 'Moisture', absorption: 'Water absorption', falling: 'Falling number', extraction: 'Extraction rate', shelf: 'Shelf life'},
     months: n => `${n} months from production`,
-    specH: 'Specification', specNote: 'Typical values. Shelf life assumes cool, dry storage. Falling number, the test basis and final limits are stated in the quotation. For other figures or fortification, write to us on WhatsApp.',
+    specH: 'Specification', specNote: 'Typical values. Shelf life assumes cool, dry storage. The test basis and final limits are stated in the quotation. For other figures or fortification, write to us on WhatsApp.',
     refNote: 'These are reference values for whole wheat flour. The mill’s own specification is fixed in the quotation and contract before shipment.',
     packH: 'Packs and container load', packSub: 'Maximum for a 20 ft container, floor-loaded without pallets. Typical loads are 22–24 t; pallets or your road weight limit reduce them. The final count is fixed in the quotation.', atQuote: 'confirmed in the quotation', cols: ['Pack', 'Per container', 'Net weight'],
     sack: 'sacks', shrink: 'shrink packs of 10 × 1 kg', ton: 't', kg: 'kg', compareH: 'Which flour do you need?', compareCols: ['Flour', 'Best for', 'Packs'],
@@ -55,7 +56,7 @@ export const UI = {
     bound: {max: v => `max. ${v}`, min: v => `min. ${v}`, about: v => `env. ${v}`}, seconds: 'secondes',
     specs: {protein: 'Protéines', gluten: 'Gluten humide', ash: 'Cendres', moisture: 'Humidité', absorption: "Absorption d'eau", falling: 'Indice de chute', extraction: "Taux d'extraction", shelf: 'Conservation'},
     months: n => `${n} mois après production`,
-    specH: 'Spécifications', specNote: 'Valeurs typiques. Conservation au frais et au sec. L’indice de chute, la base d’analyse et les limites finales sont précisés dans la cotation. Pour d’autres valeurs ou un enrichissement, écrivez-nous sur WhatsApp.',
+    specH: 'Spécifications', specNote: 'Valeurs typiques. Conservation au frais et au sec. La base d’analyse et les limites finales sont précisées dans la cotation. Pour d’autres valeurs ou un enrichissement, écrivez-nous sur WhatsApp.',
     refNote: 'Valeurs de référence pour une farine complète. Les spécifications du moulin sont fixées dans la cotation et le contrat avant expédition.',
     packH: 'Emballages et chargement', packSub: 'Maximum pour un conteneur de 20 pieds, chargé au sol sans palettes. Un chargement courant fait 22 à 24 t ; les palettes ou la limite de poids routière le réduisent. Le nombre final est fixé dans la cotation.', atQuote: 'précisé dans la cotation', cols: ['Emballage', 'Par conteneur', 'Poids net'],
     sack: 'sacs', shrink: 'packs de 10 × 1 kg', ton: 't', kg: 'kg', compareH: 'Quelle farine vous faut-il ?', compareCols: ['Farine', 'Idéale pour', 'Emballages'],
@@ -68,29 +69,29 @@ export const UI = {
 export const PRODUCT_COPY = {
   khabbazo: {
     ar: {name: 'زولانا خبازو', best: 'الخبز والمخبوزات في المخابز والأفران', title: 'دقيق مخابز مصري بالجملة 50 و25 كيلو | زولانا خبازو', h1: 'دقيق مخابز بالجملة: زولانا خبازو',
-      desc: 'دقيق مخابز مطحون في مصر، في أكياس 50 و25 كجم، بروتين 12.5% وجلوتين رطب 27–28%. أقل طلب حاوية 20 قدماً. اطلب عرض سعر إلى مينائك.',
+      desc: 'دقيق مخابز مطحون في مصر، في أكياس 50 و25 كجم، بروتين 12.5% فأكثر وجلوتين رطب 25–27%. أقل طلب حاوية 20 قدماً. اطلب عرض سعر إلى مينائك.',
       lead: 'دقيق قمح (طحين) للمخابز، مطحون في مصر ومعبأ في أكياس منسوجة (شوال) 50 أو 25 كجم. للمستوردين وتجار الجملة وسلاسل المخابز.',
-      faq: [['ما الفرق بين دقيق المخابز والدقيق متعدد الاستخدامات؟', 'المواصفات الأساسية المعلنة واحدة للصنفين، والفرق في الاستخدام الموصى به والعبوات: خبازو للمخابز، وأساسي للطهي والخبز ويتوفر أيضاً في عبوة 1 كجم. اكتب لنا نوع الخبز الذي تنتجه، ونثبّت المواصفات المناسبة في عرض السعر.'], ['كم كيس خبازو في حاوية 20 قدماً؟', 'حتى 480 كيساً من 50 كجم، أو 960 كيساً من 25 كجم، أي قرابة 24 طناً صافياً.'], ['هل أستطيع خلط 50 و25 كجم في حاوية واحدة؟', 'اكتب ذلك في طلبك، ونؤكد لك الإمكانية والعدد في عرض السعر.'], ['هل يمكن تدعيم الدقيق بالحديد وحمض الفوليك؟', 'اذكر متطلبات التدعيم في بلدك مع الطلب، ونوضح المتاح في عرض السعر قبل أي التزام.']]},
+      faq: [['ما الفرق بين دقيق المخابز والدقيق متعدد الاستخدامات؟', 'خبازو أعلى بروتيناً (12.5% فأكثر) وجلوتيناً (25–27%)، وهو للمخابز. وأساسي بروتينه 11.5% فأكثر، وهو للطهي والخبز ويتوفر أيضاً في عبوة 1 كجم. اكتب لنا نوع الخبز الذي تنتجه، ونثبّت المواصفات المناسبة في عرض السعر.'], ['كم كيس خبازو في حاوية 20 قدماً؟', 'حتى 480 كيساً من 50 كجم، أو 960 كيساً من 25 كجم، أي قرابة 24 طناً صافياً.'], ['هل أستطيع خلط 50 و25 كجم في حاوية واحدة؟', 'اكتب ذلك في طلبك، ونؤكد لك الإمكانية والعدد في عرض السعر.'], ['هل يمكن تدعيم الدقيق بالحديد وحمض الفوليك؟', 'اذكر متطلبات التدعيم في بلدك مع الطلب، ونوضح المتاح في عرض السعر قبل أي التزام.']]},
     en: {name: 'Zollana Khabbazo', best: 'Bread and bakery products', title: 'Egyptian Bread Flour Wholesale, 50kg & 25kg | Zollana Khabbazo', h1: 'Wholesale bread flour: Zollana Khabbazo',
-      desc: 'Bakery wheat flour milled in Egypt, in 50 kg and 25 kg sacks, 12.5% protein and 27–28% wet gluten. Minimum order one 20 ft container. Request a quotation to your port.',
+      desc: 'Bakery wheat flour milled in Egypt, in 50 kg and 25 kg sacks, min. 12.5% protein and 25–27% wet gluten. Minimum order one 20 ft container. Request a quotation to your port.',
       lead: 'Wheat flour for bakeries, milled in Egypt and packed in woven 50 kg or 25 kg sacks. For importers, wholesalers and bakery chains that buy by the container.',
-      faq: [['What is the difference between bread flour and all-purpose flour?', 'The published core figures are the same for both. The difference is recommended use and packs: Khabbazo is for bakeries, while Asasi is for cooking and baking and also comes in 1 kg packs. Tell us what bread you make and we fix the right specification in the quotation.'], ['How many bags of Khabbazo fit in a 20 ft container?', 'Up to 480 sacks of 50 kg or 960 sacks of 25 kg, close to 24 tonnes net.'], ['Can I mix 50 kg and 25 kg sacks in one container?', 'Write it in your request. We confirm whether it is possible, and the count, in the quotation.'], ['Can the flour be fortified with iron and folic acid?', 'Tell us the fortification rules in your country. The quotation states what is available before you commit.']]},
+      faq: [['What is the difference between bread flour and all-purpose flour?', 'Khabbazo has more protein (min. 12.5%) and wet gluten (25–27%) and is made for bakeries. Asasi has min. 11.5% protein, suits both cooking and baking, and also comes in 1 kg packs. Tell us what bread you make and we fix the right specification in the quotation.'], ['How many bags of Khabbazo fit in a 20 ft container?', 'Up to 480 sacks of 50 kg or 960 sacks of 25 kg, close to 24 tonnes net.'], ['Can I mix 50 kg and 25 kg sacks in one container?', 'Write it in your request. We confirm whether it is possible, and the count, in the quotation.'], ['Can the flour be fortified with iron and folic acid?', 'Tell us the fortification rules in your country. The quotation states what is available before you commit.']]},
     fr: {name: 'Zollana Khabbazo', best: 'Pain et viennoiserie en boulangerie', title: "Farine boulangère d'Égypte en gros, 50 et 25 kg | Zollana Khabbazo", h1: 'Farine boulangère en gros : Zollana Khabbazo',
-      desc: 'Farine boulangère moulue en Égypte, en sacs de 50 et 25 kg, 12,5 % de protéines, gluten humide 27–28 %. Minimum : un conteneur de 20 pieds. Demandez une cotation.',
+      desc: 'Farine boulangère moulue en Égypte, en sacs de 50 et 25 kg, min. 12,5 % de protéines, gluten humide 25–27 %. Minimum : un conteneur de 20 pieds. Demandez une cotation.',
       lead: 'Une farine de blé pour boulangeries, moulue en Égypte, en sacs tissés de 50 ou 25 kg. Pour les importateurs, grossistes et chaînes de boulangeries qui achètent au conteneur.',
-      faq: [['Quelle différence avec une farine tout usage ?', 'Les valeurs publiées sont les mêmes. La différence tient à l’usage conseillé et aux formats : Khabbazo pour les boulangeries, Asasi pour la cuisine, la pâtisserie et le pain, aussi en sachets de 1 kg. Indiquez le pain que vous produisez : nous fixons les spécifications adaptées dans la cotation.'], ['Combien de sacs dans un conteneur de 20 pieds ?', 'Jusqu’à 480 sacs de 50 kg ou 960 sacs de 25 kg, soit près de 24 tonnes nettes.'], ['Peut-on mélanger sacs de 50 et 25 kg ?', 'Précisez-le dans votre demande. Nous confirmons la faisabilité et le nombre de sacs dans la cotation.'], ['La farine peut-elle être enrichie en fer et acide folique ?', "Indiquez les règles d'enrichissement de votre pays. La cotation précise ce qui est disponible avant tout engagement."]]},
+      faq: [['Quelle différence avec une farine tout usage ?', 'Khabbazo contient plus de protéines (min. 12,5 %) et de gluten humide (25–27 %) ; elle est destinée aux boulangeries. Asasi, à 11,5 % de protéines minimum, convient à la cuisine, à la pâtisserie et au pain, aussi en sachets de 1 kg. Indiquez le pain que vous produisez : nous fixons les spécifications adaptées dans la cotation.'], ['Combien de sacs dans un conteneur de 20 pieds ?', 'Jusqu’à 480 sacs de 50 kg ou 960 sacs de 25 kg, soit près de 24 tonnes nettes.'], ['Peut-on mélanger sacs de 50 et 25 kg ?', 'Précisez-le dans votre demande. Nous confirmons la faisabilité et le nombre de sacs dans la cotation.'], ['La farine peut-elle être enrichie en fer et acide folique ?', "Indiquez les règles d'enrichissement de votre pays. La cotation précise ce qui est disponible avant tout engagement."]]},
   },
   asasi: {
     ar: {name: 'زولانا أساسي', best: 'الطهي والخبز، والبيع في المتاجر', title: 'دقيق مصري متعدد الاستخدامات بالجملة | زولانا أساسي', h1: 'دقيق متعدد الاستخدامات بالجملة: زولانا أساسي',
-      desc: 'دقيق قمح متعدد الاستخدامات في أكياس 50 و25 كجم وعبوات 1 كجم للمتاجر. بروتين 12.5% واستخراج 72%. أقل طلب حاوية 20 قدماً.',
+      desc: 'دقيق قمح متعدد الاستخدامات في أكياس 50 و25 كجم وعبوات 1 كجم للمتاجر. بروتين 11.5% فأكثر واستخراج 72%. أقل طلب حاوية 20 قدماً.',
       lead: 'دقيق قمح (طحين) مطحون في مصر، للمطعم والمخبز والبيت. أكياس منسوجة (شوال) 50 و25 كجم للجملة، وعبوات ورقية 1 كجم للمتاجر.',
       faq: [['هل يصلح أساسي للخبز؟', 'نعم، هو للطهي والخبز. وإذا كان إنتاجك كله خبزاً ومخبوزات فانظر أيضاً إلى زولانا خبازو.'], ['كيف تُعبأ عبوات 1 كجم؟', 'أكياس ورقية، كل 10 أكياس في ربطة مغلّفة واحدة. وتحمل الحاوية حتى 2,200 ربطة، أي 22,000 كيس.'], ['كم كيس أساسي في حاوية 20 قدماً؟', 'حتى 480 كيساً من 50 كجم، أو 960 كيساً من 25 كجم، ويُؤكَّد العدد في عرض السعر.'], ['ما مدة الصلاحية؟', '12 شهراً من تاريخ الإنتاج عند التخزين في مكان بارد وجاف. الحرارة العالية تقصّر المدة.']]},
     en: {name: 'Zollana Asasi', best: 'Cooking, baking and retail shelves', title: 'Egyptian All-Purpose Flour Wholesale, 50kg to 1kg | Zollana Asasi', h1: 'Wholesale all-purpose flour: Zollana Asasi',
-      desc: 'All-purpose wheat flour in 50 kg and 25 kg sacks and 1 kg retail packs. 12.5% protein, 72% extraction. Minimum order one 20 ft container.',
+      desc: 'All-purpose wheat flour in 50 kg and 25 kg sacks and 1 kg retail packs. Min. 11.5% protein, 72% extraction. Minimum order one 20 ft container.',
       lead: 'One flour for restaurants, bakeries and homes, milled in Egypt. Woven 50 kg and 25 kg sacks for wholesalers, and 1 kg paper packs ready for shop shelves.',
       faq: [['Can Asasi be used for bread?', 'Yes, it is for cooking and baking. If you only make bread and bakery products, look at Zollana Khabbazo as well.'], ['How are the 1 kg packs shipped?', 'In paper bags, ten to a shrink pack. A container carries up to 2,200 shrink packs, or 22,000 bags.'], ['How many sacks fit in a 20 ft container?', 'Up to 480 sacks of 50 kg or 960 sacks of 25 kg, confirmed in the quotation.'], ['What is the shelf life?', '12 months from production when stored cool and dry. High heat shortens it.']]},
     fr: {name: 'Zollana Asasi', best: 'Cuisine, pâtisserie et vente en magasin', title: "Farine tout usage d'Égypte en gros, 50, 25 et 1 kg | Zollana Asasi", h1: 'Farine de blé tout usage en gros : Zollana Asasi',
-      desc: 'Farine de blé tout usage en sacs de 50 et 25 kg et sachets de 1 kg. 12,5 % de protéines, extraction 72 %. Minimum : un conteneur de 20 pieds.',
+      desc: 'Farine de blé tout usage en sacs de 50 et 25 kg et sachets de 1 kg. Min. 11,5 % de protéines, extraction 72 %. Minimum : un conteneur de 20 pieds.',
       lead: 'Une seule farine pour le restaurant, la boulangerie et la maison, moulue en Égypte. Sacs tissés de 50 et 25 kg pour les grossistes, sachets papier de 1 kg prêts pour les rayons.',
       faq: [['Asasi convient-elle au pain ?', 'Oui, elle sert à la cuisine et à la boulangerie. Pour une production exclusivement boulangère, voyez aussi Zollana Khabbazo.'], ['Comment sont expédiés les sachets de 1 kg ?', 'En sachets papier, par packs filmés de dix. Un conteneur contient jusqu’à 2 200 packs, soit 22 000 sachets.'], ['Combien de sacs dans un conteneur de 20 pieds ?', 'Jusqu’à 480 sacs de 50 kg ou 960 sacs de 25 kg, nombre confirmé dans la cotation.'], ['Quelle est la durée de conservation ?', '12 mois après production, au frais et au sec. Une forte chaleur réduit cette durée.']]},
   },
