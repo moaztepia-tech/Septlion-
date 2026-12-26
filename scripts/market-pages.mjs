@@ -8,7 +8,7 @@ import {visitScript} from './visit-beacon-snippet.mjs';
 import {SITE, esc, englishProduct} from './customer-seo.mjs';
 import {themeCss, ICON_WA, ICONS, LOGO, LOGO_DEFS, FRAME, productVisual} from './seo-theme.mjs';
 import {quoteForm} from './quote-form.mjs';
-import {productPath} from './product-pages.mjs';
+import {productPath, footLinks} from './product-pages.mjs';
 import {BRIEFS, BRIEF_TITLE, TRADE} from './market-briefs.mjs';
 
 const WHATSAPP = '249123667159', EMAIL = 'info@septlion.com';
@@ -139,7 +139,7 @@ const T = {
     wa: 'اطلب عرض سعر على واتساب', waText: m => `مرحباً، أريد عرض سعر لدقيق قمح زولانا إلى ${m}.`, mail: 'راسلنا بالبريد',
     prodH: 'أصناف زولانا', prodSub: 'أقل طلب حاوية 20 قدماً. السعر يُحدَّد في عرض السعر حسب الوجهة والكمية والشروط.',
     labels: ['التعبئة', 'أقل طلب', 'كمية الحاوية', 'الاستخدام'],
-    howH: 'كيف يتم الطلب', steps: [['أرسل احتياجك', 'الصنف، والكمية بالحاويات، والتعبئة، وميناء الوصول.'], ['استلم عرضاً واحداً', 'المواصفات والكمية والميناء وشرط الشحن (FOB أو CFR أو CIF) وشروط الدفع في عرض واحد.'], ['تابع التنفيذ', 'بعد الاتفاق تنسّق SEPTLION التوريد والتصنيع والمستندات والشحن حتى التسليم.']],
+    howH: 'كيف يتم الطلب', steps: [['أرسل احتياجك', 'الصنف، والكمية بالحاويات، والتعبئة، وميناء الوصول.'], ['استلم عرضاً واحداً', 'المواصفات والكمية والميناء وشرط الشحن (FOB أو CFR أو CIF) وشروط الدفع في عرض واحد.'], ['تابع التنفيذ', 'بعد الاتفاق تنسّق SEPTLION التوريد والتصنيع والمستندات والشحن حتى نقطة التسليم المتفق عليها.']],
     sendH: 'ماذا ترسل لنا؟', send: ['الصنف ووزن العبوة (50 أو 25 أو 10 أو 1 كجم)', 'الكمية بعدد الحاويات وتكرار الطلب', 'ميناء الوصول أو مدينة التسليم', 'شرط الشحن المفضل: FOB أو CFR أو CIF', 'أي مواصفات أو شهادات مطلوبة في بلدك'],
     faqH: 'أسئلة شائعة',
     faq: (m, port) => [[`هل تورّدون دقيق القمح إلى ${m}؟`, `نعم، نجهّز عرض سعر لأي مشترٍ تجاري في ${m}، والتسليم إلى ${port} أو الميناء الذي تحدده.`], ['ما أقل كمية؟', 'حاوية واحدة 20 قدماً من أي صنف.'], ['ما التعبئة المتاحة؟', 'أكياس 50 و25 كجم، وأكياس 10 كجم، وعبوات 1 كجم مجمّعة.'], ['هل السعر ثابت؟', 'لا. السعر يُبنى على الكمية والتعبئة والوجهة وشرط الشحن، ويصلك في عرض السعر.'], ['من هي SEPTLION؟', 'شركة تجارة بين الشركات مسجلة في الولايات المتحدة، تحوّل طلب المشتري إلى عرض سعر واحد وتنسّق التوريد والشحن حتى التسليم.']],
@@ -156,7 +156,7 @@ const T = {
     wa: 'Demander une cotation sur WhatsApp', waText: m => `Bonjour, je souhaite une cotation pour la farine de blé ZOLLANA ${m}.`, mail: 'Écrire par e-mail',
     prodH: 'La gamme ZOLLANA', prodSub: 'Commande minimum : un conteneur de 20 pieds. Le prix est donné dans la cotation selon la destination, le volume et les conditions.',
     labels: ['Emballage', 'Commande minimum', 'Par conteneur', 'Usage'],
-    howH: 'Comment commander', steps: [['Envoyez votre besoin', 'Produit, nombre de conteneurs, emballage et port de destination.'], ['Recevez une cotation unique', 'Spécifications, quantité, port, Incoterm (FOB, CFR ou CIF) et paiement dans une seule offre.'], ["Suivez l'exécution", "Après accord, SEPTLION coordonne l'approvisionnement, la fabrication, les documents et le transport jusqu'à la livraison."]],
+    howH: 'Comment commander', steps: [['Envoyez votre besoin', 'Produit, nombre de conteneurs, emballage et port de destination.'], ['Recevez une cotation unique', 'Spécifications, quantité, port, Incoterm (FOB, CFR ou CIF) et paiement dans une seule offre.'], ["Suivez l'exécution", "Après accord, SEPTLION coordonne l'approvisionnement, la fabrication, les documents et le transport jusqu'au point de livraison convenu."]],
     sendH: 'Que nous envoyer ?', send: ["Le produit et le poids du sac (50, 25, 10 ou 1 kg)", 'La quantité en conteneurs et la fréquence', 'Le port ou la ville de livraison', "L'Incoterm souhaité : FOB, CFR ou CIF", 'Les normes ou certificats exigés dans votre pays'],
     faqH: 'Questions fréquentes',
     faq: (m, port) => [[`Livrez-vous de la farine de blé ${m} ?`, `Oui. Nous établissons une cotation pour tout acheteur professionnel ${m}, avec livraison à ${port} ou au port que vous indiquez.`], ['Quelle est la commande minimum ?', "Un conteneur de 20 pieds, quel que soit le produit."], ['Quels emballages ?', 'Sacs de 50 et 25 kg, sacs de 10 kg et sachets de 1 kg en packs filmés.'], ['Le prix est-il fixe ?', "Non. Le prix dépend du volume, de l'emballage, de la destination et de l'Incoterm ; il figure dans la cotation."], ['Qui est SEPTLION ?', "Une société de négoce B2B enregistrée aux États-Unis : elle transforme le besoin de l'acheteur en une cotation unique et coordonne l'approvisionnement et le transport jusqu'à la livraison."]],
@@ -173,7 +173,7 @@ const T = {
     wa: 'Request a quotation on WhatsApp', waText: m => `Hello, I would like a quotation for ZOLLANA wheat flour to ${m}.`, mail: 'Email us',
     prodH: 'ZOLLANA flour range', prodSub: 'Minimum order is one 20 ft container. Prices are given in the quotation for your destination, volume and terms.',
     labels: ['Packing', 'Minimum order', 'Per container', 'Use'],
-    howH: 'How to order', steps: [['Send your requirement', 'Product, number of containers, packing and destination port.'], ['Receive one quotation', 'Specification, quantity, port, Incoterm (FOB, CFR or CIF) and payment terms in a single offer.'], ['Follow execution', 'After agreement, SEPTLION coordinates supply, manufacturing, documents and logistics to delivery.']],
+    howH: 'How to order', steps: [['Send your requirement', 'Product, number of containers, packing and destination port.'], ['Receive one quotation', 'Specification, quantity, port, Incoterm (FOB, CFR or CIF) and payment terms in a single offer.'], ['Follow execution', 'After agreement, SEPTLION coordinates supply, manufacturing, documents and logistics to the agreed delivery point.']],
     sendH: 'What to send us', send: ['Product and bag size (50, 25, 10 or 1 kg)', 'Quantity in containers and how often', 'Destination port or delivery city', 'Preferred Incoterm: FOB, CFR or CIF', 'Any standards or certificates required in your country'],
     faqH: 'Frequently asked questions',
     faq: (m, port) => [[`Do you supply wheat flour to ${m}?`, `Yes. We prepare a quotation for any commercial buyer in ${m}, delivered to ${port} or the port you name.`], ['What is the minimum order?', 'One 20 ft container of any product.'], ['Which packing is available?', '50 kg and 25 kg sacks, 10 kg bags and 1 kg packs, shrink-wrapped.'], ['Is the price fixed?', 'No. The price depends on volume, packing, destination and Incoterm, and is given in the quotation.'], ['Who is SEPTLION?', 'A US-registered B2B managed-trade company that turns a buyer requirement into one quotation and coordinates supply and shipping through to delivery.']],
@@ -190,7 +190,7 @@ const T = {
     wa: 'Pedir cotação no WhatsApp', waText: m => `Olá, gostaria de uma cotação de farinha de trigo ZOLLANA ${m}.`, mail: 'Enviar e-mail',
     prodH: 'A gama ZOLLANA', prodSub: 'Encomenda mínima: um contentor de 20 pés. O preço é indicado na cotação conforme o destino, o volume e as condições.',
     labels: ['Embalagem', 'Encomenda mínima', 'Por contentor', 'Utilização'],
-    howH: 'Como encomendar', steps: [['Envie a sua necessidade', 'Produto, número de contentores, embalagem e porto de destino.'], ['Receba uma cotação única', 'Especificação, quantidade, porto, Incoterm (FOB, CFR ou CIF) e pagamento numa só oferta.'], ['Acompanhe a execução', 'Após o acordo, a SEPTLION coordena o fornecimento, a produção, os documentos e o transporte até à entrega.']],
+    howH: 'Como encomendar', steps: [['Envie a sua necessidade', 'Produto, número de contentores, embalagem e porto de destino.'], ['Receba uma cotação única', 'Especificação, quantidade, porto, Incoterm (FOB, CFR ou CIF) e pagamento numa só oferta.'], ['Acompanhe a execução', 'Após o acordo, a SEPTLION coordena o fornecimento, a produção, os documentos e o transporte até ao ponto de entrega acordado.']],
     sendH: 'O que nos enviar', send: ['Produto e peso do saco (50, 25, 10 ou 1 kg)', 'Quantidade em contentores e frequência', 'Porto ou cidade de entrega', 'Incoterm pretendido: FOB, CFR ou CIF', 'Normas ou certificados exigidos no seu país'],
     faqH: 'Perguntas frequentes',
     faq: (m, port) => [[`Fornecem farinha de trigo ${m}?`, `Sim. Preparamos uma cotação para qualquer comprador profissional ${m}, com entrega em ${port} ou no porto que indicar.`], ['Qual é a encomenda mínima?', 'Um contentor de 20 pés de qualquer produto.'], ['Que embalagens existem?', 'Sacos de 50 e 25 kg, sacos de 10 kg e pacotes de 1 kg em fardos.'], ['O preço é fixo?', 'Não. Depende do volume, da embalagem, do destino e do Incoterm, e é indicado na cotação.'], ['Quem é a SEPTLION?', 'Uma empresa de comércio B2B registada nos Estados Unidos, que transforma o pedido do comprador numa cotação única e coordena o fornecimento e o transporte até à entrega.']],
@@ -310,7 +310,7 @@ export const VISIT_SCRIPT = visitScript('https://jfbmxowdmfdzyoauqgwn.supabase.c
 
 export function footer(lang, home) {
   const u = U[lang], t = T[lang];
-  return `<footer class="foot"><div class="wrap">${LOGO}<nav><a href="${home}">${u.foot[0]}</a><a href="/markets/">${u.foot[1]}</a><a href="/demand/">${u.foot[2]}</a><a href="mailto:${EMAIL}">${EMAIL}</a></nav><span>${esc(t.footer)}</span></div></footer>${VISIT_SCRIPT}`;
+  return `<footer class="foot"><div class="wrap">${LOGO}<nav><a href="${home}">${u.foot[0]}</a><a href="/markets/">${u.foot[1]}</a><a href="/demand/">${u.foot[2]}</a>${footLinks(lang).map(([href, label]) => `<a href="${href}">${esc(label)}</a>`).join('')}<a href="mailto:${EMAIL}">${EMAIL}</a></nav><span>${esc(t.footer)}</span></div></footer>${VISIT_SCRIPT}`;
 }
 
 // The home page's bottom bar and its floating contact buttons. Discover and My requests are

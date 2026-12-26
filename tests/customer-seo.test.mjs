@@ -80,7 +80,7 @@ test('every target market gets a page in its buyers’ language, with honest wor
  assert.ok(by('morocco/fr/').html.includes('hreflang="ar" href="https://www.septlion.com/markets/morocco/"'));
  for(const p of pages){
   assert.ok(p.html.includes(`<link rel="canonical" href="${p.url}">`),p.url);
-  assert.ok(!/price|\$\s?\d|USD\s?\d/i.test(p.html.replace(/Prices are given|prix est|price is|price depends|the price/gi,'')),'no prices: '+p.url);
+  assert.ok(!/price|\$\s?\d|USD\s?\d/i.test(p.html.replace(/<a href="\/guides\/.*?<\/a>/g,'').replace(/Prices are given|prix est|price is|price depends|the price/gi,'')),'no prices: '+p.url);
   assert.ok(!/we have (shipped|delivered)|already supply|clients in/i.test(p.html),'no invented track record: '+p.url);
  }
  const xml=seo.sitemapXml(seo.siteEntries({markets:pages}));
@@ -157,4 +157,36 @@ test('product pages and guides: three languages each, linked, honest and with a 
  assert.ok(ar.html.includes('href="/products/bread-flour/"'),'market pages lead to the product pages');
  const xml=seo.sitemapXml(seo.siteEntries({goods:pages}));
  for(const u of urls)assert.ok(xml.includes(`<loc>${u}</loc>`),u);
+});
+
+test('the request form keeps a buyer reachable: every phone is stored with one right calling code',async()=>{
+ const {swapCode,fullPhone}=await import('../scripts/quote-form.mjs');
+ const pick=(typed,was,code)=>fullPhone(swapCode(typed,was,code),code,false);
+ assert.equal(pick('+249912345678','','249'),'249912345678');
+ assert.equal(pick('0097455123456','','974'),'97455123456');
+ assert.equal(pick('+249 912345678','254','256'),'249912345678');
+ assert.equal(pick('+971501234567','','249'),'971501234567');
+ assert.equal(pick('0912345678','','249'),'249912345678');
+ assert.equal(pick('+254 712345678','254','256'),'256712345678');
+ assert.equal(fullPhone(swapCode('+20 1012345678','20',''),'',false),'201012345678');
+ assert.equal(fullPhone('+249 ٠٩١٢٣٤٥٦٧٨','249',false),'249912345678');
+ assert.equal(fullPhone('0912345678','249',false),'249912345678');
+ assert.equal(fullPhone('+225 0712345678','225',true),'2250712345678');
+ assert.equal(fullPhone('+249 ','249',false),'');
+ assert.equal(fullPhone('0912345678','',false),'');
+});
+
+test('the guide calculators read amounts the way buyers write them',async()=>{
+ const {readAmount}=await import('../scripts/product-pages.mjs');
+ for(const [v,n] of [['400',400],['1,000',1000],['1.000',1000],['1 000',1000],['1.250,50',1250.5],['1,250.50',1250.5],['12,5',12.5],['412.5',412.5],['0.125',0.125],['$400',400],['٤٠٠',400],['۴۰۰',400],['1,234,567',1234567]])assert.equal(readAmount(v),n,v);
+ assert.ok(Number.isNaN(readAmount('')));
+});
+
+test('a catalog edit never stops the release or leaves a dead product link',async()=>{
+ const {allProductPages}=await import('../scripts/product-pages.mjs');
+ const odd={...products[0],id:'khabbazo10',size:'10 كجم'};
+ assert.equal(allProductPages([...products,odd]).length,15);
+ const less=allProductPages(products.filter(p=>!p.id.startsWith('kamel')));
+ assert.equal(less.length,12);
+ assert.ok(!less.some(p=>p.html.includes('/products/whole-wheat-flour/')));
 });

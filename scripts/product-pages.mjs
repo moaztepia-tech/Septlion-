@@ -4,12 +4,14 @@
 // Arabic is the main page, English and French live at en/ and fr/. The words and figures
 // are in product-copy.mjs. The pages publish no price: the price calculator only converts
 // a figure the visitor types.
+import {existsSync} from 'node:fs';
 import {SITE, esc, englishProduct} from './customer-seo.mjs';
 import {quoteForm} from './quote-form.mjs';
 import {TRADE} from './market-briefs.mjs';
 import {MARKETS, marketUrl, pageHead, topBar, footer, dock, faqList, stepsList, tradeBlock} from './market-pages.mjs';
 import {PRODUCT_PAGES, PRODUCT_COPY, GUIDE_COPY, SPECS, LOADS, UI} from './product-copy.mjs';
 
+const NB = '\u00a0';
 const LANGS = ['ar', 'en', 'fr'], LABEL = {ar: 'العربية', en: 'English', fr: 'Français'};
 const HOME = {ar: '/', en: '/en/', fr: '/en/'};
 const WHATSAPP = '249123667159';
@@ -30,17 +32,21 @@ const tonnes = p => LOADS[p.id] * unitKilos(p) / 1000;
 const sizeIn = (p, lang) => `${kilos(p)}\u00a0${UI[lang].kg}`;
 const nameOf = (p, lang) => PRODUCT_COPY[keyOf(p)][lang].name;
 const unitWord = (p, lang) => kilos(p) === 1 ? UI[lang].shrink : UI[lang].sack;
-// Arabic counts in whole hundreds take the plain noun: 480 شوالاً but 2,400 شوال.
-const count = (p, lang) => `${num(LOADS[p.id], lang)} ${lang === 'ar' && kilos(p) > 1 ? (LOADS[p.id] % 100 ? 'شوالاً' : 'شوال') : unitWord(p, lang)}`;
+// Arabic counts in whole hundreds take the plain noun: 480 كيساً but 2,400 كيس.
+const count = (p, lang) => `${num(LOADS[p.id], lang)} ${lang === 'ar' && kilos(p) > 1 ? (LOADS[p.id] % 100 ? 'كيساً' : 'كيس') : unitWord(p, lang)}`;
 
-// The catalog drives the pages; a product without words or a load here must not slip through.
+// The live catalog drives the pages. A product without words or a container load here is left
+// out with a warning, so a catalog edit can never stop a release.
 function checked(products) {
-  const list = products.filter(p => /دقيق/.test(p.sub || p.type || ''));
-  for (const p of list) if (!PRODUCT_COPY[keyOf(p)] || !LOADS[p.id]) throw new Error('Product pages: no text or container load for ' + p.id);
-  for (const {key} of PRODUCT_PAGES) if (!list.some(p => keyOf(p) === key)) throw new Error('Product pages: not in the catalog: ' + key);
   const rank = PRODUCT_PAGES.map(p => p.key);
-  return list.sort((a, b) => rank.indexOf(keyOf(a)) - rank.indexOf(keyOf(b)) || kilos(b) - kilos(a));
+  const ok = p => rank.includes(keyOf(p)) && LOADS[p.id] && /\d/.test(englishProduct(p).size) && englishProduct(p).image;
+  return products.filter(ok).sort((a, b) => rank.indexOf(keyOf(a)) - rank.indexOf(keyOf(b)) || kilos(b) - kilos(a));
 }
+const live = list => PRODUCT_PAGES.filter(({key}) => list.some(p => keyOf(p) === key));
+
+// A 640 px copy of the catalog photo (about 30 KB instead of 250 KB) when there is one.
+export const PHOTO_DIR = new URL('../sites/customer-client/seo/photos/', import.meta.url);
+const photo = p => { const src = englishProduct(p).image, file = src.split('/').pop(); return /^[\w.-]+$/.test(file) && existsSync(new URL(file, PHOTO_DIR)) ? '/products/photos/' + file : src; };
 
 const css = `<style>.pp h1{text-align:center;max-width:none;margin:18px 0 12px}.pp .lead{margin-inline:auto;text-align:center}.pp .hx-top{display:flex}
 .pp .duo{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start;margin-top:28px}.pp .duo .qf{max-width:none;margin:0;width:100%}
@@ -57,7 +63,15 @@ const css = `<style>.pp h1{text-align:center;max-width:none;margin:18px 0 12px}.
 .calc output{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}.calc output>p{grid-column:1/-1;margin:0;padding:18px 12px;text-align:center;background:#e3e8f2;color:var(--ink2);clip-path:var(--cut8);font-size:14.5px}.calc output div{background:#051945;color:#fff;clip-path:var(--cut8);padding:14px 10px;text-align:center}.calc output span{display:block;font-size:12.5px;color:#b5c7e6}.calc output b{display:block;font-size:22px;line-height:1.4;overflow-wrap:anywhere}.calc output small{display:block;font-size:12.5px;color:#b5c7e6}
 .parts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.parts h3{margin:0 0 6px;font-size:17px;color:var(--sky)}.parts p{margin:0;color:var(--muted);font-size:15px}
 @media(max-width:900px){.pp .duo,.pp .two,.reads{grid-template-columns:1fr}.parts{grid-template-columns:1fr 1fr}.show{max-width:640px;width:100%;margin-inline:auto}.pp .duo .qf{margin-inline:auto;max-width:640px}}
-@media(max-width:700px){.show{padding-top:16px}.show img{max-width:230px}.pp .facts{grid-template-columns:1fr}.pp .facts div{display:flex;justify-content:space-between;align-items:center;padding:13px 16px}.pp .facts b{margin:0;font-size:15.5px}.parts{grid-template-columns:1fr}.tb{font-size:15px}.tb th,.tb td{padding:12px 5px}.pp .panel{padding:20px 16px}}</style>`;
+@media(max-width:700px){.show{padding-top:16px}.show img{max-width:230px}.pp .facts{grid-template-columns:1fr}.pp .facts div{display:flex;justify-content:space-between;align-items:center;padding:13px 16px}.pp .facts b{margin:0;font-size:15.5px}.parts{grid-template-columns:1fr}.tb{font-size:15px}.tb th,.tb td{padding:12px 5px}.pp .panel{padding:20px 16px}}
+.pp h2{text-wrap:balance}.pp .lead,.pp .note{text-wrap:pretty}.go{display:none!important}.stack{display:grid;gap:16px}.tb a{display:inline-flex;align-items:center;min-height:36px}#packs td:last-child,#table td:last-child,#compare td:last-child{white-space:nowrap}
+.tb .grp th{padding-top:20px;color:var(--sky);border-bottom-color:#40609a}.tb .grp a{text-decoration:none;font-size:17px}.calc .btn{width:100%;margin-top:12px;cursor:pointer;font-family:inherit;background:#dfe5f0;color:var(--ink)}.calc output>p{color:#46536c}
+.pp #how .steps li,.pp #docs .panel{background:none;clip-path:none;padding:16px 0;border-top:1px solid #2c4670}
+#compare td,#compare th{vertical-align:middle}
+@media(min-width:901px){.calc output b{font-size:40px;line-height:1.2}.calc output span,.calc output small{font-size:14px}.pp .duo{align-items:stretch}.pp .duo>div:first-child{display:grid}.show{display:flex;flex-direction:column;justify-content:center}.show img{max-width:440px}.pp .duo>.calc{display:flex!important;flex-direction:column}.calc output{flex:1;align-items:center}.calc output div,.calc output>p{align-self:stretch;display:grid;align-content:center}}
+@media(max-width:700px){.pp section.block{padding-top:44px}.pp h2,.pp .two h2{font-size:23px}.go{display:flex!important;margin-top:18px}.show img{max-width:190px}.pp .duo{margin-top:20px}
+.pp #how .steps,.pp #docs .tgrid{gap:0}.pp #how .steps li{display:grid;grid-template-columns:44px 1fr}.pp #how .steps li:before{grid-row:1/3;font-size:24px;margin:4px 0 0}
+#compare thead{display:none}#compare tr{display:grid;grid-template-columns:1fr auto;padding:10px 0;border-bottom:1px solid #2c4670}#compare tr:last-child{border:0}#compare tr>*{border:0;padding:2px 0;align-self:center}#compare td:nth-child(2){grid-row:2;grid-column:1/-1}#compare td:nth-child(3){grid-row:1;grid-column:2}}</style>`;
 
 const countriesIn = lang => MARKETS.map(m => [m.slug, m.names[lang] || m.names.en, m.names.en]).sort((a, b) => a[1].localeCompare(b[1], lang));
 const waLink = text => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
@@ -73,8 +87,10 @@ const crumbs = (lang, name, url) => ({'@context': 'https://schema.org', '@type':
 const faqLd = (lang, faq) => ({'@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: lang, mainEntity: faq.map(([q, a]) => ({'@type': 'Question', name: q, acceptedAnswer: {'@type': 'Answer', text: a}}))});
 const block = (id, h, body, sub = '') => `<section class="block wrap" id="${id}" aria-labelledby="${id}H"><div class="head"><div><h2 id="${id}H">${esc(h)}</h2>${sub ? `<p class="sub">${esc(sub)}</p>` : ''}</div></div>${body}</section>`;
 const reads = links => `<div class="reads">${links.map(([href, label]) => `<a href="${href}">${esc(label)}</a>`).join('')}</div>`;
-// Countries whose page exists in this language; the English page also lists the rest.
-const marketLinks = lang => `<ul class="chips">${MARKETS.filter(m => m.langs.includes(lang)).map(m => `<li><a href="${marketUrl(m, lang)}">${esc(m.names[lang] || m.names.en)}</a></li>`).join('')}</ul>`;
+// Countries whose page exists in this language, then the full list.
+const marketLinks = lang => `<ul class="chips">${MARKETS.filter(m => m.langs.includes(lang)).map(m => `<li><a href="${marketUrl(m, lang)}">${esc(m.names[lang] || m.names.en)}</a></li>`).join('')}<li><a href="/markets/">${esc(UI[lang].allMarkets)}</a></li></ul>`;
+/** Links every static page carries in its footer. */
+export const footLinks = lang => { const l = LANGS.includes(lang) ? lang : 'en'; return Object.keys(GUIDE_COPY).map(k => [guidePath(k, l), GUIDE_COPY[k][l].short]); };
 
 function shell({lang, title, desc, pathOf, jsonld, wa, main}) {
   const url = SITE + pathOf(lang);
@@ -82,22 +98,24 @@ function shell({lang, title, desc, pathOf, jsonld, wa, main}) {
     topBar(lang, {home: HOME[lang], wa, request: true, anchors: false, alt: LANGS.filter(l => l !== lang).map(l => ({lang: l, href: pathOf(l), label: LABEL[l]}))}) +
     `\n<main class="pp">${main}</main>\n${footer(lang, HOME[lang])}${dock(lang, wa)}\n</body></html>\n`;
 }
-const packRows = (list, lang, withName) => list.map(p => `<tr><th scope="row">${esc(withName ? `${nameOf(p, lang)} · ${sizeIn(p, lang)}` : sizeIn(p, lang))}</th><td>${esc(about(count(p, lang), lang))}</td><td>${esc(about(`${dec(String(tonnes(p)), lang)}\u00a0${lang === 'ar' ? 'طناً' : UI[lang].ton}`, lang))}</td></tr>`).join('');
-const packTable = (list, lang, withName) => `<table class="tb"><thead><tr>${UI[lang].cols.map(c => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${packRows(list, lang, withName)}</tbody></table>`;
+const packRows = (list, lang) => list.map(p => `<tr><th scope="row">${esc(sizeIn(p, lang))}</th><td>${esc(about(count(p, lang), lang))}</td><td>${esc(about(`${dec(String(tonnes(p)), lang)}\u00a0${lang === 'ar' ? 'طناً' : UI[lang].ton}`, lang))}</td></tr>`).join('');
+const grouped = (list, lang) => live(list).map(({key}) => `<tr class="grp"><th scope="rowgroup" colspan="3"><a href="${productPath(key, lang)}">${esc(PRODUCT_COPY[key][lang].name)}</a></th></tr>${packRows(list.filter(p => keyOf(p) === key), lang)}`).join('');
+const packTable = (list, lang, group) => `<table class="tb"><thead><tr>${UI[lang].cols.map(c => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${group ? grouped(list, lang) : packRows(list, lang)}</tbody></table>`;
 
 export function productPage(key, lang, products) {
   const c = PRODUCT_COPY[key][lang], u = UI[lang], all = checked(products), packs = all.filter(p => keyOf(p) === key);
   const pathOf = l => productPath(key, l), url = SITE + pathOf(lang), wa = waLink(WA_TEXT[lang](c.name));
-  const pics = packs.map(p => ({p, src: englishProduct(p).image}));
+  const pics = packs.map(p => ({p, src: photo(p), full: englishProduct(p).image}));
   const spec = Object.entries(SPECS[key]).map(([k, v]) => `<tr><th scope="row">${esc(u.specs[k])}</th><td>${esc(specText(k, v, lang))}</td></tr>`).join('');
   const jsonld = [
     {'@context': 'https://schema.org', '@type': 'Product', '@id': url + '#product', name: c.name, description: c.desc, url, category: 'Wheat flour', inLanguage: lang,
-      brand: {'@type': 'Brand', name: 'ZOLLANA'}, image: pics.map(x => x.src).filter(Boolean), countryOfOrigin: {'@type': 'Country', name: 'Egypt'},
+      brand: {'@type': 'Brand', name: 'ZOLLANA'}, image: pics.map(x => x.full), countryOfOrigin: {'@type': 'Country', name: 'Egypt'},
       additionalProperty: Object.entries(SPECS[key]).map(([k, v]) => ({'@type': 'PropertyValue', name: u.specs[k], value: specText(k, v, lang)}))},
     faqLd(lang, c.faq), crumbs(lang, c.name, url)];
   const loadText = p => `${esc(u.cols[1])}${lang === 'fr' ? '\u00a0' : ''}: <b>${esc(about(count(p, lang), lang))}</b>`;
+  const compare = live(all).length < 2 ? '' : `<div class="panel" id="compare"><h2>${esc(u.compareH)}</h2><table class="tb" role="table"><thead><tr role="row">${u.compareCols.map(x => `<th scope="col" role="columnheader">${esc(x)}</th>`).join('')}</tr></thead><tbody>${live(all).map(({key: k}) => `<tr role="row"><th scope="row" role="rowheader">${k === key ? esc(PRODUCT_COPY[k][lang].name) : `<a href="${productPath(k, lang)}">${esc(PRODUCT_COPY[k][lang].name)}</a>`}</th><td role="cell">${esc(PRODUCT_COPY[k][lang].best)}</td><td role="cell">${esc(all.filter(p => keyOf(p) === k).map(kilos).join(' · ') + NB + u.kg)}</td></tr>`).join('')}</tbody></table></div>`;
   const main = `
-<section class="hero wrap"><div class="hx-top"><span>${esc(u.top)}</span><span dir="ltr">SEPTLION LLC · USA</span></div><h1>${esc(c.h1)}</h1><p class="lead">${esc(c.lead)}</p>
+<section class="hero wrap"><div class="hx-top"><span>${esc(u.top)}</span><span dir="ltr">SEPTLION LLC · USA</span></div><h1>${esc(c.h1)}</h1><p class="lead">${esc(c.lead)}</p><a class="btn pri go" href="#request">${esc(u.ask)}</a>
 <div class="duo"><div><div class="show"><img src="${esc(pics[0].src)}" alt="${esc(`${c.name} ${sizeIn(packs[0], lang)}`)}" width="640" height="640" fetchpriority="high">
 <div class="sizes" role="group" aria-label="${esc(u.pick)}">${pics.map(({p, src}, i) => `<button type="button" aria-pressed="${i === 0}" data-i="${i}" data-src="${esc(src)}" data-alt="${esc(`${c.name} ${sizeIn(p, lang)}`)}">${esc(sizeIn(p, lang))}</button>`).join('')}</div>
 ${packs.map((p, i) => `<p class="load"${i ? ' hidden' : ''}>${loadText(p)}</p>`).join('')}</div></div>
@@ -105,10 +123,10 @@ ${quoteForm(null, lang, wa, packs, false, {countries: countriesIn(lang), channel
 <div class="facts">${u.facts.map(([a, b]) => `<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('')}</div>
 <script>(function(){var b=[].slice.call(document.querySelectorAll('.sizes button')),g=document.querySelector('.show img'),l=document.querySelectorAll('.show .load'),s=document.querySelector('#request select[name=product]');
 function pick(i){b.forEach(function(x,n){x.setAttribute('aria-pressed',n===i);l[n].hidden=n!==i});g.src=b[i].getAttribute('data-src');g.alt=b[i].getAttribute('data-alt')}
-b.forEach(function(x,i){x.addEventListener('click',function(){pick(i);s.selectedIndex=i})});s.addEventListener('change',function(){pick(s.selectedIndex)})})();</script></section>
+b.forEach(function(x,i){x.addEventListener('click',function(){pick(i);s.selectedIndex=i})});s.addEventListener('change',function(){pick(s.selectedIndex)});addEventListener('pageshow',function(){pick(s.selectedIndex)})})();</script></section>
 <section class="block wrap"><div class="two"><div class="panel" id="specs"><h2>${esc(u.specH)}</h2><table class="tb"><tbody>${spec}</tbody></table><p class="note">${esc(key === 'kamel' ? u.refNote : u.specNote)}</p></div>
-<div class="panel" id="packs"><h2>${esc(u.packH)}</h2>${packTable(packs, lang)}<p class="note">${esc(u.packSub)}</p></div></div></section>
-${block('compare', u.compareH, `<div class="panel"><table class="tb"><thead><tr>${u.compareCols.map(x => `<th scope="col">${esc(x)}</th>`).join('')}</tr></thead><tbody>${PRODUCT_PAGES.map(({key: k}) => `<tr><th scope="row">${k === key ? esc(PRODUCT_COPY[k][lang].name) : `<a href="${productPath(k, lang)}">${esc(PRODUCT_COPY[k][lang].name)}</a>`}</th><td>${esc(PRODUCT_COPY[k][lang].best)}</td><td>${esc(all.filter(p => keyOf(p) === k).map(kilos).sort((a, b) => b - a).join(' · ') + ' ' + u.kg)}</td></tr>`).join('')}</tbody></table></div>`)}
+<div class="stack"><div class="panel" id="packs"><h2>${esc(u.packH)}</h2>${packTable(packs, lang)}<p class="note">${esc(u.packSub)}</p></div>
+${compare}</div></div></section>
 ${block('how', HOW[lang], stepsList(lang))}
 ${block('docs', TRADE[lang].h, tradeBlock(lang))}
 ${block('faq', u.faqH, faqList(c.faq))}
@@ -117,23 +135,34 @@ ${block('markets', u.marketsH, marketLinks(lang), u.marketsSub)}`;
   return shell({lang, title: c.title, desc: c.desc, pathOf, jsonld, wa, main});
 }
 
+// Reads "1,000", "1.250,50", "12,5", "$400" and Arabic digits; runs in the page and in the tests.
+export function readAmount(v) {
+  v = v.replace(/[٠-٩]/g, c => c.charCodeAt(0) - 1632).replace(/[۰-۹]/g, c => c.charCodeAt(0) - 1776).replace(/٫/g, '.').replace(/٬/g, ',').replace(/[^\d.,]/g, '');
+  const dot = v.lastIndexOf('.'), comma = v.lastIndexOf(','), last = Math.max(dot, comma);
+  if (last < 0) return parseFloat(v);
+  const mark = v[last], single = (dot < 0 || comma < 0) && v.indexOf(mark) === last;
+  const decimal = dot >= 0 && comma >= 0 || single && !(v.length - last === 4 && last > 0 && v[0] !== '0');
+  return decimal ? parseFloat(v.slice(0, last).replace(/[.,]/g, '') + '.' + v.slice(last + 1)) : parseFloat(v.replace(/[.,]/g, ''));
+}
+
 // One calculator per guide. Nothing is sent or stored; it only does the arithmetic.
 function calculator(kind, lang, list) {
   const g = GUIDE_COPY[kind][lang], u = UI[lang];
   const data = list.map(p => [unitKilos(p), LOADS[p.id], unitWord(p, lang)]);
-  const cfg = JSON.stringify({k: kind, d: data, per: g.per, e: g.empty, a: about('', lang).trim(), t: u.ton, f: g.full || '', l: lang === 'fr' ? 'fr-FR' : 'en-US'}).replace(/</g, '\\u003c');
+  const cfg = JSON.stringify({k: kind, d: data, per: g.per, e: g.empty, a: about('', lang).trim(), t: u.ton, f: g.full || '', b: kind === 'price' ? u.useProduct : u.useQty, l: lang === 'fr' ? 'fr-FR' : 'en-US'}).replace(/</g, '\\u003c');
   return `<div class="calc" id="calc"><h2>${esc(u.calc)}</h2><p class="sub">${esc(g.calcSub)}</p>
 <label>${esc(u.pack)}<span class="in"><select>${list.map(p => `<option>${esc(`${nameOf(p, lang)} · ${sizeIn(p, lang)}`)}</option>`).join('')}</select></span></label>
-<label>${esc(g.input)}<span class="in"><input type="text" inputmode="decimal" dir="ltr" autocomplete="off" maxlength="12"></span></label>
-<output aria-label="${esc(u.result)}"><p>${esc(g.empty)}</p></output></div>
-<script>(function(){var C=${cfg},b=document.getElementById('calc'),s=b.querySelector('select'),i=b.querySelector('input'),o=b.querySelector('output');
-var read=function(v){v=v.replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/٫/g,'.').replace(/[\\s٬]/g,'');if(/,\\d{3}(\\D|$)/.test(v))v=v.replace(/,/g,'');return parseFloat(v.replace(',','.'))};
+<label>${esc(g.input)}<span class="in"><input type="text" inputmode="decimal" dir="ltr" autocomplete="off" maxlength="14"${kind === 'container' ? ' value="24"' : ''}></span></label>
+<output aria-label="${esc(u.result)}"><p>${esc(g.empty)}</p></output><button type="button" class="btn pri" hidden></button></div>
+<script>(function(){var C=${cfg},b=document.getElementById('calc'),s=b.querySelector('select'),i=b.querySelector('input'),o=b.querySelector('output'),go=b.querySelector('button'),boxes=0;go.textContent=C.b;
+${readAmount}
 var n=function(x,m){return x.toLocaleString(C.l,{maximumFractionDigits:m})};
 var box=function(a,v,c){var d=document.createElement('div');[['span',a],['b',v],['small',c]].forEach(function(x){var e=document.createElement(x[0]);e.textContent=x[1];d.appendChild(e)});return d};
-var run=function(){var v=read(i.value),d=C.d[s.selectedIndex];o.textContent='';if(!(v>0)||!isFinite(v)){var p=document.createElement('p');p.textContent=C.e;o.appendChild(p);return}
+var run=function(){var v=readAmount(i.value),d=C.d[s.selectedIndex],ok=v>0&&isFinite(v);o.textContent='';go.hidden=!ok;if(!ok){var p=document.createElement('p');p.textContent=C.e;o.appendChild(p);return}
 var tons=d[0]*d[1]/1000;if(C.k==='price'){o.appendChild(box(C.per[0],n(v*d[0]/1000,2),d[2]));o.appendChild(box(C.per[1],n(v*tons,0),C.a+' '+n(tons,1)+' '+C.t))}
-else{var c=Math.ceil(v/tons-1e-9);o.appendChild(box(C.per[0],n(c,0),C.f+': '+C.a+' '+n(c*tons,1)+' '+C.t));o.appendChild(box(C.per[1],n(Math.ceil(v*1000/d[0]-1e-9),0),d[2]))}};
-i.addEventListener('input',run);s.addEventListener('change',run)})();</script>`;
+else{boxes=Math.ceil(v/tons-1e-9);o.appendChild(box(C.per[0],n(boxes,0),C.f+': '+C.a+' '+n(boxes*tons,1)+' '+C.t));o.appendChild(box(C.per[1],n(Math.ceil(v*1000/d[0]-1e-9),0),d[2]))}};
+i.addEventListener('input',run);s.addEventListener('change',run);addEventListener('pageshow',run);run();
+go.addEventListener('click',function(){var r=document.getElementById('request'),q=r.querySelector('form').elements;q.product.selectedIndex=s.selectedIndex;if(boxes)q.quantity.value=Math.min(9999,boxes);q.product.dispatchEvent(new Event('change',{bubbles:true}));if(window.slVisit)window.slVisit({p:'/e/calc-to-form/'+C.k});r.scrollIntoView()})})();</script>`;
 }
 
 export function guidePage(kind, lang, products) {
@@ -154,7 +183,7 @@ ${block('tips', g.tipsH, `<div class="panel"><ul class="checks">${g.tips.map(t =
 ${quoteForm(null, lang, wa, all, false, {countries: countriesIn(lang), channel: 'guide_page'})}</div></section>
 ${middle}
 ${block('faq', u.faqH, faqList(g.faq))}
-${block('read', u.moreH, reads([[guidePath(other, lang), GUIDE_COPY[other][lang].short], ...PRODUCT_PAGES.map(({key}) => [productPath(key, lang), PRODUCT_COPY[key][lang].h1])]))}
+${block('read', u.moreH, reads([[guidePath(other, lang), GUIDE_COPY[other][lang].short], ...live(all).map(({key}) => [productPath(key, lang), PRODUCT_COPY[key][lang].h1])]))}
 ${block('markets', u.marketsH, marketLinks(lang), u.marketsSub)}`;
   return shell({lang, title: g.title, desc: g.desc, pathOf, jsonld, wa, main});
 }
@@ -163,7 +192,10 @@ ${block('markets', u.marketsH, marketLinks(lang), u.marketsSub)}`;
 export function allProductPages(products) {
   const out = [];
   const add = (pathOf, lang, html, label) => out.push({path: pathOf(lang).slice(1) + 'index.html', html, url: SITE + pathOf(lang), lang, label, alternates: alternatesFor(pathOf)});
-  for (const {key} of PRODUCT_PAGES) for (const l of LANGS) add(x => productPath(key, x), l, productPage(key, l, products), PRODUCT_COPY[key][l].h1);
+  const list = checked(products), left = products.filter(p => !list.includes(p));
+  if (left.length) console.warn('::warning::Product pages: no text, photo or container load for ' + left.map(p => p.id).join(', '));
+  if (!list.length) return [];
+  for (const {key} of live(list)) for (const l of LANGS) add(x => productPath(key, x), l, productPage(key, l, products), PRODUCT_COPY[key][l].h1);
   for (const key of Object.keys(GUIDE_COPY)) for (const l of LANGS) add(x => guidePath(key, x), l, guidePage(key, l, products), GUIDE_COPY[key][l].h1);
   return out;
 }

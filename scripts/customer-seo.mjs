@@ -13,12 +13,12 @@
 //  - deploy/products/ and deploy/guides/: a page per flour and the buying guides
 //    (scripts/product-pages.mjs), in Arabic, English and French.
 // Prices are never published: there is no price in the product data.
-import {mkdir, readFile, writeFile} from 'node:fs/promises';
+import {cp, mkdir, readFile, writeFile} from 'node:fs/promises';
 import {existsSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {allMarketPages, pageHead, topBar, productGrid, stepsList, faqList, footer, dock, MARKETS, marketUrl, tradeBlock} from './market-pages.mjs';
-import {allProductPages} from './product-pages.mjs';
+import {allProductPages, PHOTO_DIR} from './product-pages.mjs';
 import {ICON_WA} from './seo-theme.mjs';
 
 export const SITE = 'https://www.septlion.com';
@@ -236,6 +236,7 @@ export async function applySeo(deployDir = path.join(ROOT, 'deploy'), {fetchImpl
     await mkdir(path.dirname(path.join(deployDir, m.path)), {recursive: true});
     await writeFile(path.join(deployDir, m.path), m.html);
   }
+  await cp(PHOTO_DIR, path.join(deployDir, 'products/photos'), {recursive: true});
   const hasRadarEn = existsSync(path.join(deployDir, 'demand-intelligence/en/index.html'));
   await writeFile(path.join(deployDir, 'sitemap.xml'), sitemapXml(siteEntries({demand, hasRadarEn, markets, goods})));
   await writeFile(path.join(deployDir, 'llms.txt'), llmsTxt(products, demand, markets, goods));
