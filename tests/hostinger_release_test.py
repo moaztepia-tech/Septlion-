@@ -298,6 +298,12 @@ class ReleaseTest(unittest.TestCase):
         backups = sorted(p for p in self.fake.files if p.startswith(release.REMOTE_BACKUPS) and p.endswith(".tar.gz"))
         self.assertEqual(release.read_archive(self.fake.files[backups[-1]])["index.html"], b"<html>new home</html>")
 
+    def test_public_check_covers_product_and_guide_pages(self):
+        package = {p: b"" for p in ("index.html", "en/index.html", "markets/sudan/index.html",
+                                    "products/bread-flour/index.html", "guides/flour-price-per-ton/fr/index.html")}
+        self.assertEqual([url for url, _ in release.smoke_targets(package)],
+                         ["/en/", "/guides/flour-price-per-ton/fr/", "/", "/products/bread-flour/"])
+
     def test_never_deletes(self):
         self.assertFalse(hasattr(FakeFTP, "delete"))
         source = (Path(__file__).resolve().parents[1] / "scripts/hostinger-release.py").read_text()

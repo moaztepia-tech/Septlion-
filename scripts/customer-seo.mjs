@@ -112,7 +112,7 @@ export function homepageSeo(html, products) {
   const menuAnchor = '<a role="menuitem" href="/require/">';
   if (out.split(menuAnchor).length !== 2) throw new Error('Home page: menu "new request" link not found exactly once');
   const item = (href, label, d) => `<a role="menuitem" href="${href}"><span class="tm-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg></span><span class="tm-tx"><b>${label}</b></span></a>\n    `;
-  out = out.replace(menuAnchor, item('/markets/', 'أسواقنا', 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18') + item('/demand/', 'الطلب في الأسواق', 'M4 19h16M7 16V10M12 16V6M17 16v-4') + menuAnchor);
+  out = out.replace(menuAnchor, item('/markets/', 'أسواقنا', 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18') + item('/demand/', 'الطلب في الأسواق', 'M4 19h16M7 16V10M12 16V6M17 16v-4') + item('/products/bread-flour/', 'دقيق المخابز بالجملة', 'M7 4h10l1 16H6zM9 9h6M9 13h6') + item('/guides/flour-price-per-ton/', 'سعر طن الدقيق', 'M5 4h14v16H5zM9 9h6M9 13h6M9 17h3') + menuAnchor);
   out = out.replace('<link rel="canonical" href="https://www.septlion.com/">', '<link rel="canonical" href="https://www.septlion.com/">\n' + HREFLANG);
   out = out.replace('<meta property="og:locale" content="ar_AR">', '<meta property="og:locale" content="ar_AR"><meta property="og:locale:alternate" content="en_US">');
   out = out.replace('</head>', `<script type="application/ld+json">${ld(structuredData(products, 'ar'))}</script>\n</head>`);
@@ -203,7 +203,7 @@ export function llmsTxt(products, demand = [], markets = [], goods = []) {
 // The catalog file still carries old counts for some packs (450 and 880 sacks of Asasi). Every
 // static page states the same container load as the product pages and the live cards.
 export const withLoads = products => products.map(p => !LOADS[p.id] ? p : {...p, fields: (p.fields || []).map(f => f.l !== 'كمية الحاوية' ? f :
-  {...f, v: f.v.replace(/[\d٠-٩][\d٠-٩٬,]*/, LOADS[p.id].toLocaleString('en-US'))})});
+  {...f, v: /[\d٠-٩]/.test(f.v) ? f.v.replace(/[\d٠-٩][\d٠-٩٬,]*/, LOADS[p.id].toLocaleString('en-US')) : `نحو ${LOADS[p.id].toLocaleString('en-US')} ${/^[1١] /.test(p.size) ? 'مجموعة' : 'شوالًا'}`})});
 
 export async function loadProducts(fetchImpl = globalThis.fetch) {
   try {
@@ -227,6 +227,7 @@ export function logoFromClient(html) {
 
 export async function applySeo(deployDir = path.join(ROOT, 'deploy'), {fetchImpl} = {}) {
   const {products, source} = await loadProducts(fetchImpl);
+  if (source === 'snapshot') console.warn('::warning::Live catalog not reachable; the pages use the saved snapshot');
   const feedFile = path.join(deployDir, 'demand/feed.json');
   const demand = existsSync(feedFile) ? (JSON.parse(await readFile(feedFile, 'utf8')).pages || []) : [];
   const home = path.join(deployDir, 'index.html');

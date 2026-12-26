@@ -8,7 +8,7 @@ import {existsSync} from 'node:fs';
 import {SITE, esc, englishProduct} from './customer-seo.mjs';
 import {quoteForm} from './quote-form.mjs';
 import {TRADE} from './market-briefs.mjs';
-import {MARKETS, marketUrl, pageHead, topBar, footer, dock, faqList, stepsList, tradeBlock} from './market-pages.mjs';
+import {countryName, MARKETS, marketUrl, pageHead, topBar, footer, dock, faqList, stepsList, tradeBlock} from './market-pages.mjs';
 import {PRODUCT_PAGES, PRODUCT_COPY, GUIDE_COPY, SPECS, LOADS, UI} from './product-copy.mjs';
 
 const NB = '\u00a0';
@@ -64,7 +64,7 @@ const css = `<style>.pp h1{text-align:center;max-width:none;margin:18px 0 12px}.
 .parts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.parts h3{margin:0 0 6px;font-size:17px;color:var(--sky)}.parts p{margin:0;color:var(--muted);font-size:15px}
 @media(max-width:900px){.pp .duo,.pp .two,.reads{grid-template-columns:1fr}.parts{grid-template-columns:1fr 1fr}.show{max-width:640px;width:100%;margin-inline:auto}.pp .duo .qf{margin-inline:auto;max-width:640px}}
 @media(max-width:700px){.show{padding-top:16px}.show img{max-width:230px}.pp .facts{grid-template-columns:1fr}.pp .facts div{display:flex;justify-content:space-between;align-items:center;padding:13px 16px}.pp .facts b{margin:0;font-size:15.5px}.parts{grid-template-columns:1fr}.tb{font-size:15px}.tb th,.tb td{padding:12px 5px}.pp .panel{padding:20px 16px}}
-.pp h2{text-wrap:balance}.pp .lead,.pp .note{text-wrap:pretty}.go{display:none!important}.stack{display:grid;gap:16px}.tb a{display:inline-flex;align-items:center;min-height:36px}#packs td:last-child,#table td:last-child,#compare td:last-child{white-space:nowrap}
+.tb tr>:first-child{padding-inline-start:0}.tb tr>:last-child{padding-inline-end:0}.pp .two{align-items:stretch}#compare{margin-top:16px}.pp #compare h2{font-size:26px;margin:0 0 14px}.pp h2{text-wrap:balance}.pp .lead,.pp .note{text-wrap:pretty}.go{display:none!important}.stack{display:grid;gap:16px}.tb a{display:inline-flex;align-items:center;min-height:36px}#packs td:last-child,#table td:last-child,#compare td:last-child{white-space:nowrap}
 .tb .grp th{padding-top:20px;color:var(--sky);border-bottom-color:#40609a}.tb .grp a{text-decoration:none;font-size:17px}.calc .btn{width:100%;margin-top:12px;cursor:pointer;font-family:inherit;background:#dfe5f0;color:var(--ink)}.calc output>p{color:#46536c}
 .pp #how .steps li,.pp #docs .panel{background:none;clip-path:none;padding:16px 0;border-top:1px solid #2c4670}
 #compare td,#compare th{vertical-align:middle}
@@ -73,7 +73,7 @@ const css = `<style>.pp h1{text-align:center;max-width:none;margin:18px 0 12px}.
 .pp #how .steps,.pp #docs .tgrid{gap:0}.pp #how .steps li{display:grid;grid-template-columns:44px 1fr}.pp #how .steps li:before{grid-row:1/3;font-size:24px;margin:4px 0 0}
 #compare thead{display:none}#compare tr{display:grid;grid-template-columns:1fr auto;padding:10px 0;border-bottom:1px solid #2c4670}#compare tr:last-child{border:0}#compare tr>*{border:0;padding:2px 0;align-self:center}#compare td:nth-child(2){grid-row:2;grid-column:1/-1}#compare td:nth-child(3){grid-row:1;grid-column:2}}</style>`;
 
-const countriesIn = lang => MARKETS.map(m => [m.slug, m.names[lang] || m.names.en, m.names.en]).sort((a, b) => a[1].localeCompare(b[1], lang));
+const countriesIn = lang => MARKETS.map(m => [m.slug, countryName(m, lang), m.names.en]).sort((a, b) => a[1].localeCompare(b[1], lang));
 const waLink = text => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
 const WA_TEXT = {
   ar: s => `مرحباً SEPTLION،\nأحتاج عرض سعر: ${s}.\nالعبوة: …\nالكمية (عدد الحاويات): …\nميناء الوصول: …`,
@@ -125,8 +125,7 @@ ${quoteForm(null, lang, wa, packs, false, {countries: countriesIn(lang), channel
 function pick(i){b.forEach(function(x,n){x.setAttribute('aria-pressed',n===i);l[n].hidden=n!==i});g.src=b[i].getAttribute('data-src');g.alt=b[i].getAttribute('data-alt')}
 b.forEach(function(x,i){x.addEventListener('click',function(){pick(i);s.selectedIndex=i})});s.addEventListener('change',function(){pick(s.selectedIndex)});addEventListener('pageshow',function(){pick(s.selectedIndex)})})();</script></section>
 <section class="block wrap"><div class="two"><div class="panel" id="specs"><h2>${esc(u.specH)}</h2><table class="tb"><tbody>${spec}</tbody></table><p class="note">${esc(key === 'kamel' ? u.refNote : u.specNote)}</p></div>
-<div class="stack"><div class="panel" id="packs"><h2>${esc(u.packH)}</h2>${packTable(packs, lang)}<p class="note">${esc(u.packSub)}</p></div>
-${compare}</div></div></section>
+<div class="stack"><div class="panel" id="packs"><h2>${esc(u.packH)}</h2>${packTable(packs, lang)}<p class="note">${esc(u.packSub)}</p></div></div></div>${compare}</section>
 ${block('how', HOW[lang], stepsList(lang))}
 ${block('docs', TRADE[lang].h, tradeBlock(lang))}
 ${block('faq', u.faqH, faqList(c.faq))}
@@ -195,7 +194,7 @@ export function allProductPages(products) {
   const add = (pathOf, lang, html, label) => out.push({path: pathOf(lang).slice(1) + 'index.html', html, url: SITE + pathOf(lang), lang, label, alternates: alternatesFor(pathOf)});
   const list = checked(products), left = products.filter(p => !list.includes(p));
   if (left.length) console.warn('::warning::Product pages: no text, photo or container load for ' + left.map(p => p.id).join(', '));
-  if (!list.length) return [];
+  if (!list.length) throw new Error('Product pages: no known flour in the catalog; every footer would link to missing pages');
   for (const {key} of live(list)) for (const l of LANGS) add(x => productPath(key, x), l, productPage(key, l, products), PRODUCT_COPY[key][l].h1);
   for (const key of Object.keys(GUIDE_COPY)) for (const l of LANGS) add(x => guidePath(key, x), l, guidePage(key, l, products), GUIDE_COPY[key][l].h1);
   return out;

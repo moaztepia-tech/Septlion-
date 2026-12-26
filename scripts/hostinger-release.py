@@ -399,12 +399,14 @@ def http_get(url):
 
 
 def smoke_targets(package):
-    """Public pages to check: home plus every top-level route page in the package."""
+    """Public pages to check: home, every top-level route page, and the product and guide pages."""
     targets = []
     for path in sorted(package):
         if path == "index.html":
             targets.append(("/", path))
-        elif path.endswith("/index.html") and path.count("/") == 1 and not path.startswith("_"):
+        elif path.endswith("/index.html") and not path.startswith("_") and (
+            path.count("/") == 1 or path.startswith(("products/", "guides/"))
+        ):
             targets.append(("/" + path[: -len("index.html")], path))
     return targets
 

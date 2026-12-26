@@ -129,7 +129,7 @@ test('the market form offers the same choices as the client quotation sheet',asy
  for(const p of allMarketPages(products).slice(1)){
   const form=p.html.slice(p.html.indexOf('id="request"'),p.html.indexOf('</form>'));
   assert.equal(form.split('<option ').length-1,products.length,'one choice per catalog product: '+p.url);
-  assert.ok(form.includes('name="quantity" type="number"'),p.url);
+  assert.ok(form.includes('name="quantity" type="text" inputmode="numeric"'),p.url);
  }
  const ar=allMarketPages(products).filter(p=>p.lang==='ar'&&p.html.includes('value="land"')).map(p=>/إلى ([^<]+)<\/h1>/.exec(p.html)[1]);
  assert.deepEqual([...ar].sort(),[...land].sort(),'trucks are offered for the same countries as in the client');
@@ -196,4 +196,14 @@ test('every static page states one container load per pack',()=>{
  assert.match(of('asasi50'),/About 480 sacks/);
  assert.match(of('asasi25'),/About 960 sacks/);
  assert.match(of('asasi1'),/2,200 shrink packs/);
+});
+
+test('forms and country lists speak the buyer\'s language',async()=>{
+ const {fullPhone}=await import('../scripts/quote-form.mjs');
+ assert.equal(fullPhone('+249 91234567','249',false),'','one digit short');
+ assert.equal(fullPhone('2012345678','20',false),'');
+ assert.equal(fullPhone('+249 912345678','249',false),'249912345678');
+ const {MARKETS,countryName}=await import('../scripts/market-pages.mjs');
+ for(const m of MARKETS)assert.match(countryName(m,'ar'),/[ء-ي]/,m.slug);
+ assert.equal(countryName(MARKETS.find(m=>m.slug==='egypt'),'fr'),'Égypte');
 });
