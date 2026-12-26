@@ -142,7 +142,7 @@ test('product pages and guides: three languages each, linked, honest and with a 
  const pages=allProductPages(products),urls=new Set(pages.map(p=>p.url));
  assert.equal(pages.length,15);
  assert.equal(new Set(pages.map(p=>p.html.match(/<title>(.*?)<\/title>/)[1])).size,15,'each page has its own title');
- for(const p of products)assert.ok(LOADS[p.id],'container load: '+p.id);
+ for(const p of products)assert.ok(p.id in LOADS,'container load: '+p.id);
  for(const p of pages){
   assert.ok(p.html.includes(`<link rel="canonical" href="${p.url}">`),p.url);
   for(const l of ['ar','en','fr','x-default'])assert.ok(p.html.includes(`hreflang="${l}"`),p.url+' '+l);
