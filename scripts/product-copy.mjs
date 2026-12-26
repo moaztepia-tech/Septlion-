@@ -8,7 +8,14 @@
 export const SPECS = {
   khabbazo: {protein: ['min', '12.5%'], gluten: '25–27%', ash: '0.60–0.65%', moisture: ['max', '14%'], absorption: ['min', '55%'], falling: '250–350 s', extraction: '72%', shelf: 12},
   asasi: {protein: ['min', '11.5%'], gluten: '24–26%', ash: '0.60–0.65%', moisture: ['max', '14%'], absorption: ['min', '55%'], falling: '250–300 s', extraction: '72%', shelf: 12},
-  kamel: {protein: ['min', '12%'], ash: ['max', '1.9%'], moisture: ['max', '14%'], falling: ['min', '250 s'], extraction: ['about', '100%'], shelf: 6},
+  kamel: {protein: ['min', '12%'], gluten: ['min', '30%'], ash: '1.2–2%', moisture: ['max', '14%'], falling: ['min', '250 s'], extraction: ['about', '100%'],
+    fibre: {ar: 'نحو 10 غ لكل 100 غ', en: 'about 10 g per 100 g', fr: 'env. 10 g pour 100 g'},
+    fineness: {ar: '98% تمر من منخل 212 ميكرون', en: '98% through a 212 µm sieve', fr: '98 % passent au tamis de 212 µm'},
+    colour: {ar: 'بني فاتح بنخالة ظاهرة', en: 'Light brown with visible bran', fr: 'Brun clair, son visible'},
+    uses: {ar: 'الخبز الأسمر والتوست الأسمر والمخبوزات الصحية', en: 'Brown bread, brown toast and wholegrain baking', fr: 'Pain complet, pain de mie complet et viennoiserie complète'},
+    storage: {ar: 'مكان جاف وبارد بعيد عن الشمس والروائح، على طبليات', en: 'Cool, dry place away from sun and odours, on pallets', fr: 'Au frais et au sec, à l’abri du soleil et des odeurs, sur palettes'},
+    shelf: 6},
+// A value written per language ({ar, en, fr}) shows as written.
 };
 // A pair is a bound: ['max', '14%'] reads "14% كحد أقصى", "max. 14%".
 // Most units in one 20 ft container, floor-loaded, from the same SKUs. A 1 kg pack
@@ -26,7 +33,7 @@ export const UI = {
     upTo: 'حتى ',
     useQty: 'اطلب عرض سعر لهذه الكمية', useProduct: 'اطلب عرض سعر لهذا الصنف', allMarkets: 'كل الأسواق', ask: 'اطلب عرض سعر',
     bound: {max: v => `${v} كحد أقصى`, min: v => `${v} فأكثر`, about: v => `نحو ${v}`}, seconds: 'ثانية',
-    specs: {protein: 'البروتين', gluten: 'الجلوتين الرطب', ash: 'الرماد', moisture: 'الرطوبة', absorption: 'امتصاص الماء', falling: 'رقم السقوط', extraction: 'نسبة الاستخراج', shelf: 'الصلاحية'},
+    specs: {protein: 'البروتين', gluten: 'الجلوتين الرطب', ash: 'الرماد', moisture: 'الرطوبة', absorption: 'امتصاص الماء', falling: 'رقم السقوط', extraction: 'نسبة الاستخراج', fibre: 'الألياف', fineness: 'النعومة', colour: 'اللون', uses: 'الاستخدامات', storage: 'التخزين', shelf: 'الصلاحية'},
     months: n => n === 12 ? '12 شهراً من تاريخ الإنتاج' : `${n} أشهر من تاريخ الإنتاج`,
     specH: 'المواصفات', specNote: 'قيم إرشادية، والملزم هو ما يُكتب في العقد. تُحسب الصلاحية مع التخزين في مكان بارد وجاف. ونذكر أساس التحليل والحدود النهائية في عرض السعر. إذا احتجت أرقاماً أخرى أو تدعيماً، راسلنا على واتساب.',
     refNote: 'هذه قيم مرجعية لدقيق القمح الكامل. ونؤكد لك المطحن والمواصفات والتوفر كتابةً في عرض السعر.',
@@ -40,7 +47,7 @@ export const UI = {
     upTo: 'up to ',
     useQty: 'Request a quotation for this quantity', useProduct: 'Request a quotation for this flour', allMarkets: 'All markets, including the Gulf', ask: 'Request a quotation',
     bound: {max: v => `max. ${v}`, min: v => `min. ${v}`, about: v => `about ${v}`}, seconds: 'seconds',
-    specs: {protein: 'Protein', gluten: 'Wet gluten', ash: 'Ash', moisture: 'Moisture', absorption: 'Water absorption', falling: 'Falling number', extraction: 'Extraction rate', shelf: 'Shelf life'},
+    specs: {protein: 'Protein', gluten: 'Wet gluten', ash: 'Ash', moisture: 'Moisture', absorption: 'Water absorption', falling: 'Falling number', extraction: 'Extraction rate', fibre: 'Fibre', fineness: 'Fineness', colour: 'Colour', uses: 'Uses', storage: 'Storage', shelf: 'Shelf life'},
     months: n => `${n} months from production`,
     specH: 'Specification', specNote: 'Indicative values; the signed contract is what binds. Shelf life assumes cool, dry storage. The test basis and final limits are stated in the quotation. For other figures or fortification, write to us on WhatsApp.',
     refNote: 'These are reference values for whole wheat flour. The mill, its specification and availability are confirmed in writing in the quotation.',
@@ -54,7 +61,7 @@ export const UI = {
     upTo: 'jusqu’à ',
     useQty: 'Demander une cotation pour cette quantité', useProduct: 'Demander une cotation pour cette farine', allMarkets: 'Tous les marchés', ask: 'Demander une cotation',
     bound: {max: v => `max. ${v}`, min: v => `min. ${v}`, about: v => `env. ${v}`}, seconds: 'secondes',
-    specs: {protein: 'Protéines', gluten: 'Gluten humide', ash: 'Cendres', moisture: 'Humidité', absorption: "Absorption d'eau", falling: 'Indice de chute', extraction: "Taux d'extraction", shelf: 'Conservation'},
+    specs: {protein: 'Protéines', gluten: 'Gluten humide', ash: 'Cendres', moisture: 'Humidité', absorption: "Absorption d'eau", falling: 'Indice de chute', extraction: "Taux d'extraction", fibre: 'Fibres', fineness: 'Finesse', colour: 'Couleur', uses: 'Utilisations', storage: 'Stockage', shelf: 'Conservation'},
     months: n => `${n} mois après production`,
     specH: 'Spécifications', specNote: 'Valeurs indicatives ; seul le contrat signé engage. Conservation au frais et au sec. La base d’analyse et les limites finales sont précisées dans la cotation. Pour d’autres valeurs ou un enrichissement, écrivez-nous sur WhatsApp.',
     refNote: 'Valeurs de référence pour une farine complète. Le moulin, ses spécifications et la disponibilité sont confirmés par écrit dans la cotation.',

@@ -27,7 +27,7 @@ const unitKilos = p => kilos(p) === 1 ? 10 : kilos(p);   // 1 kg bags travel in 
 const num = (n, lang) => lang === 'fr' ? String(n).replace(/\B(?=(\d{3})+$)/g, '\u202f') : String(n).replace(/\B(?=(\d{3})+$)/g, ',');
 const dec = (s, lang) => lang === 'fr' ? s.replace(/\./g, ',').replace(/%/g, '\u00a0%') : s;
 const upTo = (s, lang) => UI[lang].upTo + s;
-const specText = (k, v, lang) => k === 'shelf' ? UI[lang].months(v) : Array.isArray(v) ? UI[lang].bound[v[0]](specText(k, v[1], lang)) : dec(lang === 'ar' ? v.replace(/^([\d.]+)–(.+)$/, 'من $1 إلى $2') : v, lang).replace(/ s$/, ' ' + UI[lang].seconds);
+const specText = (k, v, lang) => k === 'shelf' ? UI[lang].months(v) : v && typeof v === 'object' && !Array.isArray(v) ? v[lang] : Array.isArray(v) ? UI[lang].bound[v[0]](specText(k, v[1], lang)) : dec(lang === 'ar' ? v.replace(/^([\d.]+)–(.+)$/, 'من $1 إلى $2') : v, lang).replace(/ s$/, ' ' + UI[lang].seconds);
 const tonnes = p => LOADS[p.id] * unitKilos(p) / 1000;
 const sizeIn = (p, lang) => `${kilos(p)}\u00a0${UI[lang].kg}`;
 const nameOf = (p, lang) => PRODUCT_COPY[keyOf(p)][lang].name;
