@@ -20,7 +20,7 @@ const T={
   loadingK:'SUPPLY ROUTE',loading:'Loading…',
   goneK:'NOT AVAILABLE',gone1:'This supply route',gone2:'is not public.',goneP:'The page is no longer available. You can still send your requirement for wheat flour.',goneA:'Wheat flour RFQ →',
   heroK:'MARKET-SPECIFIC SUPPLY',heroP:'Recent buyer demand for this product in this market. Send your exact requirement and Septlion replies with one clear supply offer.',
-  heroA:'Request an offer ↓',heroB:'All demand routes →',
+  heroA:'Request an offer ↓',heroB:'All countries →',
   structK:'WHAT WE NEED FROM YOU',structH:'Your requirement sets the offer.',
   mK:'MARKET',mP:'Supply to your destination country and port.',mB:'Destination-specific route',
   vK:'VOLUME',vD:'Defined by you',vP:'The final scale comes from your submitted requirement.',vB:'Reviewed before quotation',
@@ -31,7 +31,7 @@ const T={
   loadingK:'مسار توريد',loading:'جارٍ التحميل…',
   goneK:'غير متاح',gone1:'مسار التوريد هذا',gone2:'غير منشور.',goneP:'الصفحة لم تعد متاحة، ويمكنك إرسال طلبك للدقيق مباشرة.',goneA:'طلب عرض للدقيق ←',
   heroK:'توريد مخصص لسوقك',heroP:'هناك طلب حالي على هذا الصنف في هذا السوق. أرسل احتياجك بالتفصيل، وترد عليك سبتليون بعرض توريد واحد واضح.',
-  heroA:'اطلب عرضًا ↓',heroB:'كل مسارات الطلب ←',
+  heroA:'اطلب عرضًا ↓',heroB:'كل الدول ←',
   structK:'ما نحتاجه منك',structH:'طلبك هو ما يحدد العرض.',
   mK:'السوق',mP:'توريد إلى دولتك وميناء الوصول.',mB:'مسار مخصص للوجهة',
   vK:'الكمية',vD:'تحددها أنت',vP:'الكمية النهائية تأتي من طلبك.',vB:'مراجعة قبل التسعير',
@@ -84,7 +84,7 @@ export default function DemandIntentPage(){
    <p className="kicker">{t.heroK}</p>
    <h1><bdi>{shownProduct}</bdi><br/><em><bdi>{shownMarket}</bdi></em></h1>
    <p>{t.heroP}</p>
-   <div className="di-actions"><a href="#live-rfq">{t.heroA}</a><a href="/demand/">{t.heroB}</a></div>
+   <div className="di-actions"><a href="#live-rfq">{t.heroA}</a><a href={lang==='ar'?'/markets/ar/':'/markets/'}>{t.heroB}</a></div>
   </section>
 
   <section className="di-section shell">

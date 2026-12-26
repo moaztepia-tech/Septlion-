@@ -29,7 +29,7 @@ export default function DemandIntelligence(){
    <div className="ops-tiles" style={{marginTop:14}}>
     <div className="ops-tile"><b>تحليل الطلب</b><small>نفصل المنتج والمواصفة والكمية والوجهة والموعد النهائي والمشتري والدليل في حقول يمكن التحقق منها.</small></div>
     <div className="ops-tile"><b>جاهزية العرض</b><small>الأهلية ومسار التوريد والمصنع المناسب والمستندات وشروط التسليم والقيود التجارية تتحول إلى ملخص قرار.</small></div>
-    <div className="ops-tile"><b>صفحات الطلب</b><small>نجمع الطلبات المتشابهة في صفحات منتج وسوق قابلة للبحث، مع رابط مباشر لطلب عرض سعر، دون كشف هوية المشترين.</small><Link href="/demand/" className="ops-link">فتح صفحات الطلب ←</Link></div>
+    <div className="ops-tile"><b>صفحات الدول</b><small>لكل دولة نخدمها صفحة بالمنتجات وطريقة الشحن ونموذج طلب عرض السعر.</small><Link href="/markets/ar/" className="ops-link">فتح صفحات الدول ←</Link></div>
    </div>
   </details>
   <div className="ops-row"><p className="ops-sub">السوق يخبرنا بما يجب أن نبنيه. <Link href="/demand-intelligence/en/" className="ops-link" lang="en">English version</Link></p><Link href="/require" className="ops-btn pri">ابدأ طلبًا</Link></div>

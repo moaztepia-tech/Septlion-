@@ -1,14 +1,12 @@
-name: Daily demand pages release
+name: Republish the current site
 
-# Once a day, republish the platform so that demand pages published by the radar
-# (DemandIntentPage, refreshed every 6 hours) go live as static pages and enter the sitemap.
+# Republish the platform without a code change, for example after a catalog edit.
 # It starts the normal deploy workflow with mode=release and site=platform, which keeps the
 # backup, read-back, public check and auto-restore. Nothing is ever deleted on the server.
-# GitHub runs scheduled workflows only from the default branch.
 
 on:
-  schedule:
-    - cron: "15 3 * * *"
+  # No daily run: the public demand pages are retired (scripts/retire-demand-pages.mjs), so there is
+  # nothing new to publish each day. Start it by hand to republish the current site.
   workflow_dispatch: {}
 
 permissions:

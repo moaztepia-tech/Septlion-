@@ -2,30 +2,17 @@
 // TradeWheel, ...). Their contact details sit behind the marketplace, so the team replies
 // on the marketplace itself with this text. Nothing is sent automatically.
 
-const URL_BASE = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 const SITE = 'https://www.septlion.com';
 
-export type DemandPageRef = {slug: string; market: string; productKey: string};
+const slug = (v: string) => v.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const COUNTRIES = 'algeria,angola,bahrain,benin,botswana,burkina-faso,burundi,cameroon,cape-verde,central-african-republic,chad,comoros,congo,cote-divoire,djibouti,dr-congo,egypt,equatorial-guinea,eritrea,eswatini,ethiopia,gabon,gambia,ghana,guinea,guinea-bissau,iraq,jordan,kenya,kuwait,lebanon,lesotho,liberia,libya,madagascar,malawi,mali,mauritania,mauritius,morocco,mozambique,namibia,niger,nigeria,oman,palestine,qatar,rwanda,sao-tome,saudi-arabia,senegal,seychelles,sierra-leone,somalia,south-africa,south-sudan,sudan,syria,tanzania,togo,tunisia,uganda,united-arab-emirates,yemen,zambia,zimbabwe'.split(',');
 
-export async function fetchDemandPages(): Promise<DemandPageRef[]> {
- if (!URL_BASE || !KEY) return [];
- const r = await fetch(`${URL_BASE}/rest/v1/PublicDemandIntentPage?select=slug,market,productKey&limit=500`, {headers: {apikey: KEY}, cache: 'no-store'});
- if (!r.ok) return [];
- return await r.json() as DemandPageRef[];
-}
-
-const norm = (v?: string | null) => String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-
-// The demand page for this market, so the buyer lands on a page about exactly what they asked for.
-export function replyLink(market: string, pages: DemandPageRef[]): string {
- const m = norm(market);
- if (m) {
-  const exact = pages.find(p => norm(p.market) === m);
-  const near = exact || pages.find(p => { const pm = norm(p.market); return pm && (m.includes(pm) || pm.includes(m)); });
-  if (near) return `${SITE}/demand/${near.slug}/`;
- }
- return `${SITE}/require/`;
+// The page of the buyer's country when we have one, so they land on their products, port and
+// request form; otherwise the request page. tests/buyer-reply.test.mjs keeps the list true.
+export function replyLink(market: string): string {
+ const last = slug(market.split(',').map(x => x.trim()).filter(Boolean).pop() || '');
+ const country = last === 'uae' ? 'united-arab-emirates' : last === 'ivory-coast' ? 'cote-divoire' : last;
+ return COUNTRIES.includes(country) ? `${SITE}/markets/${country}/` : `${SITE}/require/`;
 }
 
 const ARAB = /(saudi|emirates|uae|oman|qatar|bahrain|kuwait|jordan|iraq|yemen|lebanon|syria|egypt|sudan|libya|tunisia|algeria|morocco|السعودية|الإمارات|عمان|قطر|البحرين|الكويت|الأردن|العراق|مصر|السودان)/i;

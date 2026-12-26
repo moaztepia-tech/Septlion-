@@ -19,7 +19,7 @@ export function TeamGate({children, next}: {children: ReactNode; next: string}) 
     <p className="ops-sub">{state === 'checking' ? 'جارٍ التحقق من حسابك…' : 'هذه الصفحة لفريق سبتليون. سجّل الدخول بحساب الفريق لفتحها.'}</p>
     {state === 'denied' && <div className="ops-row" style={{marginTop: 12}}>
       <Link href={'/account?next=' + encodeURIComponent(next)} className="ops-btn pri">تسجيل الدخول</Link>
-      <Link href="/demand/" className="ops-link">صفحات الطلب ←</Link>
+      <Link href="/markets/ar/" className="ops-link">صفحات الدول ←</Link>
     </div>}
   </section>;
 }

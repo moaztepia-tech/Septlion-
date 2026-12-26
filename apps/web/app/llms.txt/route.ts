@@ -6,7 +6,7 @@ Septlion Supply is the demand-led product development and managed supply arm of 
 ## Demand Intelligence
 - Septlion uses public tenders, RFQs and B2B buy requests as demand signals.
 - Demand signals are clustered by product and market.
-- Matching demand clusters become public market-specific supply routes at https://septlion.com/demand/
+- Country pages for Africa and the Middle East are at https://www.septlion.com/markets/
 - Buyer identities and private execution data are not exposed in public demand pages.
 - Buyers can submit a live RFQ from the matching demand route.
 

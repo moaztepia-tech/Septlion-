@@ -4,7 +4,7 @@ import {useEffect,useMemo,useState} from 'react';
 import {accessToken} from '../../../lib/api';
 import Link from 'next/link';
 import {OpsFrame,ago,dateAr} from '../../../components/ops-console';
-import {DemandPageRef,buyerReply,fetchDemandPages,replyLink} from '../../../lib/buyer-reply';
+import {buyerReply,replyLink} from '../../../lib/buyer-reply';
 import './workbench.css';
 
 type QueueItem={
@@ -100,10 +100,8 @@ export default function DemandWorkbench(){
  const [stageFilter,setStageFilter]=useState('ALL');
  const [taskLimit,setTaskLimit]=useState(PAGE);
  const [buyerLimit,setBuyerLimit]=useState(PAGE);
- const [demandPages,setDemandPages]=useState<DemandPageRef[]>([]);
  const [replyFor,setReplyFor]=useState('');
  const [copied,setCopied]=useState('');
- useEffect(()=>{fetchDemandPages().then(setDemandPages).catch(()=>{});},[]);
  async function copyReply(id:string,text:string){
   try{await navigator.clipboard.writeText(text);setCopied(id);setTimeout(()=>setCopied(c=>c===id?'':c),2500);}catch{setCopied('');}
  }
@@ -247,7 +245,7 @@ export default function DemandWorkbench(){
       <div><dt>المصدر</dt><dd>{item.sourceUrl?<a href={item.sourceUrl} target="_blank" rel="noreferrer">{item.source} ↗</a>:item.source}</dd></div>
      </dl>
      {(item.rfqReference||item.nextAction||statusLine)&&<div className="dw-next"><span>الخطوة التالية</span><b>{item.rfqReference||item.nextAction||taskAr[item.taskType]}</b>{statusLine&&<small>{statusLine}</small>}</div>}
-     {replyFor===item.taskId&&item.sourceUrl&&(()=>{const text=buyerReply({buyerName:item.buyerName,product:item.product,market:item.market,quantity:item.quantity,link:replyLink(item.market,demandPages)});return <div className="dw-reply">
+     {replyFor===item.taskId&&item.sourceUrl&&(()=>{const text=buyerReply({buyerName:item.buyerName,product:item.product,market:item.market,quantity:item.quantity,link:replyLink(item.market)});return <div className="dw-reply">
       <span>الرد على المشتري</span>
       <p>انسخ الرد، وافتح الطلب في {item.source}، ثم الصقه في خانة الرد هناك. بعد الإرسال اضغط «تم، انقل للمرحلة التالية».</p>
       <textarea readOnly value={text} rows={9} dir="auto" aria-label="نص الرد على المشتري"/>
