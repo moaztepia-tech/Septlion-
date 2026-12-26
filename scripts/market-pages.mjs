@@ -19,13 +19,13 @@ const ld = v => JSON.stringify(v).replace(/</g, '\\u003c');
 // slug, languages (first is the main page), region, names {ar,fr,en}, ports {ar,fr,en}
 export const MARKETS = [
   // Middle East
-  ['saudi-arabia', ['ar'], 'me', {ar: 'السعودية', en: 'Saudi Arabia'}, {ar: 'جدة أو الدمام', en: 'Jeddah or Dammam'}],
-  ['united-arab-emirates', ['ar'], 'me', {ar: 'الإمارات', en: 'United Arab Emirates'}, {ar: 'جبل علي', en: 'Jebel Ali'}],
-  ['oman', ['ar'], 'me', {ar: 'عُمان', en: 'Oman'}, {ar: 'صحار أو مسقط', en: 'Sohar or Muscat'}],
-  ['qatar', ['ar'], 'me', {ar: 'قطر', en: 'Qatar'}, {ar: 'ميناء حمد', en: 'Hamad Port'}],
-  ['kuwait', ['ar'], 'me', {ar: 'الكويت', en: 'Kuwait'}, {ar: 'الشويخ', en: 'Shuwaikh'}],
-  ['bahrain', ['ar'], 'me', {ar: 'البحرين', en: 'Bahrain'}, {ar: 'ميناء خليفة بن سلمان', en: 'Khalifa Bin Salman Port'}],
-  ['jordan', ['ar'], 'me', {ar: 'الأردن', en: 'Jordan'}, {ar: 'العقبة', en: 'Aqaba'}],
+  ['saudi-arabia', ['ar', 'en'], 'me', {ar: 'السعودية', en: 'Saudi Arabia'}, {ar: 'جدة أو الدمام', en: 'Jeddah or Dammam'}],
+  ['united-arab-emirates', ['ar', 'en'], 'me', {ar: 'الإمارات', en: 'United Arab Emirates'}, {ar: 'جبل علي', en: 'Jebel Ali'}],
+  ['oman', ['ar', 'en'], 'me', {ar: 'عُمان', en: 'Oman'}, {ar: 'صحار أو مسقط', en: 'Sohar or Muscat'}],
+  ['qatar', ['ar', 'en'], 'me', {ar: 'قطر', en: 'Qatar'}, {ar: 'ميناء حمد', en: 'Hamad Port'}],
+  ['kuwait', ['ar', 'en'], 'me', {ar: 'الكويت', en: 'Kuwait'}, {ar: 'الشويخ', en: 'Shuwaikh'}],
+  ['bahrain', ['ar', 'en'], 'me', {ar: 'البحرين', en: 'Bahrain'}, {ar: 'ميناء خليفة بن سلمان', en: 'Khalifa Bin Salman Port'}],
+  ['jordan', ['ar', 'en'], 'me', {ar: 'الأردن', en: 'Jordan'}, {ar: 'العقبة', en: 'Aqaba'}],
   ['iraq', ['ar'], 'me', {ar: 'العراق', en: 'Iraq'}, {ar: 'أم قصر', en: 'Umm Qasr'}],
   ['yemen', ['ar'], 'me', {ar: 'اليمن', en: 'Yemen'}, {ar: 'عدن أو الحديدة', en: 'Aden or Hodeidah'}],
   // North Africa

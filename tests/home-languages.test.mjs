@@ -12,7 +12,7 @@ const BOTH = {en: toEnglish, fr: toFrench};
 
 test('the English and French homes are the Arabic home, left to right, with no Arabic left in the markup', () => {
   assert.deepEqual(Object.keys(FRENCH), Object.keys(ENGLISH));
-  assert.ok(page('fr').includes('<html lang="fr" dir="ltr">') && page('fr').includes('Que pouvons-nous vous fournir'));
+  assert.ok(page('fr').includes('<html lang="fr" dir="ltr">') && page('fr').includes('Que vous faut-il'));
   assert.deepEqual(arabicLeft(page('fr')), []);
   const html = page('en');
   assert.ok(html.includes('<html lang="en" dir="ltr">'));
