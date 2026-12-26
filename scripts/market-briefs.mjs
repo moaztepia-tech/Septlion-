@@ -162,26 +162,26 @@ export const BRIEF_TITLE = {ar: m => `ما يهم المستورد في ${m}`, f
 export const TRADE = {
   ar: {h: 'المستندات وشروط التعامل', items: [
     ['المستندات', 'فاتورة تجارية، وقائمة تعبئة، وبوليصة شحن، وشهادة منشأ، وشهادة صحية. شهادة الحلال وشهادة التحليل عند الطلب.'],
-    ['التفتيش', 'تفتيش طرف ثالث قبل الشحن (مثل SGS أو Bureau Veritas) عند الطلب، على حساب يُتفق عليه في العرض.'],
+    ['التفتيش', 'تفتيش طرف ثالث قبل الشحن (مثل SGS أو Bureau Veritas) عند الطلب، وتُحدَّد تكلفته في عرض السعر.'],
     ['المواصفات', 'حدّد ما تحتاجه: البروتين، والرطوبة، والرماد، والجلوتين الرطب، ورقم السقوط، والتدعيم. تُثبَّت في العرض والعقد.'],
-    ['الدفع', 'اعتماد مستندي بالاطلاع، أو مستندات مقابل الدفع، أو تحويل بنكي، حسب ما يُتفق عليه في العقد.'],
+    ['الدفع', 'اعتماد مستندي بكامل القيمة، أو تحويل بنكي: مقدّم عند التعاقد والباقي قبل الشحن، حسب العقد.'],
   ]},
   fr: {h: 'Documents et conditions', items: [
     ['Documents', "Facture commerciale, liste de colisage, connaissement, certificat d'origine et certificat sanitaire. Certificat halal et certificat d'analyse sur demande."],
-    ['Inspection', 'Inspection tierce avant embarquement (SGS, Bureau Veritas…) sur demande, à la charge convenue dans la cotation.'],
+    ['Inspection', 'Inspection tierce avant embarquement (SGS, Bureau Veritas…) sur demande ; le coût est convenu dans la cotation.'],
     ['Spécifications', 'Indiquez vos exigences : protéines, humidité, cendres, gluten humide, indice de chute, enrichissement. Elles sont fixées dans la cotation et le contrat.'],
-    ['Paiement', 'Crédit documentaire à vue, documents contre paiement ou virement, selon le contrat.'],
+    ['Paiement', 'Crédit documentaire couvrant la valeur totale, ou virement : acompte à la signature et solde avant expédition, selon le contrat.'],
   ]},
   en: {h: 'Documents and terms', items: [
     ['Documents', 'Commercial invoice, packing list, bill of lading, certificate of origin and health certificate. Halal certificate and certificate of analysis on request.'],
     ['Inspection', 'Third-party pre-shipment inspection (SGS, Bureau Veritas or similar) on request, with the cost agreed in the quotation.'],
     ['Specification', 'State what you need: protein, moisture, ash, wet gluten, falling number and fortification. These are fixed in the quotation and contract.'],
-    ['Payment', 'Letter of credit at sight, cash against documents or bank transfer, as agreed in the contract.'],
+    ['Payment', 'Letter of credit for the full value, or bank transfer: a deposit on contract and the balance before shipment, as agreed in the contract.'],
   ]},
   pt: {h: 'Documentos e condições', items: [
     ['Documentos', 'Fatura comercial, lista de embalagem, conhecimento de embarque, certificado de origem e certificado sanitário. Certificado halal e certificado de análise a pedido.'],
     ['Inspeção', 'Inspeção independente antes do embarque (SGS, Bureau Veritas…) a pedido, com o custo acordado na cotação.'],
     ['Especificação', 'Indique o que precisa: proteína, humidade, cinzas, glúten húmido, falling number e fortificação. Ficam fixados na cotação e no contrato.'],
-    ['Pagamento', 'Carta de crédito à vista, documentos contra pagamento ou transferência bancária, conforme o contrato.'],
+    ['Pagamento', 'Carta de crédito pelo valor total, ou transferência bancária: sinal na assinatura e saldo antes do embarque, conforme o contrato.'],
   ]},
 };

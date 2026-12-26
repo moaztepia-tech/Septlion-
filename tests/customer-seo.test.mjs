@@ -80,7 +80,7 @@ test('every target market gets a page in its buyers’ language, with honest wor
  assert.ok(by('morocco/fr/').html.includes('hreflang="ar" href="https://www.septlion.com/markets/morocco/"'));
  for(const p of pages){
   assert.ok(p.html.includes(`<link rel="canonical" href="${p.url}">`),p.url);
-  assert.ok(!/price|\$\s?\d|USD\s?\d/i.test(p.html.replace(/Prices are given|prix est|price is|price depends|the price/gi,'')),'no prices: '+p.url);
+  assert.ok(!/price|\$\s?\d|USD\s?\d/i.test(p.html.replace(/<a href="\/guides\/.*?<\/a>/g,'').replace(/Prices are given|prix est|price is|price depends|the price/gi,'')),'no prices: '+p.url);
   assert.ok(!/we have (shipped|delivered)|already supply|clients in/i.test(p.html),'no invented track record: '+p.url);
  }
  const xml=seo.sitemapXml(seo.siteEntries({markets:pages}));
@@ -129,8 +129,81 @@ test('the market form offers the same choices as the client quotation sheet',asy
  for(const p of allMarketPages(products).slice(1)){
   const form=p.html.slice(p.html.indexOf('id="request"'),p.html.indexOf('</form>'));
   assert.equal(form.split('<option ').length-1,products.length,'one choice per catalog product: '+p.url);
-  assert.ok(form.includes('name="quantity" type="number"'),p.url);
+  assert.ok(form.includes('name="quantity" type="text" inputmode="numeric"'),p.url);
  }
  const ar=allMarketPages(products).filter(p=>p.lang==='ar'&&p.html.includes('value="land"')).map(p=>/إلى ([^<]+)<\/h1>/.exec(p.html)[1]);
  assert.deepEqual([...ar].sort(),[...land].sort(),'trucks are offered for the same countries as in the client');
+});
+
+test('product pages and guides: three languages each, linked, honest and with a working form',async()=>{
+ const {allProductPages}=await import('../scripts/product-pages.mjs');
+ const {LOADS}=await import('../scripts/product-copy.mjs');
+ const {allMarketPages}=await import('../scripts/market-pages.mjs');
+ const pages=allProductPages(products),urls=new Set(pages.map(p=>p.url));
+ assert.equal(pages.length,15);
+ assert.equal(new Set(pages.map(p=>p.html.match(/<title>(.*?)<\/title>/)[1])).size,15,'each page has its own title');
+ for(const p of products)assert.ok(p.id in LOADS,'container load: '+p.id);
+ for(const p of pages){
+  assert.ok(p.html.includes(`<link rel="canonical" href="${p.url}">`),p.url);
+  for(const l of ['ar','en','fr','x-default'])assert.ok(p.html.includes(`hreflang="${l}"`),p.url+' '+l);
+  assert.equal(p.html.split('id="request"').length,2,p.url);
+  assert.ok(p.html.includes('name="country"')&&p.html.includes('functions/v1/submit-demand-rfq'),p.url);
+  assert.ok(!/\$\s?\d|USD|"price":|"offers"/.test(p.html),'no prices: '+p.url);
+  assert.ok(!/undefined|\[object|NaN/.test(p.html.replace(/isNaN/g,'')),p.url);
+  for(const m of p.html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs))JSON.parse(m[1]);
+  for(const m of p.html.matchAll(/href="(\/(?:products|guides)\/[^"]*)"/g))assert.ok(urls.has('https://www.septlion.com'+m[1]),'dead link '+m[1]);
+ }
+ const ar=allMarketPages(products).find(p=>p.url.endsWith('/markets/sudan/'));
+ assert.ok(ar.html.includes('href="/products/bread-flour/"'),'market pages lead to the product pages');
+ const xml=seo.sitemapXml(seo.siteEntries({goods:pages}));
+ for(const u of urls)assert.ok(xml.includes(`<loc>${u}</loc>`),u);
+});
+
+test('the request form keeps a buyer reachable: every phone is stored with one right calling code',async()=>{
+ const {swapCode,fullPhone}=await import('../scripts/quote-form.mjs');
+ const pick=(typed,was,code)=>fullPhone(swapCode(typed,was,code),code,false);
+ assert.equal(pick('+249912345678','','249'),'249912345678');
+ assert.equal(pick('0097455123456','','974'),'97455123456');
+ assert.equal(pick('+249 912345678','254','256'),'249912345678');
+ assert.equal(pick('+971501234567','','249'),'971501234567');
+ assert.equal(pick('0912345678','','249'),'249912345678');
+ assert.equal(pick('+254 712345678','254','256'),'256712345678');
+ assert.equal(fullPhone(swapCode('+20 1012345678','20',''),'',false),'201012345678');
+ assert.equal(fullPhone('+249 ٠٩١٢٣٤٥٦٧٨','249',false),'249912345678');
+ assert.equal(fullPhone('0912345678','249',false),'249912345678');
+ assert.equal(fullPhone('+225 0712345678','225',true),'2250712345678');
+ assert.equal(fullPhone('+249 ','249',false),'');
+ assert.equal(fullPhone('0912345678','',false),'');
+});
+
+test('the guide calculators read amounts the way buyers write them',async()=>{
+ const {readAmount}=await import('../scripts/product-pages.mjs');
+ for(const [v,n] of [['400',400],['1,000',1000],['1.000',1000],['1 000',1000],['1.250,50',1250.5],['1,250.50',1250.5],['12,5',12.5],['412.5',412.5],['0.125',0.125],['$400',400],['٤٠٠',400],['۴۰۰',400],['1,234,567',1234567]])assert.equal(readAmount(v),n,v);
+ assert.ok(Number.isNaN(readAmount('')));
+});
+
+test('a catalog edit never stops the release or leaves a dead product link',async()=>{
+ const {allProductPages}=await import('../scripts/product-pages.mjs');
+ const odd={...products[0],id:'khabbazo10',size:'10 كجم'};
+ assert.equal(allProductPages([...products,odd]).length,15);
+ const less=allProductPages(products.filter(p=>!p.id.startsWith('kamel')));
+ assert.equal(less.length,12);
+ assert.ok(!less.some(p=>p.html.includes('/products/whole-wheat-flour/')));
+});
+
+test('every static page states one container load per pack',()=>{
+ const fixed=seo.withLoads(products),of=id=>seo.englishProduct(fixed.find(p=>p.id===id)).perContainer;
+ assert.match(of('asasi50'),/About 480 sacks/);
+ assert.match(of('asasi25'),/About 960 sacks/);
+ assert.match(of('asasi1'),/2,200 shrink packs/);
+});
+
+test('forms and country lists speak the buyer\'s language',async()=>{
+ const {fullPhone}=await import('../scripts/quote-form.mjs');
+ assert.equal(fullPhone('+249 91234567','249',false),'','one digit short');
+ assert.equal(fullPhone('2012345678','20',false),'');
+ assert.equal(fullPhone('+249 912345678','249',false),'249912345678');
+ const {MARKETS,countryName}=await import('../scripts/market-pages.mjs');
+ for(const m of MARKETS)assert.match(countryName(m,'ar'),/[ء-ي]/,m.slug);
+ assert.equal(countryName(MARKETS.find(m=>m.slug==='egypt'),'fr'),'Égypte');
 });

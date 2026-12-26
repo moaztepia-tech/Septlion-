@@ -8,6 +8,7 @@ import {visitScript} from './visit-beacon-snippet.mjs';
 import {SITE, esc, englishProduct} from './customer-seo.mjs';
 import {themeCss, ICON_WA, ICONS, LOGO, LOGO_DEFS, FRAME, productVisual} from './seo-theme.mjs';
 import {quoteForm} from './quote-form.mjs';
+import {productPath, footLinks} from './product-pages.mjs';
 import {BRIEFS, BRIEF_TITLE, TRADE} from './market-briefs.mjs';
 
 const WHATSAPP = '249123667159', EMAIL = 'info@septlion.com';
@@ -89,6 +90,12 @@ export const MARKETS = [
   ['seychelles', ['en'], 'sa', {en: 'Seychelles'}, {en: 'Port Victoria'}],
   ['comoros', ['fr', 'ar'], 'sa', {fr: 'Comores', ar: 'جزر القمر', en: 'Comoros'}, {fr: 'Moroni', ar: 'موروني', en: 'Moroni'}],
 ].map(([slug, langs, region, names, ports]) => ({slug, langs, region, names, ports}));
+// A country's name in any language, for lists that show every country: its own entry first,
+// then the standard name, found by its English one.
+const inEnglish = new Intl.DisplayNames(['en'], {type: 'region', fallback: 'none'}), LETTERS = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
+const CODES = new Map(LETTERS.flatMap(a => LETTERS.map(b => a + b)).map(c => [inEnglish.of(c), c]));
+const ALIAS = {'DR Congo': 'CD', 'Congo': 'CG', 'Republic of the Congo': 'CG', 'Ivory Coast': 'CI', "Côte d'Ivoire": 'CI', 'Palestine': 'PS', 'São Tomé and Príncipe': 'ST', 'Cape Verde': 'CV', 'Swaziland': 'SZ', 'The Gambia': 'GM'};
+export const countryName = (m, lang) => { const c = ALIAS[m.names.en] || CODES.get(m.names.en); return m.names[lang] || (c && new Intl.DisplayNames([lang], {type: 'region'}).of(c)) || m.names.en; };
 
 const REGIONS = {
   me: {ar: 'الشرق الأوسط', fr: 'Moyen-Orient', en: 'Middle East'},
@@ -103,7 +110,7 @@ export const marketUrl = (m, lang) => `${SITE}/markets/${m.slug}/${lang === m.la
 // French product wording, built from the English mapping so the facts stay identical.
 function frenchProduct(e) {
   const type = {'All-purpose wheat flour': 'Farine de blé tout usage', 'Bakery wheat flour': 'Farine de blé boulangère', 'Whole wheat flour': 'Farine de blé complète'}[e.type] || e.type;
-  const use = {'Cooking and baking': 'Cuisine et pâtisserie', 'Bread and bakery products': 'Pain et viennoiserie', 'Whole-grain bread': 'Pain complet'}[e.use] || e.use;
+  const use = {'Cooking and baking': 'Cuisine et pâtisserie', 'Bread and bakery products': 'Pain et produits de boulangerie', 'Whole-grain bread': 'Pain complet'}[e.use] || e.use;
   const pack = e.pack.startsWith('Paper') ? 'Sachets papier, packs filmés de 10 × 1 kg' : e.pack === 'Woven PP sack' ? 'Sac en polypropylène tissé' : e.pack;
   const n = e.perContainer.match(/About ([\d,]+) (sacks|shrink packs|units)/);
   const unit = n && {sacks: 'sacs', 'shrink packs': 'packs filmés', units: 'unités'}[n[2]];
@@ -138,7 +145,7 @@ const T = {
     wa: 'اطلب عرض سعر على واتساب', waText: m => `مرحباً، أريد عرض سعر لدقيق قمح زولانا إلى ${m}.`, mail: 'راسلنا بالبريد',
     prodH: 'أصناف زولانا', prodSub: 'أقل طلب حاوية 20 قدماً. السعر يُحدَّد في عرض السعر حسب الوجهة والكمية والشروط.',
     labels: ['التعبئة', 'أقل طلب', 'كمية الحاوية', 'الاستخدام'],
-    howH: 'كيف يتم الطلب', steps: [['أرسل احتياجك', 'الصنف، والكمية بالحاويات، والتعبئة، وميناء الوصول.'], ['استلم عرضاً واحداً', 'المواصفات والكمية والميناء وشرط الشحن (FOB أو CFR أو CIF) وشروط الدفع في عرض واحد.'], ['تابع التنفيذ', 'بعد الاتفاق تنسّق SEPTLION التوريد والتصنيع والمستندات والشحن حتى التسليم.']],
+    howH: 'كيف يتم الطلب', steps: [['أرسل احتياجك', 'الصنف، والكمية بالحاويات، والتعبئة، وميناء الوصول.'], ['استلم عرضاً واحداً', 'المواصفات والكمية والميناء وشرط الشحن (FOB أو CFR أو CIF) وشروط الدفع في عرض واحد.'], ['تابع طلبك', 'بعد الاتفاق تنسّق SEPTLION التوريد والتصنيع والمستندات والشحن حتى نقطة التسليم المتفق عليها.']],
     sendH: 'ماذا ترسل لنا؟', send: ['الصنف ووزن العبوة (50 أو 25 أو 10 أو 1 كجم)', 'الكمية بعدد الحاويات وتكرار الطلب', 'ميناء الوصول أو مدينة التسليم', 'شرط الشحن المفضل: FOB أو CFR أو CIF', 'أي مواصفات أو شهادات مطلوبة في بلدك'],
     faqH: 'أسئلة شائعة',
     faq: (m, port) => [[`هل تورّدون دقيق القمح إلى ${m}؟`, `نعم، نجهّز عرض سعر لأي مشترٍ تجاري في ${m}، والتسليم إلى ${port} أو الميناء الذي تحدده.`], ['ما أقل كمية؟', 'حاوية واحدة 20 قدماً من أي صنف.'], ['ما التعبئة المتاحة؟', 'أكياس 50 و25 كجم، وأكياس 10 كجم، وعبوات 1 كجم مجمّعة.'], ['هل السعر ثابت؟', 'لا. السعر يُبنى على الكمية والتعبئة والوجهة وشرط الشحن، ويصلك في عرض السعر.'], ['من هي SEPTLION؟', 'شركة تجارة بين الشركات مسجلة في الولايات المتحدة، تحوّل طلب المشتري إلى عرض سعر واحد وتنسّق التوريد والشحن حتى التسليم.']],
@@ -155,7 +162,7 @@ const T = {
     wa: 'Demander une cotation sur WhatsApp', waText: m => `Bonjour, je souhaite une cotation pour la farine de blé ZOLLANA ${m}.`, mail: 'Écrire par e-mail',
     prodH: 'La gamme ZOLLANA', prodSub: 'Commande minimum : un conteneur de 20 pieds. Le prix est donné dans la cotation selon la destination, le volume et les conditions.',
     labels: ['Emballage', 'Commande minimum', 'Par conteneur', 'Usage'],
-    howH: 'Comment commander', steps: [['Envoyez votre besoin', 'Produit, nombre de conteneurs, emballage et port de destination.'], ['Recevez une cotation unique', 'Spécifications, quantité, port, Incoterm (FOB, CFR ou CIF) et paiement dans une seule offre.'], ["Suivez l'exécution", "Après accord, SEPTLION coordonne l'approvisionnement, la fabrication, les documents et le transport jusqu'à la livraison."]],
+    howH: 'Comment commander', steps: [['Envoyez votre besoin', 'Produit, nombre de conteneurs, emballage et port de destination.'], ['Recevez une cotation unique', 'Spécifications, quantité, port, Incoterm (FOB, CFR ou CIF) et paiement dans une seule offre.'], ["Suivez votre commande", "Après accord, SEPTLION coordonne l'approvisionnement, la fabrication, les documents et le transport jusqu'au point de livraison convenu."]],
     sendH: 'Que nous envoyer ?', send: ["Le produit et le poids du sac (50, 25, 10 ou 1 kg)", 'La quantité en conteneurs et la fréquence', 'Le port ou la ville de livraison', "L'Incoterm souhaité : FOB, CFR ou CIF", 'Les normes ou certificats exigés dans votre pays'],
     faqH: 'Questions fréquentes',
     faq: (m, port) => [[`Livrez-vous de la farine de blé ${m} ?`, `Oui. Nous établissons une cotation pour tout acheteur professionnel ${m}, avec livraison à ${port} ou au port que vous indiquez.`], ['Quelle est la commande minimum ?', "Un conteneur de 20 pieds, quel que soit le produit."], ['Quels emballages ?', 'Sacs de 50 et 25 kg, sacs de 10 kg et sachets de 1 kg en packs filmés.'], ['Le prix est-il fixe ?', "Non. Le prix dépend du volume, de l'emballage, de la destination et de l'Incoterm ; il figure dans la cotation."], ['Qui est SEPTLION ?', "Une société de négoce B2B enregistrée aux États-Unis : elle transforme le besoin de l'acheteur en une cotation unique et coordonne l'approvisionnement et le transport jusqu'à la livraison."]],
@@ -172,7 +179,7 @@ const T = {
     wa: 'Request a quotation on WhatsApp', waText: m => `Hello, I would like a quotation for ZOLLANA wheat flour to ${m}.`, mail: 'Email us',
     prodH: 'ZOLLANA flour range', prodSub: 'Minimum order is one 20 ft container. Prices are given in the quotation for your destination, volume and terms.',
     labels: ['Packing', 'Minimum order', 'Per container', 'Use'],
-    howH: 'How to order', steps: [['Send your requirement', 'Product, number of containers, packing and destination port.'], ['Receive one quotation', 'Specification, quantity, port, Incoterm (FOB, CFR or CIF) and payment terms in a single offer.'], ['Follow execution', 'After agreement, SEPTLION coordinates supply, manufacturing, documents and logistics to delivery.']],
+    howH: 'How to order', steps: [['Send your requirement', 'Product, number of containers, packing and destination port.'], ['Receive one quotation', 'Specification, quantity, port, Incoterm (FOB, CFR or CIF) and payment terms in a single offer.'], ['Follow your order', 'After agreement, SEPTLION coordinates supply, manufacturing, documents and logistics to the agreed delivery point.']],
     sendH: 'What to send us', send: ['Product and bag size (50, 25, 10 or 1 kg)', 'Quantity in containers and how often', 'Destination port or delivery city', 'Preferred Incoterm: FOB, CFR or CIF', 'Any standards or certificates required in your country'],
     faqH: 'Frequently asked questions',
     faq: (m, port) => [[`Do you supply wheat flour to ${m}?`, `Yes. We prepare a quotation for any commercial buyer in ${m}, delivered to ${port} or the port you name.`], ['What is the minimum order?', 'One 20 ft container of any product.'], ['Which packing is available?', '50 kg and 25 kg sacks, 10 kg bags and 1 kg packs, shrink-wrapped.'], ['Is the price fixed?', 'No. The price depends on volume, packing, destination and Incoterm, and is given in the quotation.'], ['Who is SEPTLION?', 'A US-registered B2B managed-trade company that turns a buyer requirement into one quotation and coordinates supply and shipping through to delivery.']],
@@ -189,7 +196,7 @@ const T = {
     wa: 'Pedir cotação no WhatsApp', waText: m => `Olá, gostaria de uma cotação de farinha de trigo ZOLLANA ${m}.`, mail: 'Enviar e-mail',
     prodH: 'A gama ZOLLANA', prodSub: 'Encomenda mínima: um contentor de 20 pés. O preço é indicado na cotação conforme o destino, o volume e as condições.',
     labels: ['Embalagem', 'Encomenda mínima', 'Por contentor', 'Utilização'],
-    howH: 'Como encomendar', steps: [['Envie a sua necessidade', 'Produto, número de contentores, embalagem e porto de destino.'], ['Receba uma cotação única', 'Especificação, quantidade, porto, Incoterm (FOB, CFR ou CIF) e pagamento numa só oferta.'], ['Acompanhe a execução', 'Após o acordo, a SEPTLION coordena o fornecimento, a produção, os documentos e o transporte até à entrega.']],
+    howH: 'Como encomendar', steps: [['Envie a sua necessidade', 'Produto, número de contentores, embalagem e porto de destino.'], ['Receba uma cotação única', 'Especificação, quantidade, porto, Incoterm (FOB, CFR ou CIF) e pagamento numa só oferta.'], ['Acompanhe a execução', 'Após o acordo, a SEPTLION coordena o fornecimento, a produção, os documentos e o transporte até ao ponto de entrega acordado.']],
     sendH: 'O que nos enviar', send: ['Produto e peso do saco (50, 25, 10 ou 1 kg)', 'Quantidade em contentores e frequência', 'Porto ou cidade de entrega', 'Incoterm pretendido: FOB, CFR ou CIF', 'Normas ou certificados exigidos no seu país'],
     faqH: 'Perguntas frequentes',
     faq: (m, port) => [[`Fornecem farinha de trigo ${m}?`, `Sim. Preparamos uma cotação para qualquer comprador profissional ${m}, com entrega em ${port} ou no porto que indicar.`], ['Qual é a encomenda mínima?', 'Um contentor de 20 pés de qualquer produto.'], ['Que embalagens existem?', 'Sacos de 50 e 25 kg, sacos de 10 kg e pacotes de 1 kg em fardos.'], ['O preço é fixo?', 'Não. Depende do volume, da embalagem, do destino e do Incoterm, e é indicado na cotação.'], ['Quem é a SEPTLION?', 'Uma empresa de comércio B2B registada nos Estados Unidos, que transforma o pedido do comprador numa cotação única e coordena o fornecimento e o transporte até à entrega.']],
@@ -203,15 +210,15 @@ const U = {
   ar: {menu: 'القائمة', products: 'المنتجات', how: 'طريقة الطلب', markets: 'الأسواق', quote: 'اطلب عرض سعر', facts: ['أقل طلب', 'شروط الشحن', 'ميناء الوصول', 'التعبئة'],
     factVals: ['حاوية 20 قدماً', 'FOB · CFR · CIF', null, 'من 1 إلى 50 كجم'], msgLabel: 'رسالة جاهزة يمكنك إرسالها كما هي:',
     msg: m => `مرحباً SEPTLION،\nأحتاج عرض سعر لدقيق قمح زولانا إلى ${m}.\nالصنف والوزن: …\nالكمية (عدد الحاويات): …\nميناء الوصول: …\nشرط الشحن: CFR / CIF / FOB`,
-    bandH: 'جاهز لطلب عرض السعر؟', bandP: 'أرسل احتياجك على واتساب، ويصلك عرض واحد واضح.', email: 'البريد الإلكتروني', foot: ['الرئيسية', 'كل الأسواق', 'مسارات الطلب'], allH: 'كل الأسواق'},
+    bandH: 'جاهز لطلب عرض السعر؟', bandP: 'أرسل احتياجك على واتساب، ويصلك عرض واحد واضح.', email: 'البريد الإلكتروني', foot: ['الرئيسية', 'كل الأسواق', 'الطلب حسب السوق'], allH: 'كل الأسواق'},
   fr: {menu: 'Menu', products: 'Produits', how: 'Commander', markets: 'Marchés', quote: 'Demander une cotation', facts: ['Commande minimum', 'Incoterms', 'Port de destination', 'Emballage'],
-    factVals: ['1 conteneur 20 pieds', 'FOB · CFR · CIF', null, 'De 1 à 50 kg'], msgLabel: 'Message prêt à envoyer :',
+    factVals: ['1 conteneur de 20 pieds', 'FOB · CFR · CIF', null, 'De 1 à 50 kg'], msgLabel: 'Message prêt à envoyer :',
     msg: m => `Bonjour SEPTLION,\nJe souhaite une cotation pour la farine de blé ZOLLANA ${m}.\nProduit et poids : …\nQuantité (conteneurs) : …\nPort de destination : …\nIncoterm : CFR / CIF / FOB`,
-    bandH: 'Prêt à demander une cotation ?', bandP: 'Envoyez votre besoin sur WhatsApp et recevez une offre claire.', email: 'E-mail', foot: ['Accueil', 'Tous les marchés', 'Routes de demande'], allH: 'Tous les marchés'},
+    bandH: 'Prêt à demander une cotation ?', bandP: 'Envoyez votre besoin sur WhatsApp et recevez une offre claire.', email: 'E-mail', foot: ['Accueil', 'Tous les marchés', 'Demande par marché'], allH: 'Tous les marchés'},
   en: {menu: 'Menu', products: 'Products', how: 'How to order', markets: 'Markets', quote: 'Request a quotation', facts: ['Minimum order', 'Incoterms', 'Destination port', 'Packing'],
     factVals: ['One 20 ft container', 'FOB · CFR · CIF', null, '1 kg to 50 kg'], msgLabel: 'A ready message you can send as it is:',
     msg: m => `Hello SEPTLION,\nI need a quotation for ZOLLANA wheat flour to ${m}.\nProduct and bag size: …\nQuantity (containers): …\nDestination port: …\nIncoterm: CFR / CIF / FOB`,
-    bandH: 'Ready for a quotation?', bandP: 'Send your requirement on WhatsApp and receive one clear offer.', email: 'Email', foot: ['Home', 'All markets', 'Demand routes'], allH: 'All markets'},
+    bandH: 'Ready for a quotation?', bandP: 'Send your requirement on WhatsApp and receive one clear offer.', email: 'Email', foot: ['Home', 'All markets', 'Demand by market'], allH: 'All markets'},
   pt: {menu: 'Menu', products: 'Produtos', how: 'Encomendar', markets: 'Mercados', quote: 'Pedir cotação', facts: ['Encomenda mínima', 'Incoterms', 'Porto de destino', 'Embalagem'],
     factVals: ['1 contentor de 20 pés', 'FOB · CFR · CIF', null, 'De 1 a 50 kg'], msgLabel: 'Mensagem pronta a enviar:',
     msg: m => `Olá SEPTLION,\nPreciso de uma cotação de farinha de trigo ZOLLANA ${m}.\nProduto e peso: …\nQuantidade (contentores): …\nPorto de destino: …\nIncoterm: CFR / CIF / FOB`,
@@ -309,7 +316,7 @@ export const VISIT_SCRIPT = visitScript('https://jfbmxowdmfdzyoauqgwn.supabase.c
 
 export function footer(lang, home) {
   const u = U[lang], t = T[lang];
-  return `<footer class="foot"><div class="wrap">${LOGO}<nav><a href="${home}">${u.foot[0]}</a><a href="/markets/">${u.foot[1]}</a><a href="/demand/">${u.foot[2]}</a><a href="mailto:${EMAIL}">${EMAIL}</a></nav><span>${esc(t.footer)}</span></div></footer>${VISIT_SCRIPT}`;
+  return `<footer class="foot"><div class="wrap">${LOGO}<nav><a href="${home}">${u.foot[0]}</a><a href="/markets/">${u.foot[1]}</a><a href="/demand/">${u.foot[2]}</a>${footLinks(lang).map(([href, label]) => `<a href="${href}">${esc(label)}</a>`).join('')}<a href="mailto:${EMAIL}">${EMAIL}</a></nav><span>${esc(t.footer)}</span></div></footer>${VISIT_SCRIPT}`;
 }
 
 // The home page's bottom bar and its floating contact buttons. Discover and My requests are
@@ -324,8 +331,8 @@ export function dock(lang, wa) {
 
 export function productGrid(products, lang) {
   const t = T[lang];
-  return `<div class="products">${products.map(p => productIn(p, lang)).map(e => `<article class="pcard">${productVisual({image: e.image && esc(e.image), alt: esc(`${e.name} ${e.size} — ${e.brand}`), name: esc(e.name), size: esc(e.size)})}
-<div class="pbody"><span class="ptype">${esc(e.brand)} · ${esc(e.type)}</span><h3 class="pname">${esc(e.name)}</h3><dl class="pfacts"><div><dt>${t.labels[0]}</dt><dd>${esc(e.pack)}</dd></div><div><dt>${t.labels[1]}</dt><dd>${esc(e.moq)}</dd></div><div><dt>${t.labels[2]}</dt><dd>${esc(e.perContainer)}</dd></div>${e.use ? `<div><dt>${t.labels[3]}</dt><dd>${esc(e.use)}</dd></div>` : ''}</dl></div></article>`).join('')}</div>`;
+  return `<div class="products">${products.map(p => ({...productIn(p, lang), href: productPath(p.id.replace(/\d+$/, ''), lang)})).map(e => `<article class="pcard">${productVisual({image: e.image && esc(e.image), alt: esc(`${e.name} ${e.size} — ${e.brand}`), name: esc(e.name), size: esc(e.size)})}
+<div class="pbody"><span class="ptype">${esc(e.brand)} · ${esc(e.type)}</span><h3 class="pname">${e.href ? `<a href="${e.href}">${esc(e.name)}</a>` : esc(e.name)}</h3><dl class="pfacts"><div><dt>${t.labels[0]}</dt><dd>${esc(e.pack)}</dd></div><div><dt>${t.labels[1]}</dt><dd>${esc(e.moq)}</dd></div><div><dt>${t.labels[2]}</dt><dd>${esc(e.perContainer)}</dd></div>${e.use ? `<div><dt>${t.labels[3]}</dt><dd>${esc(e.use)}</dd></div>` : ''}</dl></div></article>`).join('')}</div>`;
 }
 
 export const stepsList = lang => `<ol class="steps">${T[lang].steps.map(([a, b]) => `<li><b>${esc(a)}</b><p>${esc(b)}</p></li>`).join('')}</ol>`;
@@ -361,12 +368,12 @@ ${quoteForm(m, lang, wa, products, ship?.mode === 'both')}
 <p class="lead">${esc(t.lead(say, port))}</p>${landNote}
 <div class="facts">${factNames.map((f, i) => `<div><span>${esc(f)}</span><b>${esc(factVals[i])}</b></div>`).join('')}</div></section>
 ${(BRIEFS[m.slug]?.[lang] || []).length ? `<section class="block wrap" aria-labelledby="bH"><div class="brief"><div><span class="eyebrow">${esc(REGIONS[m.region][lang])}</span><h2 id="bH">${esc(BRIEF_TITLE[lang](lang === 'fr' ? phraseIn(m, 'fr').replace(/^(au|en|à|pour) /, (x) => ({'au ': 'au ', 'en ': 'en ', 'à ': 'à ', 'pour ': 'vers '})[x]) : name))}</h2></div><ol class="points">${BRIEFS[m.slug][lang].map(b => `<li>${esc(b)}</li>`).join('')}</ol></div></section>` : ''}
-<section class="block wrap" id="products" aria-labelledby="pH"><div class="head"><div><span class="eyebrow">ZOLLANA</span><h2 id="pH">${esc(t.prodH)}</h2><p class="sub">${esc(t.prodSub)}</p></div></div>${productGrid(products, lang)}</section>
-<section class="block wrap" id="how" aria-labelledby="hH"><div class="head"><div><span class="eyebrow">SEPTLION</span><h2 id="hH">${esc(t.howH)}</h2></div></div>${stepsList(lang)}</section>
-<section class="block wrap" aria-labelledby="tH"><div class="head"><div><span class="eyebrow">SEPTLION</span><h2 id="tH">${esc(TRADE[lang].h)}</h2></div></div>${tradeBlock(lang)}</section>
+<section class="block wrap" id="products" aria-labelledby="pH"><div class="head"><div><h2 id="pH">${esc(t.prodH)}</h2><p class="sub">${esc(t.prodSub)}</p></div></div>${productGrid(products, lang)}</section>
+<section class="block wrap" id="how" aria-labelledby="hH"><div class="head"><div><h2 id="hH">${esc(t.howH)}</h2></div></div>${stepsList(lang)}</section>
+<section class="block wrap" aria-labelledby="tH"><div class="head"><div><h2 id="tH">${esc(TRADE[lang].h)}</h2></div></div>${tradeBlock(lang)}</section>
 <section class="block wrap" aria-labelledby="sH"><div class="split"><div class="panel"><h2 id="sH" style="font-size:26px;margin:0 0 18px">${esc(t.sendH)}</h2><ul class="checks">${t.send.map(s => `<li>${esc(s)}</li>`).join('')}</ul></div>
 <div class="panel"><p class="sub" style="margin:0 0 12px">${esc(u.msgLabel)}</p><p class="msg">${esc(u.msg(say))}</p><a class="btn pri" style="width:100%" href="${esc(wa)}">${ICON_WA}${esc(t.wa)}</a></div></div></section>
-<section class="block wrap" aria-labelledby="fH"><div class="head"><h2 id="fH">${esc(t.faqH)}</h2></div>${faqList(faq)}</section>
+<section class="block wrap" aria-labelledby="fH"><div class="head"><h2 id="fH">${esc(t.faqH)}</h2></div>${faqList(faq)}<ul class="chips" style="margin-top:18px">${footLinks(lang).map(([h, l]) => `<li><a href="${h}">${esc(l)}</a></li>`).join('')}</ul></section>
 <section class="wrap"><div class="band"><div><h2>${esc(u.bandH)}</h2><p>${esc(u.bandP)}</p></div><div class="cta"><a class="btn pri" href="${esc(wa)}">${ICON_WA}${esc(t.wa)}</a><a class="btn" href="mailto:${EMAIL}">${esc(u.email)}</a></div></div></section>
 ${demandRoutes(m, lang, demand)}
 ${same ? `<section class="block wrap" aria-labelledby="oH"><div class="head"><h2 id="oH" style="font-size:24px">${esc(t.others)}</h2></div><ul class="chips">${same}</ul></section>` : ''}
