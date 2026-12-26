@@ -4,6 +4,7 @@ import './customer-v3.css';
 import './prepare-v3.css';
 import './composer-v3.css';
 import './buyer-v4.css';
+import './buyer-home-look.css';
 import {ApplicationFrame} from '../components/application-frame';
 import {VisitBeacon} from '../components/visit-beacon';
 

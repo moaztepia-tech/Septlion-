@@ -101,3 +101,17 @@ const alternates = key => [...LANGS.map(l => ({lang: l, href: SITE + pathOf(key)
 
 /** Every page as {path, html, url, lang, alternates, label}, like allProductPages. */
 export const allCompanyPages = () => Object.keys(COMPANY_COPY).flatMap(k => LANGS.map(l => ({path: pathOf(k)(l).slice(1) + 'index.html', html: companyPage(k, l), url: SITE + pathOf(k)(l), lang: l, label: COMPANY_COPY[k][l].h1, alternates: alternates(k)})));
+
+/** The page shown for an address that does not exist (404.html). Kept out of search results. */
+export function notFoundPage() {
+  const wa = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('مرحباً SEPTLION،');
+  return pageHead({lang: 'ar', title: 'الصفحة غير موجودة | SEPTLION', desc: 'هذه الصفحة غير موجودة.', url: SITE + '/404.html'})
+      .replace(/<link rel="canonical"[^>]*>/, '').replace(/<meta name="robots"[^>]*>/, '<meta name="robots" content="noindex,follow">') +
+    topBar('ar', {home: '/', wa, anchors: false, alt: [{lang: 'en', href: '/en/', label: 'English'}]}) + `
+<main><section class="hero wrap"><h1>الصفحة غير موجودة</h1><p class="lead">الرابط قديم أو فيه خطأ. يمكنك العودة إلى الرئيسية أو إرسال طلبك مباشرة.</p>
+<p class="lead" lang="en" dir="ltr" style="margin-top:14px;font-size:15px">This page does not exist. The link may be old or mistyped.</p>
+<div class="cta"><a class="btn pri" href="/">الرئيسية</a><a class="btn" href="/require/">طلب جديد</a><a class="btn" href="/en/" lang="en">English home</a></div></section></main>
+${footer('ar', '/')}${dock('ar', wa)}
+</body></html>
+`;
+}

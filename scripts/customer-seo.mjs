@@ -21,7 +21,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {allMarketPages, pageHead, topBar, productGrid, stepsList, faqList, footer, dock, MARKETS, marketUrl, tradeBlock} from './market-pages.mjs';
 import {allProductPages, PHOTO_DIR} from './product-pages.mjs';
-import {allCompanyPages} from './company-pages.mjs';
+import {allCompanyPages, notFoundPage} from './company-pages.mjs';
 import {LOADS} from './product-copy.mjs';
 import {ICON_WA} from './seo-theme.mjs';
 
@@ -246,6 +246,8 @@ export async function applySeo(deployDir = path.join(ROOT, 'deploy'), {fetchImpl
     await mkdir(path.dirname(path.join(deployDir, m.path)), {recursive: true});
     await writeFile(path.join(deployDir, m.path), m.html);
   }
+  // Hostinger answers a wrong address with this file.
+  await writeFile(path.join(deployDir, '404.html'), notFoundPage());
   await cp(PHOTO_DIR, path.join(deployDir, 'products/photos'), {recursive: true});
   const hasRadarEn = existsSync(path.join(deployDir, 'demand-intelligence/en/index.html'));
   await writeFile(path.join(deployDir, 'sitemap.xml'), sitemapXml(siteEntries({demand, hasRadarEn, markets, goods})));
