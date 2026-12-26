@@ -1,6 +1,6 @@
 // English wording for every Arabic text the customer client (sites/customer-client) can show.
 // Used to build /en/ from the same page as /. Keys are the client's own texts, trimmed.
-// tests/english-home.test.mjs checks the page, the catalog and the messages of the request form.
+// tests/home-languages.test.mjs checks the page, the catalog and the messages of the request form.
 const list = text => Object.fromEntries(text.trim().split('\n').map(l => l.split(' = ').map(x => x.trim())));
 
 export const COUNTRIES = list(`

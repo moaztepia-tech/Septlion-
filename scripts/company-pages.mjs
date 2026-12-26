@@ -10,7 +10,7 @@ import {pageHead, topBar, footer, dock, stepsList, MARKETS} from './market-pages
 import {productPath} from './product-pages.mjs';
 
 const LANGS = ['ar', 'en', 'fr'], LABEL = {ar: 'العربية', en: 'English', fr: 'Français'};
-const HOME = {ar: '/', en: '/en/', fr: '/en/'};
+const HOME = {ar: '/', en: '/en/', fr: '/fr/'};
 const WHATSAPP = '249123667159', EMAIL = 'info@septlion.com';
 const WA_TEXT = {ar: 'مرحباً SEPTLION، عندي سؤال عن الشركة.', en: 'Hello SEPTLION, I have a question about the company.', fr: "Bonjour SEPTLION, j'ai une question sur l'entreprise."};
 const pathOf = key => lang => `/${key}/${lang === 'ar' ? '' : lang + '/'}`;
@@ -89,8 +89,8 @@ export function companyPage(key, lang) {
 <section class="block wrap"><div class="two">${c.parts.map(([h, items]) => panel(h, list(items, 'txt'))).join('')}</div></section>`;
   const jsonld = [{'@context': 'https://schema.org', '@type': key === 'about' ? 'AboutPage' : 'WebPage', name: c.title, description: c.desc, url, inLanguage: lang, about: {'@type': 'Organization', '@id': SITE + '/#organization', name: 'SEPTLION', legalName: 'SEPTLION LLC', url: SITE + '/'}}];
   return pageHead({lang, title: c.title, desc: c.desc, url, alternates: alternates(key), jsonld}) + css +
-    topBar(lang, {home: HOME[lang], wa, anchors: false, alt: LANGS.filter(l => l !== lang).map(l => ({lang: l, href: at(l), label: LABEL[l]}))}) +
-    `\n<main class="co">\n<section class="hero wrap"><h1>${esc(c.h1)}</h1><p class="lead">${esc(c.lead)}</p>${body}\n${contact}</main>\n${footer(lang, HOME[lang])}${dock(lang, wa)}\n</body></html>\n`;
+    topBar(lang, {home: HOME[lang], wa, alt: LANGS.filter(l => l !== lang).map(l => ({lang: l, href: at(l), label: LABEL[l]}))}) +
+    `\n<main class="co">\n<section class="hero wrap"><h1>${esc(c.h1)}</h1><p class="lead">${esc(c.lead)}</p>${body}\n${contact}</main>\n${footer(lang)}${dock(lang, wa)}\n</body></html>\n`;
 }
 const PRODUCTS = {
   ar: [['asasi', 'زولانا أساسي'], ['khabbazo', 'زولانا خبازو'], ['kamel', 'زولانا كامل']],
@@ -107,11 +107,12 @@ export function notFoundPage() {
   const wa = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('مرحباً SEPTLION،');
   return pageHead({lang: 'ar', title: 'الصفحة غير موجودة | SEPTLION', desc: 'هذه الصفحة غير موجودة.', url: SITE + '/404.html'})
       .replace(/<link rel="canonical"[^>]*>/, '').replace(/<meta name="robots"[^>]*>/, '<meta name="robots" content="noindex,follow">') +
-    topBar('ar', {home: '/', wa, anchors: false, alt: [{lang: 'en', href: '/en/', label: 'English'}]}) + `
+    topBar('ar', {home: '/', wa, alt: [{lang: 'en', href: '/en/', label: 'English'}, {lang: 'fr', href: '/fr/', label: 'Français'}]}) + `
 <main><section class="hero wrap"><h1>الصفحة غير موجودة</h1><p class="lead">الرابط قديم أو فيه خطأ. يمكنك العودة إلى الرئيسية أو إرسال طلبك مباشرة.</p>
 <p class="lead" lang="en" dir="ltr" style="margin-top:14px;font-size:15px">This page does not exist. The link may be old or mistyped.</p>
-<div class="cta"><a class="btn pri" href="/">الرئيسية</a><a class="btn" href="/require/">طلب جديد</a><a class="btn" href="/en/" lang="en">English home</a></div></section></main>
-${footer('ar', '/')}${dock('ar', wa)}
+<p class="lead" lang="fr" dir="ltr" style="margin-top:6px;font-size:15px">Cette page n’existe pas. Le lien est peut-être ancien ou mal saisi.</p>
+<div class="cta"><a class="btn pri" href="/">الرئيسية</a><a class="btn" href="/require/">طلب جديد</a><a class="btn" href="/en/" lang="en">English home</a><a class="btn" href="/fr/" lang="fr">Accueil en français</a></div></section></main>
+${footer('ar')}${dock('ar', wa)}
 </body></html>
 `;
 }

@@ -9,11 +9,12 @@ import {SITE, esc, englishProduct} from './customer-seo.mjs';
 import {quoteForm} from './quote-form.mjs';
 import {TRADE} from './market-briefs.mjs';
 import {countryName, MARKETS, marketUrl, pageHead, topBar, footer, dock, faqList, stepsList, tradeBlock} from './market-pages.mjs';
+import {countriesPath, guidesPath, siteMenu} from './site-menu.mjs';
 import {PRODUCT_PAGES, PRODUCT_COPY, GUIDE_COPY, SPECS, LOADS, UI} from './product-copy.mjs';
 
 const NB = '\u00a0';
 const LANGS = ['ar', 'en', 'fr'], LABEL = {ar: 'العربية', en: 'English', fr: 'Français'};
-const HOME = {ar: '/', en: '/en/', fr: '/en/'};
+const HOME = {ar: '/', en: '/en/', fr: '/fr/'};
 const WHATSAPP = '249123667159';
 const langPath = lang => lang === 'ar' ? '' : lang + '/';
 // Portuguese pages link to the English product page; an unknown product has no page.
@@ -88,15 +89,15 @@ const faqLd = (lang, faq) => ({'@context': 'https://schema.org', '@type': 'FAQPa
 const block = (id, h, body, sub = '') => `<section class="block wrap" id="${id}" aria-labelledby="${id}H"><div class="head"><div><h2 id="${id}H">${esc(h)}</h2>${sub ? `<p class="sub">${esc(sub)}</p>` : ''}</div></div>${body}</section>`;
 const reads = links => `<div class="reads">${links.map(([href, label]) => `<a href="${href}">${esc(label)}</a>`).join('')}</div>`;
 // Countries whose page exists in this language, then the full list.
-const marketLinks = lang => `<ul class="chips">${MARKETS.filter(m => m.langs.includes(lang)).map(m => `<li><a href="${marketUrl(m, lang)}">${esc(m.names[lang] || m.names.en)}</a></li>`).join('')}<li><a href="/markets/">${esc(UI[lang].allMarkets)}</a></li></ul>`;
+const marketLinks = lang => `<ul class="chips">${MARKETS.filter(m => m.langs.includes(lang)).map(m => `<li><a href="${marketUrl(m, lang)}">${esc(m.names[lang] || m.names.en)}</a></li>`).join('')}<li><a href="${countriesPath(lang)}">${esc(UI[lang].allMarkets)}</a></li></ul>`;
 /** Links every static page carries in its footer. */
 export const footLinks = lang => { const l = LANGS.includes(lang) ? lang : 'en'; return Object.keys(GUIDE_COPY).map(k => [guidePath(k, l), GUIDE_COPY[k][l].short]); };
 
-function shell({lang, title, desc, pathOf, jsonld, wa, main}) {
+function shell({lang, title, desc, pathOf, jsonld, wa, main, request = true}) {
   const url = SITE + pathOf(lang);
   return pageHead({lang, title, desc, url, alternates: alternatesFor(pathOf), jsonld}) + css +
-    topBar(lang, {home: HOME[lang], wa, request: true, anchors: false, alt: LANGS.filter(l => l !== lang).map(l => ({lang: l, href: pathOf(l), label: LABEL[l]}))}) +
-    `\n<main class="pp">${main}</main>\n${footer(lang, HOME[lang])}${dock(lang, wa)}\n</body></html>\n`;
+    topBar(lang, {home: HOME[lang], wa, request, alt: LANGS.filter(l => l !== lang).map(l => ({lang: l, href: pathOf(l), label: LABEL[l]}))}) +
+    `\n<main class="pp">${main}</main>\n${footer(lang)}${dock(lang, wa)}\n</body></html>\n`;
 }
 const packRows = (list, lang) => list.map(p => `<tr><th scope="row">${esc(sizeIn(p, lang))}</th>${LOADS[p.id] ? `<td>${esc(upTo(count(p, lang), lang))}</td><td>${esc(upTo(`${dec(String(tonnes(p)), lang)}\u00a0${lang === 'ar' ? 'طناً' : UI[lang].ton}`, lang))}</td>` : `<td colspan="2">${esc(UI[lang].atQuote)}</td>`}</tr>`).join('');
 const grouped = (list, lang) => live(list).map(({key}) => `<tr class="grp"><th scope="rowgroup" colspan="3"><a href="${productPath(key, lang)}">${esc(PRODUCT_COPY[key][lang].name)}</a></th></tr>${packRows(list.filter(p => keyOf(p) === key), lang)}`).join('');
@@ -188,6 +189,22 @@ ${block('markets', u.marketsH, marketLinks(lang), u.marketsSub)}`;
   return shell({lang, title: g.title, desc: g.desc, pathOf, jsonld, wa, main});
 }
 
+const GUIDES = {
+  ar: {title: 'أدلة شراء الدقيق بالجملة | SEPTLION', h1: 'أدلة شراء الدقيق', lead: 'كيف يُحسب سعر الطن، وكم كيساً تحمل الحاوية، ومواصفات كل دقيق.', products: 'مواصفات المنتجات'},
+  en: {title: 'Wholesale flour buying guides | SEPTLION', h1: 'Flour buying guides', lead: 'How a price per ton is built, how many bags a container holds, and the specification of each flour.', products: 'Product specifications'},
+  fr: {title: 'Guides d’achat de farine en gros | SEPTLION', h1: 'Guides d’achat de farine', lead: 'Comment se calcule le prix de la tonne, combien de sacs contient un conteneur, et la fiche de chaque farine.', products: 'Fiches produits'},
+};
+/** «الأدلة»: the guides and the product specifications in one place. */
+export function guidesIndex(lang, products) {
+  const g = GUIDES[lang], list = live(checked(products)), url = SITE + guidesPath(lang), wa = waLink(WA_TEXT[lang](FLOUR[lang]));
+  const jsonld = [{'@context': 'https://schema.org', '@type': 'CollectionPage', name: g.h1, url, inLanguage: lang}, crumbs(lang, g.h1, url)];
+  const main = `
+<section class="hero wrap"><div class="hx-top"><span>${esc(siteMenu(lang).find(i => i.key === 'guides').label)}</span><span dir="ltr">SEPTLION LLC · USA</span></div><h1>${esc(g.h1)}</h1><p class="lead">${esc(g.lead)}</p></section>
+<section class="block wrap">${reads(Object.keys(GUIDE_COPY).map(k => [guidePath(k, lang), GUIDE_COPY[k][lang].h1]))}</section>
+${block('specs', g.products, reads(list.map(({key}) => [productPath(key, lang), PRODUCT_COPY[key][lang].h1])))}`;
+  return shell({lang, title: g.title, desc: g.lead, pathOf: guidesPath, jsonld, wa, main, request: false});
+}
+
 /** Every page as {path, html, url, lang, alternates, label} for writing, the sitemap and llms.txt. */
 export function allProductPages(products) {
   const out = [];
@@ -197,5 +214,6 @@ export function allProductPages(products) {
   if (!list.length) throw new Error('Product pages: no known flour in the catalog; every footer would link to missing pages');
   for (const {key} of live(list)) for (const l of LANGS) add(x => productPath(key, x), l, productPage(key, l, products), PRODUCT_COPY[key][l].h1);
   for (const key of Object.keys(GUIDE_COPY)) for (const l of LANGS) add(x => guidePath(key, x), l, guidePage(key, l, products), GUIDE_COPY[key][l].h1);
+  for (const l of LANGS) add(guidesPath, l, guidesIndex(l, products), GUIDES[l].h1);
   return out;
 }

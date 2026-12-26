@@ -72,7 +72,7 @@ test('Arab markets get an Arabic demand page linked to the English one',async()=
 test('every target market gets a page in its buyers’ language, with honest wording',async()=>{
  const {allMarketPages,MARKETS}=await import('../scripts/market-pages.mjs');
  const pages=allMarketPages(products);
- assert.equal(pages.length,1+MARKETS.reduce((n,m)=>n+m.langs.length,0));
+ assert.equal(pages.length,3+MARKETS.reduce((n,m)=>n+m.langs.length,0));
  const by=u=>pages.find(p=>p.url==='https://www.septlion.com/markets/'+u);
  assert.ok(by('sudan/').html.includes('<html lang="ar" dir="rtl">')&&by('sudan/').html.includes('بورتسودان'));
  assert.ok(by('senegal/').html.includes('<html lang="fr"')&&by('senegal/').html.includes('au Sénégal'));
@@ -104,7 +104,7 @@ test('every market page has the short request form, with WhatsApp still one tap 
  const {allMarketPages,MARKETS}=await import('../scripts/market-pages.mjs');
  const {DIAL}=await import('../scripts/quote-form.mjs');
  for(const m of MARKETS)assert.ok(DIAL[m.slug],'calling code: '+m.slug);
- for(const p of allMarketPages(products).slice(1)){
+ for(const p of allMarketPages(products).slice(3)){
   assert.equal(p.html.split('id="request"').length,2,p.url);
   assert.ok(p.html.includes('href="#request"')&&p.html.includes('https://wa.me/249123667159'),p.url);
   assert.ok(p.html.includes('functions/v1/submit-demand-rfq'),p.url);
@@ -126,7 +126,7 @@ test('the market form offers the same choices as the client quotation sheet',asy
  const client=await readFile(new URL('../sites/customer-client/public/index.html',import.meta.url),'utf8');
  assert.equal(LEVELS.length,7);
  const land=/const LAND=\{(.*?)\},TRUCK_T/.exec(client)[1].match(/'[^':]+':/g).map(x=>x.slice(1,-2));
- for(const p of allMarketPages(products).slice(1)){
+ for(const p of allMarketPages(products).slice(3)){
   const form=p.html.slice(p.html.indexOf('id="request"'),p.html.indexOf('</form>'));
   assert.equal(form.split('<option ').length-1,products.length,'one choice per catalog product: '+p.url);
   assert.ok(form.includes('name="quantity" type="text" inputmode="numeric"'),p.url);
@@ -140,12 +140,13 @@ test('product pages and guides: three languages each, linked, honest and with a 
  const {LOADS}=await import('../scripts/product-copy.mjs');
  const {allMarketPages}=await import('../scripts/market-pages.mjs');
  const pages=allProductPages(products),urls=new Set(pages.map(p=>p.url));
- assert.equal(pages.length,15);
- assert.equal(new Set(pages.map(p=>p.html.match(/<title>(.*?)<\/title>/)[1])).size,15,'each page has its own title');
+ assert.equal(pages.length,18);
+ assert.equal(new Set(pages.map(p=>p.html.match(/<title>(.*?)<\/title>/)[1])).size,18,'each page has its own title');
  for(const p of products)assert.ok(p.id in LOADS,'container load: '+p.id);
  for(const p of pages){
   assert.ok(p.html.includes(`<link rel="canonical" href="${p.url}">`),p.url);
   for(const l of ['ar','en','fr','x-default'])assert.ok(p.html.includes(`hreflang="${l}"`),p.url+' '+l);
+  if(/\/guides\/((en|fr)\/)?$/.test(p.url))continue; // the guides index has no form
   assert.equal(p.html.split('id="request"').length,2,p.url);
   assert.ok(p.html.includes('name="country"')&&p.html.includes('functions/v1/submit-demand-rfq'),p.url);
   assert.ok(!/\$\s?\d|USD|"price":|"offers"/.test(p.html),'no prices: '+p.url);
@@ -185,9 +186,9 @@ test('the guide calculators read amounts the way buyers write them',async()=>{
 test('a catalog edit never stops the release or leaves a dead product link',async()=>{
  const {allProductPages}=await import('../scripts/product-pages.mjs');
  const odd={...products[0],id:'khabbazo10',size:'10 كجم'};
- assert.equal(allProductPages([...products,odd]).length,15);
+ assert.equal(allProductPages([...products,odd]).length,18);
  const less=allProductPages(products.filter(p=>!p.id.startsWith('kamel')));
- assert.equal(less.length,12);
+ assert.equal(less.length,15);
  assert.ok(!less.some(p=>p.html.includes('/products/whole-wheat-flour/')));
 });
 

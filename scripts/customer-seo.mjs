@@ -5,7 +5,7 @@
 //    WebSite, Product list) and the product cards as plain HTML inside #feed,
 //    so crawlers that do not run JavaScript can read them. The page's own script
 //    replaces that HTML with the interactive cards as soon as it runs.
-//  - deploy/en/index.html: an English home page (same products, same contacts).
+//  - deploy/en/index.html and deploy/fr/index.html: the home page in English and French.
 //  - deploy/sitemap.xml and deploy/llms.txt are rebuilt from what is actually
 //    being published, including every demand page in deploy/demand/feed.json.
 //  - deploy/markets/: one page per target country in Africa and the Middle East
@@ -19,11 +19,12 @@ import {cp, mkdir, readFile, writeFile} from 'node:fs/promises';
 import {existsSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {allMarketPages, MARKETS, marketUrl} from './market-pages.mjs';
+import {allMarketPages, countryName, frenchProduct, MARKETS, marketUrl} from './market-pages.mjs';
 import {allProductPages, PHOTO_DIR} from './product-pages.mjs';
 import {allCompanyPages, notFoundPage} from './company-pages.mjs';
 import {LOADS} from './product-copy.mjs';
-import {englishClient} from './english-home.mjs';
+import {homeIn} from './home-languages.mjs';
+import {homeMenu, siteMenu} from './site-menu.mjs';
 
 export const SITE = 'https://www.septlion.com';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -62,39 +63,45 @@ function organization() {
     legalName: 'SEPTLION LLC', url: SITE + '/', logo: SITE + '/brand/septlion-primary-navy.png', email: EMAIL, telephone: WHATSAPP,
     address: {'@type': 'PostalAddress', addressCountry: 'US'}, areaServed: ['Middle East', 'Africa'],
     description: 'SEPTLION is a B2B managed-trade company: it turns a buyer requirement into a quotation and coordinates supply, manufacturing and logistics through to delivery.',
-    contactPoint: [{'@type': 'ContactPoint', contactType: 'sales', telephone: WHATSAPP, email: EMAIL, availableLanguage: ['ar', 'en']}],
+    contactPoint: [{'@type': 'ContactPoint', contactType: 'sales', telephone: WHATSAPP, email: EMAIL, availableLanguage: ['ar', 'en', 'fr']}],
     brand: {'@type': 'Brand', name: 'ZOLLANA'},
   };
 }
+const LD = {
+  ar: {pack: 'وزن العبوة', packing: 'التعبئة', moq: 'أقل طلب', per: 'كمية الحاوية', category: 'دقيق القمح', page: 'سبتليون — توريد تجاري من الاحتياج إلى التنفيذ', range: 'منتجات زولانا'},
+  en: {pack: 'Pack size', packing: 'Packing', moq: 'Minimum order', per: 'Per container', category: 'Wheat flour', page: 'SEPTLION — B2B supply from requirement to delivery', range: 'ZOLLANA flour range'},
+  fr: {pack: 'Poids du sac', packing: 'Emballage', moq: 'Commande minimale', per: 'Par conteneur', category: 'Farine de blé', page: 'SEPTLION — Fourniture B2B, du besoin à la livraison', range: 'Gamme de farines ZOLLANA'},
+};
+/** A product's wording for the English or French home. */
+const productFor = (p, lang) => lang === 'fr' ? frenchProduct(englishProduct(p)) : englishProduct(p);
 export function structuredData(products, lang) {
-  const en = lang === 'en', page = en ? SITE + '/en/' : SITE + '/';
+  const ar = lang === 'ar', w = LD[lang], page = SITE + ({ar: '/', en: '/en/', fr: '/fr/'})[lang];
   const items = products.map((p, i) => {
-    const e = englishProduct(p);
+    const e = productFor(p, lang);
     return {'@type': 'ListItem', position: i + 1, item: {
       '@type': 'Product', '@id': SITE + '/#product-' + p.id, sku: p.id,
-      name: en ? `${e.name} ${e.size}` : `${p.name} ${p.size || ''}`.trim(),
-      description: en ? [e.type, e.use, e.pack].filter(Boolean).join(' · ') : [p.type, field(p, 'الاستخدام'), p.pack].filter(Boolean).join(' · '),
-      brand: {'@type': 'Brand', name: p.brand || 'ZOLLANA'}, category: en ? 'Wheat flour' : 'دقيق القمح',
+      name: ar ? `${p.name} ${p.size || ''}`.trim() : `${e.name} ${e.size}`,
+      description: (ar ? [p.type, field(p, 'الاستخدام'), p.pack] : [e.type, e.use, e.pack]).filter(Boolean).join(' · '),
+      brand: {'@type': 'Brand', name: p.brand || 'ZOLLANA'}, category: w.category,
       ...(e.image ? {image: e.image} : {}),
       manufacturer: {'@id': SITE + '/#organization'},
       additionalProperty: [
-        {'@type': 'PropertyValue', name: en ? 'Pack size' : 'وزن العبوة', value: en ? e.size : p.size},
-        {'@type': 'PropertyValue', name: en ? 'Packing' : 'التعبئة', value: en ? e.pack : p.pack},
-        {'@type': 'PropertyValue', name: en ? 'Minimum order' : 'أقل طلب', value: en ? e.moq : 'حاوية واحدة ٢٠ قدمًا'},
-        {'@type': 'PropertyValue', name: en ? 'Per container' : 'كمية الحاوية', value: en ? e.perContainer : field(p, 'كمية الحاوية') || 'تُحدد بعرض السعر'},
+        {'@type': 'PropertyValue', name: w.pack, value: ar ? p.size : e.size},
+        {'@type': 'PropertyValue', name: w.packing, value: ar ? p.pack : e.pack},
+        {'@type': 'PropertyValue', name: w.moq, value: ar ? 'حاوية واحدة ٢٠ قدمًا' : e.moq},
+        {'@type': 'PropertyValue', name: w.per, value: ar ? field(p, 'كمية الحاوية') || 'تُحدد بعرض السعر' : e.perContainer},
       ],
     }};
   });
   return {'@context': 'https://schema.org', '@graph': [
     organization(),
-    {'@type': 'WebSite', '@id': SITE + '/#website', url: SITE + '/', name: 'SEPTLION', inLanguage: ['ar', 'en'], publisher: {'@id': SITE + '/#organization'}},
-    {'@type': 'WebPage', '@id': page + '#webpage', url: page, inLanguage: en ? 'en' : 'ar', isPartOf: {'@id': SITE + '/#website'}, about: {'@id': SITE + '/#organization'},
-      name: en ? 'SEPTLION — B2B supply from requirement to delivery' : 'سبتليون — توريد تجاري من الاحتياج إلى التنفيذ'},
-    {'@type': 'ItemList', '@id': page + '#products', name: en ? 'ZOLLANA flour range' : 'منتجات زولانا', numberOfItems: items.length, itemListElement: items},
+    {'@type': 'WebSite', '@id': SITE + '/#website', url: SITE + '/', name: 'SEPTLION', inLanguage: ['ar', 'en', 'fr'], publisher: {'@id': SITE + '/#organization'}},
+    {'@type': 'WebPage', '@id': page + '#webpage', url: page, inLanguage: lang, isPartOf: {'@id': SITE + '/#website'}, about: {'@id': SITE + '/#organization'}, name: w.page},
+    {'@type': 'ItemList', '@id': page + '#products', name: w.range, numberOfItems: items.length, itemListElement: items},
   ]};
 }
 
-const HREFLANG = `<link rel="alternate" hreflang="ar" href="${SITE}/">\n<link rel="alternate" hreflang="en" href="${SITE}/en/">\n<link rel="alternate" hreflang="x-default" href="${SITE}/">`;
+const HREFLANG = `<link rel="alternate" hreflang="ar" href="${SITE}/">\n<link rel="alternate" hreflang="en" href="${SITE}/en/">\n<link rel="alternate" hreflang="fr" href="${SITE}/fr/">\n<link rel="alternate" hreflang="x-default" href="${SITE}/">`;
 export function staticCards(products) {
   return products.map(p => {
     const facts = [p.pack, field(p, 'أقل طلب') && 'أقل طلب: ' + field(p, 'أقل طلب'), field(p, 'كمية الحاوية') && 'الحاوية: ' + field(p, 'كمية الحاوية')].filter(Boolean).join(' · ');
@@ -104,52 +111,71 @@ export function staticCards(products) {
       `<p>${esc(facts)}</p></article>`;
   }).join('');
 }
-const menuItem = (href, label, d) => `<a role="menuitem" href="${href}"><span class="tm-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg></span><span class="tm-tx"><b>${label}</b></span></a>\n    `;
-const MENU = {markets: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18', demand: 'M4 19h16M7 16V10M12 16V6M17 16v-4', flour: 'M7 4h10l1 16H6zM9 9h6M9 13h6', price: 'M5 4h14v16H5zM9 9h6M9 13h6M9 17h3', about: 'M4 20V6l8-3 8 3v14M9 20v-5h6v5M9 9h1M14 9h1'};
 export function homepageSeo(html, products) {
   let out = html;
   const feed = '<div class="feed" id="feed" aria-label="بطاقات الأصناف، اسحب للأعلى للتالي" tabindex="0"></div>';
   if (out.split(feed).length !== 2) throw new Error('Home page: product feed container not found exactly once');
   if (out.split('<link rel="canonical" href="https://www.septlion.com/">').length !== 2) throw new Error('Home page: canonical link not found exactly once');
   out = out.replace(feed, feed.replace('></div>', '>' + staticCards(products) + '</div>'));
-  // The home page is the site's strongest page: its menu links to the market and demand
-  // pages so search engines (and people) reach them from here, not only from the sitemap.
-  const menuAnchor = '<a role="menuitem" href="/require/">';
-  if (out.split(menuAnchor).length !== 2) throw new Error('Home page: menu "new request" link not found exactly once');
-  out = out.replace(menuAnchor, menuItem('/markets/', 'أسواقنا', MENU.markets) + menuItem('/demand/', 'الطلب في الأسواق', MENU.demand) + menuItem('/products/bread-flour/', 'دقيق المخابز بالجملة', MENU.flour) + menuItem('/guides/flour-price-per-ton/', 'سعر طن الدقيق', MENU.price) + menuItem('/about/', 'من نحن', MENU.about) + menuAnchor);
+  // The home page is the site's strongest page: its menu leads search engines (and people) to the
+  // countries, guides and company pages, not only the sitemap.
+  out = homeMenu(out, 'ar');
   out = out.replace('<link rel="canonical" href="https://www.septlion.com/">', '<link rel="canonical" href="https://www.septlion.com/">\n' + HREFLANG);
-  out = out.replace('<meta property="og:locale" content="ar_AR">', '<meta property="og:locale" content="ar_AR"><meta property="og:locale:alternate" content="en_US">');
+  out = out.replace('<meta property="og:locale" content="ar_AR">', '<meta property="og:locale" content="ar_AR"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="fr_FR">');
   out = out.replace('</head>', `<script type="application/ld+json">${ld(structuredData(products, 'ar'))}</script>\n</head>`);
   return out;
 }
 
-/** The same page as / in English (english-home.mjs), with the text search engines read below the first screen. */
-export function englishHome(products, demand = []) {
-  const faq = [
-    ['What does SEPTLION sell?', 'ZOLLANA wheat flour: all-purpose, bakery and whole wheat flour, in 50 kg, 25 kg and 10 kg sacks and 1 kg packs.'],
-    ['What is the minimum order?', 'One 20 ft container of any product.'],
-    ['Where do you deliver?', 'To buyers across the Middle East and Africa, under FOB, CFR or CIF terms to the port you name.'],
-    ['How is the price set?', 'Each quotation is priced for the destination, volume, packing, Incoterm and payment terms. Prices are not published.'],
-    ['Who is SEPTLION?', 'SEPTLION LLC is a US-registered B2B managed-trade company. It turns a buyer requirement into one quotation and coordinates supply, manufacturing, documents and logistics to delivery.'],
-  ];
-  const jsonld = [structuredData(products, 'en'), {'@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: 'en', mainEntity: faq.map(([q, a]) => ({'@type': 'Question', name: q, acceptedAnswer: {'@type': 'Answer', text: a}}))}];
-  const list = items => `<ul class="links">${items.map(([href, label]) => `<li><a href="${href}">${esc(label)}</a></li>`).join('')}</ul>`;
-  const cards = products.map(p => ({...englishProduct(p), id: p.id}));
-  return englishClient({
+const HOME_COPY = {
+  en: {
     title: 'SEPTLION — Wholesale Wheat Flour Supply to the Middle East and Africa',
     desc: 'SEPTLION is a US-registered B2B managed-trade company. Send your requirement and receive one clear quotation for ZOLLANA wheat flour, with supply and logistics coordinated to the Middle East and Africa.',
+    h: ['From your requirement to delivery', 'ZOLLANA flour range', 'Questions', 'Where we supply'],
+    lead: 'ZOLLANA wheat flour for importers, mills, bakeries and wholesalers across the Middle East and Africa. Tell us what you need and SEPTLION returns one clear quotation, then coordinates supply, manufacturing and logistics to your port.',
+    range: 'Minimum order is one 20 ft container. Prices are given in the quotation for your destination, volume and terms.', moq: 'Minimum order: ', privacy: ['/privacy/en/', 'Privacy'],
+    faq: [
+      ['What does SEPTLION sell?', 'ZOLLANA wheat flour: all-purpose, bakery and whole wheat flour, in 50 kg, 25 kg and 10 kg sacks and 1 kg packs.'],
+      ['What is the minimum order?', 'One 20 ft container of any product.'],
+      ['Where do you deliver?', 'To buyers across the Middle East and Africa, under FOB, CFR or CIF terms to the port you name.'],
+      ['How is the price set?', 'Each quotation is priced for the destination, volume, packing, Incoterm and payment terms. Prices are not published.'],
+      ['Who is SEPTLION?', 'SEPTLION LLC is a US-registered B2B managed-trade company. It turns a buyer requirement into one quotation and coordinates supply, manufacturing, documents and logistics to delivery.'],
+    ],
+  },
+  fr: {
+    title: 'SEPTLION — Farine de blé en gros pour l’Afrique et le Moyen-Orient',
+    desc: 'SEPTLION est une société de négoce B2B enregistrée aux États-Unis. Envoyez votre besoin et recevez une cotation claire pour la farine de blé ZOLLANA, avec approvisionnement et transport coordonnés vers l’Afrique et le Moyen-Orient.',
+    h: ['De votre besoin à la livraison', 'La gamme de farines ZOLLANA', 'Questions fréquentes', 'Pays desservis'],
+    lead: 'Farine de blé ZOLLANA pour importateurs, moulins, boulangeries et grossistes en Afrique et au Moyen-Orient. Dites-nous ce qu’il vous faut : SEPTLION vous envoie une cotation claire, puis coordonne l’approvisionnement, la fabrication et le transport jusqu’à votre port.',
+    range: 'La commande minimale est d’un conteneur de 20 pieds. Le prix est donné dans la cotation selon la destination, le volume et les conditions.', moq: 'Commande minimale : ', privacy: ['/privacy/fr/', 'Confidentialité'],
+    faq: [
+      ['Que vend SEPTLION ?', 'De la farine de blé ZOLLANA : tout usage, boulangère et complète, en sacs de 50, 25 et 10 kg et en sachets de 1 kg.'],
+      ['Quelle est la commande minimale ?', 'Un conteneur de 20 pieds, quel que soit le produit.'],
+      ['Où livrez-vous ?', 'Aux acheteurs d’Afrique et du Moyen-Orient, en FOB, CFR ou CIF jusqu’au port que vous indiquez.'],
+      ['Comment le prix est-il fixé ?', 'Chaque cotation dépend de la destination, du volume, de l’emballage, de l’Incoterm et des conditions de paiement. Les prix ne sont pas publiés.'],
+      ['Qui est SEPTLION ?', 'SEPTLION LLC est une société de négoce B2B enregistrée aux États-Unis. Elle transforme le besoin de l’acheteur en une seule cotation et coordonne l’approvisionnement, la fabrication, les documents et le transport jusqu’à la livraison.'],
+    ],
+  },
+};
+/** The same page as / in English or French (home-languages.mjs), with the text search engines read below the first screen. */
+export function homeInLanguage(lang, products, demand = []) {
+  const c = HOME_COPY[lang];
+  const jsonld = [structuredData(products, lang), {'@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: lang, mainEntity: c.faq.map(([q, a]) => ({'@type': 'Question', name: q, acceptedAnswer: {'@type': 'Answer', text: a}}))}];
+  const list = items => `<ul class="links">${items.map(([href, label]) => `<li><a href="${href}">${esc(label)}</a></li>`).join('')}</ul>`;
+  const cards = products.map(p => ({...productFor(p, lang), id: p.id}));
+  return homeIn(lang, {
+    title: c.title, desc: c.desc,
     head: HREFLANG + jsonld.map(j => `\n<script type="application/ld+json">${ld(j)}</script>`).join(''),
-    menu: menuItem('/markets/', 'Our markets', MENU.markets) + menuItem('/demand/', 'Demand by market', MENU.demand) + menuItem('/products/bread-flour/en/', 'Wholesale bread flour', MENU.flour) + menuItem('/guides/flour-price-per-ton/en/', 'Flour price per ton', MENU.price) + menuItem('/about/en/', 'About us', MENU.about),
     feed: cards.map(e => `<article class="gcard" data-id="${esc(e.id)}"><div class="gmeta"><strong>${esc(e.name)}</strong><small>${esc(`${e.type} · ${e.size}`)}</small></div>` +
-      (e.image ? `<img src="${esc(e.image)}" alt="${esc(`${e.name} ${e.size} — ${e.brand}`)}" loading="lazy" width="320" height="320">` : '') + `<p>${esc(`${e.pack} · Minimum order: ${e.moq} · ${e.perContainer}`)}</p></article>`).join(''),
-    more: `<h2>From your requirement to delivery</h2><p>ZOLLANA wheat flour for importers, mills, bakeries and wholesalers across the Middle East and Africa. Tell us what you need and SEPTLION returns one clear quotation, then coordinates supply, manufacturing and logistics to your port.</p>
-<h2>ZOLLANA flour range</h2><p>Minimum order is one 20 ft container. Prices are given in the quotation for your destination, volume and terms.</p><ul>${cards.map(e => `<li>${esc(`${e.name} ${e.size}: ${e.type}, ${e.pack}. ${e.perContainer}.`)}</li>`).join('')}</ul>
-<h2>Questions</h2>${faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}
-<h2>Where we supply</h2>${list(MARKETS.map(m => [marketUrl(m, m.langs[0]), m.names.en]))}
-${demand.length ? `<h2>Live demand routes</h2>${list(demand.slice(0, 12).map(p => [`/demand/${esc(p.slug)}/`, p.title || p.product + ' — ' + p.market]))}` : ''}
-<h2>SEPTLION LLC</h2>${list([['/about/en/', 'About us'], ['/privacy/en/', 'Privacy'], ['/markets/', 'All markets'], ['/demand/', 'Demand by market'], [`mailto:${EMAIL}`, EMAIL]])}`,
+      (e.image ? `<img src="${esc(e.image)}" alt="${esc(`${e.name} ${e.size} — ${e.brand}`)}" loading="lazy" width="320" height="320">` : '') + `<p>${esc(`${e.pack} · ${c.moq}${e.moq} · ${e.perContainer}`)}</p></article>`).join(''),
+    more: `<h2>${c.h[0]}</h2><p>${c.lead}</p>
+<h2>${c.h[1]}</h2><p>${c.range}</p><ul>${cards.map(e => `<li>${esc(`${e.name} ${e.size}${lang === 'fr' ? ' ' : ''}: ${e.type}, ${e.pack}. ${e.perContainer}.`)}</li>`).join('')}</ul>
+<h2>${c.h[2]}</h2>${c.faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}
+<h2>${c.h[3]}</h2>${list(MARKETS.map(m => [marketUrl(m, m.langs.includes(lang) ? lang : m.langs[0]), countryName(m, lang)]).sort((a, b) => a[1].localeCompare(b[1], lang)))}
+${demand.length && lang === 'en' ? `<h2>Live demand routes</h2>${list(demand.slice(0, 12).map(p => [`/demand/${esc(p.slug)}/`, p.title || p.product + ' — ' + p.market]))}` : ''}
+<h2>SEPTLION LLC</h2>${list([...siteMenu(lang).filter(i => ['countries', 'guides', 'about'].includes(i.key)).map(i => [i.href, i.label]), c.privacy, [`mailto:${EMAIL}`, EMAIL]])}`,
   });
 }
+export const englishHome = (products, demand) => homeInLanguage('en', products, demand);
 
 export function sitemapXml(entries) {
   const alt = e => (e.alternates || []).map(a => `<xhtml:link rel="alternate" hreflang="${a.lang}" href="${a.href}"/>`).join('');
@@ -157,12 +183,12 @@ export function sitemapXml(entries) {
     entries.map(e => `<url><loc>${esc(e.loc)}</loc>${e.lastmod ? `<lastmod>${e.lastmod}</lastmod>` : ''}${alt(e)}</url>`).join('\n') + '\n</urlset>\n';
 }
 export function siteEntries({demand = [], hasRadarEn = false, markets = [], goods = [], now = new Date().toISOString()}) {
-  const home = [{lang: 'ar', href: SITE + '/'}, {lang: 'en', href: SITE + '/en/'}, {lang: 'x-default', href: SITE + '/'}];
+  const home = [{lang: 'ar', href: SITE + '/'}, {lang: 'en', href: SITE + '/en/'}, {lang: 'fr', href: SITE + '/fr/'}, {lang: 'x-default', href: SITE + '/'}];
   const day = now.slice(0, 10);
   const latest = demand.map(p => String(p.updatedAt || '').slice(0, 10)).filter(Boolean).sort().pop() || day;
   return [
-    {loc: SITE + '/', lastmod: day, alternates: home}, {loc: SITE + '/en/', lastmod: day, alternates: home},
-    {loc: SITE + '/intent/wheat-flour/', lastmod: day}, {loc: SITE + '/demand/', lastmod: latest},
+    {loc: SITE + '/', lastmod: day, alternates: home}, {loc: SITE + '/en/', lastmod: day, alternates: home}, {loc: SITE + '/fr/', lastmod: day, alternates: home},
+    {loc: SITE + '/intent/wheat-flour/', lastmod: day}, ...(demand.length ? [{loc: SITE + '/demand/', lastmod: latest}] : []),
     ...demand.flatMap(p => {
       const loc = `${SITE}/demand/${p.slug}/`, lastmod = String(p.updatedAt || '').slice(0, 10) || latest;
       if (!p.arUrl) return [{loc, lastmod}];
@@ -179,9 +205,9 @@ export function llmsTxt(products, demand = [], markets = [], goods = []) {
     '# SEPTLION', '',
     '> SEPTLION LLC is a US-registered B2B managed-trade company. A buyer describes a requirement; SEPTLION returns one quotation and, after agreement, coordinates supply, manufacturing, documents and logistics to delivery. Focus: wheat flour, the Middle East and Africa.', '',
     '## Key pages',
-    `- Arabic home and product catalogue: ${SITE}/`, `- English home: ${SITE}/en/`,
-    `- Wheat flour supply programme: ${SITE}/intent/wheat-flour/`, `- Market demand routes: ${SITE}/demand/`,
-    `- Machine-readable demand index: ${SITE}/demand/ai-index.json`,
+    `- Arabic home and product catalogue: ${SITE}/`, `- English home: ${SITE}/en/`, `- French home: ${SITE}/fr/`,
+    `- Wheat flour supply programme: ${SITE}/intent/wheat-flour/`,
+    ...(demand.length ? [`- Market demand routes: ${SITE}/demand/`, `- Machine-readable demand index: ${SITE}/demand/ai-index.json`] : []),
     ...(markets.length ? [`- Market pages for Africa and the Middle East: ${SITE}/markets/`] : []), '',
     '## Products (ZOLLANA brand)', ...list,
     '- Prices are not published; each quotation is priced for the destination, volume, Incoterm and payment terms.', '',
@@ -189,8 +215,7 @@ export function llmsTxt(products, demand = [], markets = [], goods = []) {
     '1. Send the requirement on the site, on WhatsApp or by email: product, quantity (containers), packing, destination port.',
     '2. Receive one SEPTLION quotation (specification, quantity, destination, Incoterm, payment).',
     '3. After acceptance, follow execution: production, inspection, documents, shipment, delivery.', '',
-    '## Demand intelligence',
-    '- SEPTLION collects public tenders, RFQs and B2B buy requests every six hours, clusters them by product and market, and publishes market pages without exposing buyer identities.', '',
+    ...(demand.length ? ['## Demand intelligence', '- SEPTLION collects public tenders, RFQs and B2B buy requests every six hours, clusters them by product and market, and publishes market pages without exposing buyer identities.', ''] : []),
     ...(goods.length ? ['## Product pages, buying guides and company pages', ...goods.map(g => `- ${g.label} (${g.lang}): ${g.url}`), ''] : []),
     ...(markets.length ? ['## Target markets (Africa and the Middle East)', ...markets.filter(m => m.market).map(m => `- ${m.market} (${m.lang}): ${m.url}`), ''] : []),
     ...(demand.length ? ['## Live demand routes', ...demand.map(p => `- ${p.title || p.product + " — " + p.market}: ${SITE}/demand/${p.slug}/` + (p.arUrl ? ` (Arabic: ${p.arUrl})` : '')), ''] : []),
@@ -230,8 +255,10 @@ export async function applySeo(deployDir = path.join(ROOT, 'deploy'), {fetchImpl
   const demand = existsSync(feedFile) ? (JSON.parse(await readFile(feedFile, 'utf8')).pages || []) : [];
   const home = path.join(deployDir, 'index.html');
   await writeFile(home, homepageSeo(await readFile(home, 'utf8'), products));
-  await mkdir(path.join(deployDir, 'en'), {recursive: true});
-  await writeFile(path.join(deployDir, 'en/index.html'), englishHome(products, demand));
+  for (const lang of ['en', 'fr']) {
+    await mkdir(path.join(deployDir, lang), {recursive: true});
+    await writeFile(path.join(deployDir, lang, 'index.html'), homeInLanguage(lang, products, demand));
+  }
   const logo = logoFromClient(await readFile(home, 'utf8'));
   if (logo) { await mkdir(path.join(deployDir, 'brand'), {recursive: true}); await writeFile(path.join(deployDir, 'brand/septlion-lockup-white.svg'), logo); }
   else throw new Error('Home page: logo sprite not found; the static pages would show no logo');
@@ -247,6 +274,6 @@ export async function applySeo(deployDir = path.join(ROOT, 'deploy'), {fetchImpl
   const hasRadarEn = existsSync(path.join(deployDir, 'demand-intelligence/en/index.html'));
   await writeFile(path.join(deployDir, 'sitemap.xml'), sitemapXml(siteEntries({demand, hasRadarEn, markets, goods})));
   await writeFile(path.join(deployDir, 'llms.txt'), llmsTxt(products, demand, markets, goods));
-  console.log(`Search layer: ${products.length} products (${source}), ${demand.length} demand pages and ${markets.length} market pages and ${goods.length} product, guide and company pages in sitemap and llms.txt, English home at /en/.`);
+  console.log(`Search layer: ${products.length} products (${source}), ${demand.length} demand pages and ${markets.length} market pages and ${goods.length} product, guide and company pages in sitemap and llms.txt, homes at /en/ and /fr/.`);
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await applySeo(process.argv[2] ? path.resolve(process.argv[2]) : undefined);
