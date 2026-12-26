@@ -73,8 +73,10 @@ export function cleanRef(v: unknown): string | null {
 }
 // Which team alert (if any) a visit row should raise.
 // "abroad": the first page of the day for a visitor outside Egypt.
+// "contact": a visitor pressed WhatsApp or email, so the team can check a message arrived.
 // "request": a visitor opened the request form.
-export function alertKind(path: string, country: string | null, firstToday: boolean): "abroad" | "request" | null {
+export function alertKind(path: string, country: string | null, firstToday: boolean): "abroad" | "request" | "contact" | null {
+  if (/^\/e\/(wa|email)(\/|$)/.test(path)) return "contact";
   if (path === "/e/request-open") return "request";
   if (firstToday && !path.startsWith("/e/") && country && country !== "EG") return "abroad";
   return null;

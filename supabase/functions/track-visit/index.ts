@@ -48,7 +48,7 @@ Deno.serve(async (req) => {
   if (kind) {
     const where = [country ? countryName(country) : "دولة غير معروفة", city].filter(Boolean).join(" · ");
     const from = cleanSource(body.s) || cleanReferrer(body.r) || "دخول مباشر";
-    const subject = kind === "request" ? `زائر فتح نموذج الطلب الآن (${where})` : `زائر من ${where} على الموقع الآن`;
+    const subject = kind === "contact" ? `زائر ضغط ${path.startsWith("/e/wa") ? "واتساب" : "البريد"} الآن (${where})، تأكد من وصول رسالته` : kind === "request" ? `زائر فتح نموذج الطلب الآن (${where})` : `زائر من ${where} على الموقع الآن`;
     const text = `${subject}\nالصفحة: ${path === "/e/request-open" ? "نموذج الطلب" : path}\nالجهاز: ${deviceOf(ua)} · ${osOf(ua)}\nالمصدر: ${from}\nالتفاصيل: www.septlion.com/analytics`;
     const { error: alertError } = await db.rpc("site_visit_alert", { p_reference: `visit-${kind}-${visitor}`, p_subject: subject, p_body: text });
     if (alertError) console.error("[track-visit] alert failed", alertError.code);

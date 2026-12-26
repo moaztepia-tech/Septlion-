@@ -99,3 +99,38 @@ test('each market page states how cargo gets there: sea, road, or sea then road'
  assert.ok(by('ethiopia/').includes('Djibouti–Addis Ababa'));
  assert.ok(!by('morocco/').includes('براً'));
 });
+
+test('every market page has the short request form, with WhatsApp still one tap away',async()=>{
+ const {allMarketPages,MARKETS}=await import('../scripts/market-pages.mjs');
+ const {DIAL}=await import('../scripts/quote-form.mjs');
+ for(const m of MARKETS)assert.ok(DIAL[m.slug],'calling code: '+m.slug);
+ for(const p of allMarketPages(products).slice(1)){
+  assert.equal(p.html.split('id="request"').length,2,p.url);
+  assert.ok(p.html.includes('href="#request"')&&p.html.includes('https://wa.me/249123667159'),p.url);
+  assert.ok(p.html.includes('functions/v1/submit-demand-rfq'),p.url);
+ }
+});
+
+test('the market pages wear the home page look: its logo, frame, font and bottom bar',async()=>{
+ const {allMarketPages}=await import('../scripts/market-pages.mjs');
+ for(const p of allMarketPages(products)){
+  assert.ok(p.html.includes('<g id="lg-h">')&&p.html.includes('class="frame"')&&p.html.includes('font-family:Readex'),p.url);
+  assert.ok(!p.html.includes('septlion-lockup-white'),'logo is inline: '+p.url);
+  assert.equal(p.html.includes('href="/#orders"'),p.lang==='ar','client screens are Arabic: '+p.url);
+ }
+});
+
+test('the market form offers the same choices as the client quotation sheet',async()=>{
+ const {allMarketPages}=await import('../scripts/market-pages.mjs');
+ const {LEVELS}=await import('../scripts/quote-form.mjs');
+ const client=await readFile(new URL('../sites/customer-client/public/index.html',import.meta.url),'utf8');
+ assert.equal(LEVELS.length,7);
+ const land=/const LAND=\{(.*?)\},TRUCK_T/.exec(client)[1].match(/'[^':]+':/g).map(x=>x.slice(1,-2));
+ for(const p of allMarketPages(products).slice(1)){
+  const form=p.html.slice(p.html.indexOf('id="request"'),p.html.indexOf('</form>'));
+  assert.equal(form.split('<option ').length-1,products.length,'one choice per catalog product: '+p.url);
+  assert.ok(form.includes('name="quantity" type="number"'),p.url);
+ }
+ const ar=allMarketPages(products).filter(p=>p.lang==='ar'&&p.html.includes('value="land"')).map(p=>/إلى ([^<]+)<\/h1>/.exec(p.html)[1]);
+ assert.deepEqual([...ar].sort(),[...land].sort(),'trucks are offered for the same countries as in the client');
+});

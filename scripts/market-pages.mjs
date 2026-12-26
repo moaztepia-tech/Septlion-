@@ -6,7 +6,8 @@
 
 import {visitScript} from './visit-beacon-snippet.mjs';
 import {SITE, esc, englishProduct} from './customer-seo.mjs';
-import {themeCss, ICON_WA, productVisual} from './seo-theme.mjs';
+import {themeCss, ICON_WA, ICONS, LOGO, LOGO_DEFS, FRAME, productVisual} from './seo-theme.mjs';
+import {quoteForm} from './quote-form.mjs';
 import {BRIEFS, BRIEF_TITLE, TRADE} from './market-briefs.mjs';
 
 const WHATSAPP = '249123667159', EMAIL = 'info@septlion.com';
@@ -199,19 +200,19 @@ const T = {
 
 // Interface words that are not part of the market copy.
 const U = {
-  ar: {products: 'المنتجات', how: 'طريقة الطلب', markets: 'الأسواق', quote: 'اطلب عرض سعر', facts: ['أقل طلب', 'شروط الشحن', 'ميناء الوصول', 'التعبئة'],
+  ar: {menu: 'القائمة', products: 'المنتجات', how: 'طريقة الطلب', markets: 'الأسواق', quote: 'اطلب عرض سعر', facts: ['أقل طلب', 'شروط الشحن', 'ميناء الوصول', 'التعبئة'],
     factVals: ['حاوية 20 قدماً', 'FOB · CFR · CIF', null, 'من 1 إلى 50 كجم'], msgLabel: 'رسالة جاهزة يمكنك إرسالها كما هي:',
     msg: m => `مرحباً SEPTLION،\nأحتاج عرض سعر لدقيق قمح زولانا إلى ${m}.\nالصنف والوزن: …\nالكمية (عدد الحاويات): …\nميناء الوصول: …\nشرط الشحن: CFR / CIF / FOB`,
     bandH: 'جاهز لطلب عرض السعر؟', bandP: 'أرسل احتياجك على واتساب، ويصلك عرض واحد واضح.', email: 'البريد الإلكتروني', foot: ['الرئيسية', 'كل الأسواق', 'مسارات الطلب'], allH: 'كل الأسواق'},
-  fr: {products: 'Produits', how: 'Commander', markets: 'Marchés', quote: 'Demander une cotation', facts: ['Commande minimum', 'Incoterms', 'Port de destination', 'Emballage'],
+  fr: {menu: 'Menu', products: 'Produits', how: 'Commander', markets: 'Marchés', quote: 'Demander une cotation', facts: ['Commande minimum', 'Incoterms', 'Port de destination', 'Emballage'],
     factVals: ['1 conteneur 20 pieds', 'FOB · CFR · CIF', null, 'De 1 à 50 kg'], msgLabel: 'Message prêt à envoyer :',
     msg: m => `Bonjour SEPTLION,\nJe souhaite une cotation pour la farine de blé ZOLLANA ${m}.\nProduit et poids : …\nQuantité (conteneurs) : …\nPort de destination : …\nIncoterm : CFR / CIF / FOB`,
     bandH: 'Prêt à demander une cotation ?', bandP: 'Envoyez votre besoin sur WhatsApp et recevez une offre claire.', email: 'E-mail', foot: ['Accueil', 'Tous les marchés', 'Routes de demande'], allH: 'Tous les marchés'},
-  en: {products: 'Products', how: 'How to order', markets: 'Markets', quote: 'Request a quotation', facts: ['Minimum order', 'Incoterms', 'Destination port', 'Packing'],
+  en: {menu: 'Menu', products: 'Products', how: 'How to order', markets: 'Markets', quote: 'Request a quotation', facts: ['Minimum order', 'Incoterms', 'Destination port', 'Packing'],
     factVals: ['One 20 ft container', 'FOB · CFR · CIF', null, '1 kg to 50 kg'], msgLabel: 'A ready message you can send as it is:',
     msg: m => `Hello SEPTLION,\nI need a quotation for ZOLLANA wheat flour to ${m}.\nProduct and bag size: …\nQuantity (containers): …\nDestination port: …\nIncoterm: CFR / CIF / FOB`,
     bandH: 'Ready for a quotation?', bandP: 'Send your requirement on WhatsApp and receive one clear offer.', email: 'Email', foot: ['Home', 'All markets', 'Demand routes'], allH: 'All markets'},
-  pt: {products: 'Produtos', how: 'Encomendar', markets: 'Mercados', quote: 'Pedir cotação', facts: ['Encomenda mínima', 'Incoterms', 'Porto de destino', 'Embalagem'],
+  pt: {menu: 'Menu', products: 'Produtos', how: 'Encomendar', markets: 'Mercados', quote: 'Pedir cotação', facts: ['Encomenda mínima', 'Incoterms', 'Porto de destino', 'Embalagem'],
     factVals: ['1 contentor de 20 pés', 'FOB · CFR · CIF', null, 'De 1 a 50 kg'], msgLabel: 'Mensagem pronta a enviar:',
     msg: m => `Olá SEPTLION,\nPreciso de uma cotação de farinha de trigo ZOLLANA ${m}.\nProduto e peso: …\nQuantidade (contentores): …\nPorto de destino: …\nIncoterm: CFR / CIF / FOB`,
     bandH: 'Pronto para pedir uma cotação?', bandP: 'Envie a sua necessidade no WhatsApp e receba uma oferta clara.', email: 'E-mail', foot: ['Início', 'Todos os mercados', 'Rotas de procura'], allH: 'Todos os mercados'},
@@ -286,17 +287,21 @@ ${alternates.map(a => `<link rel="alternate" hreflang="${a.lang}" href="${a.href
 <meta name="robots" content="index,follow,max-image-preview:large"><meta name="theme-color" content="#051945">
 <meta property="og:type" content="website"><meta property="og:site_name" content="SEPTLION"><meta property="og:url" content="${url}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:image" content="${SITE}/new-app/icons/og-image.png"><meta property="og:locale" content="${t.locale}">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/new-app/favicon.ico"><link rel="preload" href="/new-app/fonts/cairo-${lang === 'ar' ? 'arabic' : 'latin'}-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/new-app/favicon.ico">
 <style>${themeCss}</style>
 ${jsonld.map(j => `<script type="application/ld+json">${ld(j)}</script>`).join('\n')}
-</head><body>`;
+</head><body>${LOGO_DEFS}${FRAME}`;
 }
 
-export function topBar(lang, {home, alt = [], wa, anchors = true}) {
+// `request`: the page has its own quotation form (#request), so the main button goes there.
+// Phones get the home page's three-line menu; wider screens get the links in a row.
+export function topBar(lang, {home, alt = [], wa, anchors = true, request = false}) {
   const u = U[lang];
-  return `<header class="top"><div class="wrap"><a class="logo" href="${home}" aria-label="SEPTLION"><img src="/brand/septlion-lockup-white.svg" alt="SEPTLION سبتليون" width="150" height="45"></a>
-<nav aria-label="SEPTLION">${anchors ? `<a class="hide-s" href="#products">${u.products}</a><a class="hide-s" href="#how">${u.how}</a>` : ''}<a href="/markets/">${u.markets}</a>${alt.map(a => `<a class="lang" href="${a.href}" hreflang="${a.lang}" lang="${a.lang}">${a.label}</a>`).join('')}</nav>
-<a class="btn pri" href="${esc(wa)}">${ICON_WA}${u.quote}</a></div></header>`;
+  const links = `${anchors ? `<a href="#products">${u.products}</a><a href="#how">${u.how}</a>` : ''}<a href="/markets/">${u.markets}</a>${alt.map(a => `<a class="lang" href="${a.href}" hreflang="${a.lang}" lang="${a.lang}">${a.label}</a>`).join('')}`;
+  return `<header class="top"><div class="wrap"><a class="logo" href="${home}" aria-label="SEPTLION">${LOGO}</a>
+<nav class="bar" aria-label="SEPTLION">${links}</nav>
+${request ? `<a class="btn pri" href="#request">${u.quote}</a>` : `<a class="btn pri" href="${esc(wa)}">${ICON_WA}${u.quote}</a>`}
+<details class="menu"><summary aria-label="${u.menu}"><i></i><i></i><i></i></summary><nav aria-label="${u.menu}">${links}</nav></details></div></header>`;
 }
 
 // Same visitor counter as the customer site (scripts/visit-beacon-snippet.mjs).
@@ -304,10 +309,18 @@ export const VISIT_SCRIPT = visitScript('https://jfbmxowdmfdzyoauqgwn.supabase.c
 
 export function footer(lang, home) {
   const u = U[lang], t = T[lang];
-  return `<footer class="foot"><div class="wrap"><img src="/brand/septlion-lockup-white.svg" alt="SEPTLION سبتليون" width="134" height="40"><nav><a href="${home}">${u.foot[0]}</a><a href="/markets/">${u.foot[1]}</a><a href="/demand/">${u.foot[2]}</a><a href="mailto:${EMAIL}">${EMAIL}</a></nav><span>${esc(t.footer)}</span></div></footer>${VISIT_SCRIPT}`;
+  return `<footer class="foot"><div class="wrap">${LOGO}<nav><a href="${home}">${u.foot[0]}</a><a href="/markets/">${u.foot[1]}</a><a href="/demand/">${u.foot[2]}</a><a href="mailto:${EMAIL}">${EMAIL}</a></nav><span>${esc(t.footer)}</span></div></footer>${VISIT_SCRIPT}`;
 }
 
-export const dock = (lang, wa) => `<div class="dock"><a class="btn pri" href="${esc(wa)}">${ICON_WA}${U[lang].quote}</a></div>`;
+// The home page's bottom bar and its floating contact buttons. Discover and My requests are
+// Arabic screens of the client, so pages in other languages link to their own sections.
+export function dock(lang, wa) {
+  const u = U[lang], home = T[lang].home;
+  const items = lang === 'ar' ? [['/', ICONS.home, 'الرئيسية'], ['/#discover', ICONS.discover, 'اكتشف'], ['/#orders', ICONS.orders, 'طلباتي']]
+    : [[home, ICONS.home, u.foot[0]], [home + '#products', ICONS.discover, u.products], ['/markets/', ICONS.markets, u.markets]];
+  return `<div class="fab"><a class="mail" href="mailto:${EMAIL}" aria-label="${u.email}">${ICONS.mail}</a><a class="wa" href="${esc(wa)}" aria-label="WhatsApp">${ICON_WA}</a></div>
+<nav class="dock" aria-label="${u.menu}"><div class="dock-in">${items.map(([href, icon, label]) => `<a href="${href}">${icon}${label}</a>`).join('')}</div></nav>`;
+}
 
 export function productGrid(products, lang) {
   const t = T[lang];
@@ -341,10 +354,11 @@ export function marketPage(m, lang, products, demand = []) {
     {'@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: lang, mainEntity: faq.map(([q, a]) => ({'@type': 'Question', name: q, acceptedAnswer: {'@type': 'Answer', text: a}}))},
     {'@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{'@type': 'ListItem', position: 1, name: 'SEPTLION', item: SITE + '/'}, {'@type': 'ListItem', position: 2, name: t.all, item: SITE + '/markets/'}, {'@type': 'ListItem', position: 3, name, item: url}]},
   ];
-  return pageHead({lang, title, desc, url, alternates, jsonld}) + topBar(lang, {home: t.home, alt, wa}) + `
+  return pageHead({lang, title, desc, url, alternates, jsonld}) + topBar(lang, {home: t.home, alt, wa, request: true}) + `
 <main>
-<section class="hero wrap"><span class="eyebrow">${esc(t.kicker(REGIONS[m.region][lang]))}</span><h1>${esc(t.h1(say))}</h1><p class="lead">${esc(t.lead(say, port))}</p>${landNote}
-<div class="cta"><a class="btn pri" href="${esc(wa)}">${ICON_WA}${esc(t.wa)}</a><a class="btn" href="mailto:${EMAIL}">${esc(t.mail)}</a></div>
+<section class="hero market wrap"><div class="hx-top"><span>${esc(REGIONS[m.region][lang])}</span><span dir="ltr">SEPTLION LLC · USA</span></div><h1>${esc(t.h1(say))}</h1>
+${quoteForm(m, lang, wa, products, ship?.mode === 'both')}
+<p class="lead">${esc(t.lead(say, port))}</p>${landNote}
 <div class="facts">${factNames.map((f, i) => `<div><span>${esc(f)}</span><b>${esc(factVals[i])}</b></div>`).join('')}</div></section>
 ${(BRIEFS[m.slug]?.[lang] || []).length ? `<section class="block wrap" aria-labelledby="bH"><div class="brief"><div><span class="eyebrow">${esc(REGIONS[m.region][lang])}</span><h2 id="bH">${esc(BRIEF_TITLE[lang](lang === 'fr' ? phraseIn(m, 'fr').replace(/^(au|en|à|pour) /, (x) => ({'au ': 'au ', 'en ': 'en ', 'à ': 'à ', 'pour ': 'vers '})[x]) : name))}</h2></div><ol class="points">${BRIEFS[m.slug][lang].map(b => `<li>${esc(b)}</li>`).join('')}</ol></div></section>` : ''}
 <section class="block wrap" id="products" aria-labelledby="pH"><div class="head"><div><span class="eyebrow">ZOLLANA</span><h2 id="pH">${esc(t.prodH)}</h2><p class="sub">${esc(t.prodSub)}</p></div></div>${productGrid(products, lang)}</section>
