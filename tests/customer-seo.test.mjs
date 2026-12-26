@@ -134,3 +134,27 @@ test('the market form offers the same choices as the client quotation sheet',asy
  const ar=allMarketPages(products).filter(p=>p.lang==='ar'&&p.html.includes('value="land"')).map(p=>/إلى ([^<]+)<\/h1>/.exec(p.html)[1]);
  assert.deepEqual([...ar].sort(),[...land].sort(),'trucks are offered for the same countries as in the client');
 });
+
+test('product pages and guides: three languages each, linked, honest and with a working form',async()=>{
+ const {allProductPages}=await import('../scripts/product-pages.mjs');
+ const {LOADS}=await import('../scripts/product-copy.mjs');
+ const {allMarketPages}=await import('../scripts/market-pages.mjs');
+ const pages=allProductPages(products),urls=new Set(pages.map(p=>p.url));
+ assert.equal(pages.length,15);
+ assert.equal(new Set(pages.map(p=>p.html.match(/<title>(.*?)<\/title>/)[1])).size,15,'each page has its own title');
+ for(const p of products)assert.ok(LOADS[p.id],'container load: '+p.id);
+ for(const p of pages){
+  assert.ok(p.html.includes(`<link rel="canonical" href="${p.url}">`),p.url);
+  for(const l of ['ar','en','fr','x-default'])assert.ok(p.html.includes(`hreflang="${l}"`),p.url+' '+l);
+  assert.equal(p.html.split('id="request"').length,2,p.url);
+  assert.ok(p.html.includes('name="country"')&&p.html.includes('functions/v1/submit-demand-rfq'),p.url);
+  assert.ok(!/\$\s?\d|USD|"price":|"offers"/.test(p.html),'no prices: '+p.url);
+  assert.ok(!/undefined|\[object|NaN/.test(p.html.replace(/isNaN/g,'')),p.url);
+  for(const m of p.html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs))JSON.parse(m[1]);
+  for(const m of p.html.matchAll(/href="(\/(?:products|guides)\/[^"]*)"/g))assert.ok(urls.has('https://www.septlion.com'+m[1]),'dead link '+m[1]);
+ }
+ const ar=allMarketPages(products).find(p=>p.url.endsWith('/markets/sudan/'));
+ assert.ok(ar.html.includes('href="/products/bread-flour/"'),'market pages lead to the product pages');
+ const xml=seo.sitemapXml(seo.siteEntries({goods:pages}));
+ for(const u of urls)assert.ok(xml.includes(`<loc>${u}</loc>`),u);
+});

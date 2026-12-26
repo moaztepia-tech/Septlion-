@@ -10,12 +10,15 @@
 //    being published, including every demand page in deploy/demand/feed.json.
 //  - deploy/markets/: one page per target country in Africa and the Middle East
 //    (scripts/market-pages.mjs), in Arabic, French or English.
+//  - deploy/products/ and deploy/guides/: a page per flour and the buying guides
+//    (scripts/product-pages.mjs), in Arabic, English and French.
 // Prices are never published: there is no price in the product data.
 import {mkdir, readFile, writeFile} from 'node:fs/promises';
 import {existsSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {allMarketPages, pageHead, topBar, productGrid, stepsList, faqList, footer, dock, MARKETS, marketUrl, tradeBlock} from './market-pages.mjs';
+import {allProductPages} from './product-pages.mjs';
 import {ICON_WA} from './seo-theme.mjs';
 
 export const SITE = 'https://www.septlion.com';
@@ -154,7 +157,7 @@ export function sitemapXml(entries) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n` +
     entries.map(e => `<url><loc>${esc(e.loc)}</loc>${e.lastmod ? `<lastmod>${e.lastmod}</lastmod>` : ''}${alt(e)}</url>`).join('\n') + '\n</urlset>\n';
 }
-export function siteEntries({demand = [], hasRadarEn = false, markets = [], now = new Date().toISOString()}) {
+export function siteEntries({demand = [], hasRadarEn = false, markets = [], goods = [], now = new Date().toISOString()}) {
   const home = [{lang: 'ar', href: SITE + '/'}, {lang: 'en', href: SITE + '/en/'}, {lang: 'x-default', href: SITE + '/'}];
   const day = now.slice(0, 10);
   const latest = demand.map(p => String(p.updatedAt || '').slice(0, 10)).filter(Boolean).sort().pop() || day;
@@ -167,10 +170,11 @@ export function siteEntries({demand = [], hasRadarEn = false, markets = [], now 
       const alternates = [{lang: 'en', href: loc}, {lang: 'ar', href: p.arUrl}, {lang: 'x-default', href: loc}];
       return [{loc, lastmod, alternates}, {loc: p.arUrl, lastmod, alternates}];
     }),
+    ...goods.map(g => ({loc: g.url, lastmod: day, alternates: g.alternates})),
     ...markets.map(m => ({loc: m.url, lastmod: day, alternates: m.alternates})),
   ];
 }
-export function llmsTxt(products, demand = [], markets = []) {
+export function llmsTxt(products, demand = [], markets = [], goods = []) {
   const list = products.map(englishProduct).map(e => `- ${e.name} ${e.size} (${e.brand}): ${e.type}; ${e.pack}; minimum order ${e.moq.toLowerCase()}; ${e.perContainer.toLowerCase()}.`);
   return [
     '# SEPTLION', '',
@@ -188,6 +192,7 @@ export function llmsTxt(products, demand = [], markets = []) {
     '3. After acceptance, follow execution: production, inspection, documents, shipment, delivery.', '',
     '## Demand intelligence',
     '- SEPTLION collects public tenders, RFQs and B2B buy requests every six hours, clusters them by product and market, and publishes market pages without exposing buyer identities.', '',
+    ...(goods.length ? ['## Product pages and buying guides', ...goods.map(g => `- ${g.label} (${g.lang}): ${g.url}`), ''] : []),
     ...(markets.length ? ['## Target markets (Africa and the Middle East)', ...markets.filter(m => m.market).map(m => `- ${m.market} (${m.lang}): ${m.url}`), ''] : []),
     ...(demand.length ? ['## Live demand routes', ...demand.map(p => `- ${p.title || p.product + " — " + p.market}: ${SITE}/demand/${p.slug}/` + (p.arUrl ? ` (Arabic: ${p.arUrl})` : '')), ''] : []),
     '## Contact', `- WhatsApp: ${WHATSAPP}`, `- Email: ${EMAIL}`, '',
@@ -226,13 +231,14 @@ export async function applySeo(deployDir = path.join(ROOT, 'deploy'), {fetchImpl
   if (logo) { await mkdir(path.join(deployDir, 'brand'), {recursive: true}); await writeFile(path.join(deployDir, 'brand/septlion-lockup-white.svg'), logo); }
   else throw new Error('Home page: logo sprite not found; the static pages would show no logo');
   const markets = allMarketPages(products, demand);
-  for (const m of markets) {
+  const goods = allProductPages(products);
+  for (const m of [...markets, ...goods]) {
     await mkdir(path.dirname(path.join(deployDir, m.path)), {recursive: true});
     await writeFile(path.join(deployDir, m.path), m.html);
   }
   const hasRadarEn = existsSync(path.join(deployDir, 'demand-intelligence/en/index.html'));
-  await writeFile(path.join(deployDir, 'sitemap.xml'), sitemapXml(siteEntries({demand, hasRadarEn, markets})));
-  await writeFile(path.join(deployDir, 'llms.txt'), llmsTxt(products, demand, markets));
-  console.log(`Search layer: ${products.length} products (${source}), ${demand.length} demand pages and ${markets.length} market pages in sitemap and llms.txt, English home at /en/.`);
+  await writeFile(path.join(deployDir, 'sitemap.xml'), sitemapXml(siteEntries({demand, hasRadarEn, markets, goods})));
+  await writeFile(path.join(deployDir, 'llms.txt'), llmsTxt(products, demand, markets, goods));
+  console.log(`Search layer: ${products.length} products (${source}), ${demand.length} demand pages and ${markets.length} market pages and ${goods.length} product and guide pages in sitemap and llms.txt, English home at /en/.`);
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await applySeo(process.argv[2] ? path.resolve(process.argv[2]) : undefined);
