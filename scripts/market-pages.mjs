@@ -320,12 +320,12 @@ export function footer(lang, home) {
   return `<footer class="foot"><div class="wrap">${LOGO}<nav><a href="${home}">${u.foot[0]}</a><a href="/markets/">${u.foot[1]}</a><a href="/demand/">${u.foot[2]}</a>${[...footLinks(lang), ...companyLinks(lang)].map(([href, label]) => `<a href="${href}">${esc(label)}</a>`).join('')}<a href="mailto:${EMAIL}">${EMAIL}</a></nav><span>${esc(t.footer)}</span></div></footer>${VISIT_SCRIPT}`;
 }
 
-// The home page's bottom bar and its floating contact buttons. Discover and My requests are
-// Arabic screens of the client, so pages in other languages link to their own sections.
+// The home page's bottom bar and its floating contact buttons. French and Portuguese pages use
+// the English home, whose orders screen is in English, so they keep the markets link instead.
 export function dock(lang, wa) {
   const u = U[lang], home = T[lang].home;
   const items = lang === 'ar' ? [['/', ICONS.home, 'الرئيسية'], ['/#discover', ICONS.discover, 'اكتشف'], ['/#orders', ICONS.orders, 'طلباتي']]
-    : [[home, ICONS.home, u.foot[0]], [home + '#products', ICONS.discover, u.products], ['/markets/', ICONS.markets, u.markets]];
+    : [[home, ICONS.home, u.foot[0]], [home + '#discover', ICONS.discover, u.products], lang === 'en' ? [home + '#orders', ICONS.orders, 'My requests'] : ['/markets/', ICONS.markets, u.markets]];
   return `<div class="fab"><a class="mail" href="mailto:${EMAIL}" aria-label="${u.email}">${ICONS.mail}</a><a class="wa" href="${esc(wa)}" aria-label="WhatsApp">${ICON_WA}</a></div>
 <nav class="dock" aria-label="${u.menu}"><div class="dock-in">${items.map(([href, icon, label]) => `<a href="${href}">${icon}${label}</a>`).join('')}</div></nav>`;
 }
