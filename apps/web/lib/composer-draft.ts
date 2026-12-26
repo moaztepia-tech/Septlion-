@@ -1,5 +1,6 @@
 import {normalizeSupplyPlan, SupplyPlan} from './supply-plan';
-import {extractRequirement, mergeRequirementInput} from './requirement-input';
+import {PLACES_FR, extractRequirement, mergeRequirementInput} from './requirement-input';
+import {say, type Lang} from './composer-fr';
 import type {TradeWorkspace} from './trade-transaction';
 
 export const COMPOSER_DRAFT_KEY = 'septlion_composer_draft_v2';
@@ -97,14 +98,14 @@ export function missingRequirementFields(data: RequirementData): RequirementFiel
 // the trade term once, because CIF and FOB change the price. A trade term left open means the
 // team quotes both CIF and FOB.
 // Flour is priced by its type and bag weight, so that is asked once, right after the product.
-export const isFlour = (product: string = '') => /دقيق|طحين|خبازو|زولانا|flour/i.test(product);
-const genericFlour = /^\s*(?:دقيق|طحين)(?: قمح| ابيض| أبيض)?\s*$|^\s*(?:wheat )?flour\s*$/i;
+export const isFlour = (product: string = '') => /دقيق|طحين|خبازو|زولانا|flour|farine/i.test(product);
+const genericFlour = /^\s*(?:دقيق|طحين)(?: قمح| ابيض| أبيض)?\s*$|^\s*(?:wheat )?flour\s*$|^\s*farine(?: de bl[ée])?\s*$/i;
 export function chatNext(draft: Pick<ComposerDraft, 'data' | 'unknown'>): RequirementField | undefined {
   const core = missingRequirementFields(draft.data).find(field => !draft.unknown?.includes(field));
   if (core || missingRequirementFields(draft.data).length) return core;
   return !draft.data.incoterm && !draft.unknown?.includes('incoterm') ? 'incoterm' : undefined;
 }
-const unknownAnswer = /^(?:و?(?:الله )?(?:ما ادري|مادري|ما بدري|ما اعرف|ماعرف|ما عرف|لا ادري|لا اعرف|مش عارف|معرفش|مش متاكد|مو متاكد|غير متاكد|ما متاكد|لسه ما حددت|لسا ما حددت|ما حددت|بعدين|لاحقا|حسب العرض|على حسب العرض|نحددها لاحقا|نحددها معكم|نحددها معك|نحدده لاحقا|تحدد في العرض|يحدد في العرض|اتركها للعرض|not sure|i dont know|i don't know|dont know|don't know|later|tbd))(?: بعد| الحين| الان| حاليا)?[\s.!،,]*$/i;
+const unknownAnswer = /^(?:و?(?:الله )?(?:ما ادري|مادري|ما بدري|ما اعرف|ماعرف|ما عرف|لا ادري|لا اعرف|مش عارف|معرفش|مش متاكد|مو متاكد|غير متاكد|ما متاكد|لسه ما حددت|لسا ما حددت|ما حددت|بعدين|لاحقا|حسب العرض|على حسب العرض|نحددها لاحقا|نحددها معكم|نحددها معك|نحدده لاحقا|تحدد في العرض|يحدد في العرض|اتركها للعرض|not sure|je ne sais pas|pas sûr|pas sur|plus tard|aucune idée|i dont know|i don't know|dont know|don't know|later|tbd))(?: بعد| الحين| الان| حاليا| encore)?[\s.!،,]*$/i;
 // «ما أدري», «مش متأكد», «بعدين», «حسب العرض»: a real answer that leaves the field open.
 export function isUnknownAnswer(text: string) {
   return unknownAnswer.test(text.trim().toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[ً-ْ]/g, ''));
@@ -135,25 +136,26 @@ const inlandSudan = /كسلا|القضارف|عطبرة|عطبره|ود مدني
 export function isInland(destination: string | undefined) {
   return !!destination && inlandSudan.test(destination);
 }
-export function seaPort(destination: string | undefined, lang: 'ar' | 'en') {
-  if (!destination) return lang === 'ar' ? 'وجهتك' : 'your destination';
-  if (inlandSudan.test(destination)) return lang === 'ar' ? 'ميناء بورتسودان' : 'Port Sudan';
-  return lang === 'ar' ? displayRequirementValue('destination', destination, lang) : destination;
+export function seaPort(destination: string | undefined, lang: Lang) {
+  if (!destination) return say(lang, 'وجهتك', 'your destination');
+  if (inlandSudan.test(destination)) return say(lang, 'ميناء بورتسودان', 'Port Sudan');
+  return displayRequirementValue('destination', destination, lang);
 }
 // Heavy foodstuffs ship in the standard 20-foot container, so its size is not asked or offered.
 // Flour fills a 20-foot container at about 25 tons, so a quantity in tons also shows as containers.
-const heavyGoods = /دقيق|طحين|خبازو|flour|سكر|sugar|رز|أرز|ارز|rice|قمح|wheat|ذرة|ذره|corn|maize|عدس|lentil|ملح|salt/i;
+const heavyGoods = /دقيق|طحين|خبازو|flour|farine|سكر|sugar|sucre|رز|أرز|ارز|rice|riz|قمح|wheat|ذرة|ذره|corn|maize|عدس|lentil|ملح|salt/i;
 export function standardContainer(data: RequirementData): '20' | undefined {
   return heavyGoods.test(data.product || '') ? '20' : undefined;
 }
 export function approxContainers(data: RequirementData): number | undefined {
   const q = quantityDetails(data.quantity);
-  if (!q || q.unit !== 'MT' || !/دقيق|طحين|خبازو|flour/i.test(data.product || '')) return undefined;
+  if (!q || q.unit !== 'MT' || !/دقيق|طحين|خبازو|flour|farine/i.test(data.product || '')) return undefined;
   return Math.max(1, Math.ceil(q.amount / 25));
 }
-export function requirementQuestion(field: RequirementField, lang: 'ar' | 'en', feed: FeedContext | null = null, attempt = 0, data: RequirementData = {}): string {
+export function requirementQuestion(field: RequirementField, lang: Lang, feed: FeedContext | null = null, attempt = 0, data: RequirementData = {}): string {
   const ar: Record<RequirementField, string> = {product: 'ما المنتج الذي تحتاجه؟', application: 'ما استخدام الدقيق: للمخابز أم لاستخدام آخر؟', quantity: 'ما الكمية مع الوحدة؟ مثل 5 حاويات أو 40 طنًا.', packing: feed ? 'أي حجم تعبئة تفضله من الخيارات المتاحة: ' + feed.product.packing + '؟ ويمكنك تحديد تعبئة أخرى.' : 'ما حجم التعبئة الذي تفضله؟ وإن لم تكن متأكدًا اكتب: نحددها معك.', destination: 'إلى أي دولة أو ميناء تريد التوريد؟', incoterm: 'ما شرط التجارة الذي تفضله: CIF أو CFR أو FOB؟', payment: 'ما طريقة الدفع التي تفضلها: L/C أو T/T، أم تُناقش في العرض؟'};
   const en: Record<RequirementField, string> = {product: 'What product do you need?', application: 'How will the flour be used: bakery or another use?', quantity: 'What quantity and unit do you need? For example, 5 containers or 40 MT.', packing: feed ? 'Which pack size do you prefer: ' + feed.product.packing + '? You can specify another pack.' : 'What pack size do you prefer? If unsure, say: agree with Septlion.', destination: 'Which country or port should we supply to?', incoterm: 'Which trade term do you prefer: CIF, CFR or FOB?', payment: 'Which payment method do you prefer: L/C, T/T, or discuss in the offer?'};
+  const fr: Record<RequirementField, string> = {product: 'De quel produit avez-vous besoin ?', application: 'À quoi servira la farine : boulangerie ou autre usage ?', quantity: 'Quelle quantité, et dans quelle unité ? Par exemple 5 conteneurs ou 40 tonnes.', packing: feed ? 'Quel emballage préférez-vous : ' + feed.product.packing + ' ? Vous pouvez en indiquer un autre.' : 'Quel emballage préférez-vous ? Si vous hésitez, écrivez : à convenir avec Septlion.', destination: 'Vers quel pays ou quel port devons-nous livrer ?', incoterm: 'Quel Incoterm préférez-vous : CIF, CFR ou FOB ?', payment: 'Quel mode de paiement préférez-vous : L/C, T/T, ou à discuter dans l’offre ?'};
   // The three essentials have three wordings: the first ask, after an unclear answer, the last try.
   const product = data.product ? displayRequirementValue('product', data.product, lang) : '';
   const wordings: Partial<Record<RequirementField, [string, string, string]>> = lang === 'ar' ? {
@@ -162,24 +164,31 @@ export function requirementQuestion(field: RequirementField, lang: 'ar' | 'en', 
     destination: ['إلى أي مدينة أو ميناء يكون التوريد؟', 'اكتب اسم المدينة أو الميناء، مثل بورتسودان أو كسلا أو جدة.', 'يكفي اسم البلد، مثل السودان أو السعودية.'],
     packing: [feed ? 'كم وزن الشوال الذي تفضّله: ' + feed.product.packing + '؟' : genericFlour.test(data.product || '') ? 'أي نوع دقيق، وكم وزن الشوال؟ مثلًا: دقيق خبز، 50 كجم.' : 'كم وزن الشوال الذي تفضّله؟', 'اكتب وزن الشوال، مثل 50 كجم أو 25 كجم.', 'اختر وزن الشوال من الأزرار.'],
     incoterm: [(isInland(data.destination) ? displayRequirementValue('destination', data.destination!, lang) + ' مدينة داخلية، فالسعر البحري ينتهي في ميناء بورتسودان، والنقل إليها يوضّحه العرض.\n\n' : '') + 'سؤال أخير: السعر شاملًا الشحن والتأمين حتى ' + seaPort(data.destination, lang) + ' (CIF)، أم عند ميناء التحميل وتتولى أنت الشحن (FOB)؟', 'اختر CIF إن كنا نحن من يشحن، أو FOB إن كان لديك شاحن، أو «سعّروا لي الاثنين».', 'اختر من الأزرار، أو «سعّروا لي الاثنين».'],
+  } : lang === 'fr' ? {
+    product: ['De quel produit avez-vous besoin ?', 'Écrivez le nom du produit tel que vous le connaissez, ou décrivez son usage.', 'Choisissez l’un de nos produits, ou décrivez votre besoin et continuez avec l’équipe.'],
+    quantity: ['Quelle quantité, environ ? En conteneurs ou en tonnes.', (product ? 'C’est noté : ' + product + '. Il' : 'Il') + ' reste la quantité : combien de conteneurs ou de tonnes ?', 'Choisissez le plus proche, ou écrivez un chiffre approximatif.'],
+    destination: ['Vers quelle ville ou quel port devons-nous livrer ?', 'Écrivez la ville ou le port, par exemple Dakar, Abidjan ou Douala.', 'Le pays suffit, par exemple le Sénégal ou le Cameroun.'],
+    packing: [feed ? 'Quel poids de sac préférez-vous : ' + feed.product.packing + ' ?' : genericFlour.test(data.product || '') ? 'Quel type de farine, et quel poids de sac ? Par exemple : farine boulangère, 50 kg.' : 'Quel poids de sac préférez-vous ?', 'Écrivez le poids du sac, par exemple 50 kg ou 25 kg.', 'Choisissez le poids du sac avec les boutons.'],
+    incoterm: [(isInland(data.destination) ? displayRequirementValue('destination', data.destination!, lang) + ' est à l’intérieur des terres : le prix maritime s’arrête à Port-Soudan, et l’offre précise le transport jusqu’à la ville.\n\n' : '') + 'Dernière question : un prix avec fret et assurance jusqu’à destination, ' + seaPort(data.destination, lang) + ' (CIF), ou au port de chargement, le transport étant à votre charge (FOB) ?', 'Choisissez CIF si nous expédions, FOB si vous avez un transitaire, ou « Chiffrer les deux ».', 'Choisissez un bouton, ou « Chiffrer les deux ».'],
   } : {
     product: ['Which product do you need?', 'Write the product name as you know it, or describe what it is for.', 'Pick one of our products, or describe what you need and continue with the team.'],
     quantity: ['Roughly how much do you need? In containers or tons.', (product ? 'Got ' + product + '. Only' : 'Only') + ' the number is left: how many containers or tons?', 'Pick the closest, or type a rough number.'],
     destination: ['Which city or port should we supply to?', 'Write the city or port, for example Mombasa, Dar es Salaam or Jeddah.', 'The country alone is enough, for example Sudan or Saudi Arabia.'],
     packing: [feed ? 'Which bag weight do you prefer: ' + feed.product.packing + '?' : genericFlour.test(data.product || '') ? 'Which flour type, and what bag weight? For example: bread flour, 50 kg.' : 'Which bag weight do you prefer?', 'Write the bag weight, such as 50 kg or 25 kg.', 'Pick the bag weight from the buttons.'],
-    incoterm: [(isInland(data.destination) ? data.destination + ' is inland, so the sea price ends at Port Sudan; the offer covers the transport inland.\n\n' : '') + 'One last question: a price including freight and insurance to ' + seaPort(data.destination, lang) + ' (CIF), or at the loading port with you arranging shipping (FOB)?', 'Choose CIF if we ship, FOB if you have a forwarder, or «Quote both».', 'Pick a button, or «Quote both».'],
+    incoterm: [(isInland(data.destination) ? displayRequirementValue('destination', data.destination!, lang) + ' is inland, so the sea price ends at Port Sudan; the offer covers the transport inland.\n\n' : '') + 'One last question: a price including freight and insurance to ' + seaPort(data.destination, lang) + ' (CIF), or at the loading port with you arranging shipping (FOB)?', 'Choose CIF if we ship, FOB if you have a forwarder, or «Quote both».', 'Pick a button, or «Quote both».'],
   };
   const options = wordings[field];
   if (options) return options[Math.min(Math.max(attempt, 0), 2)];
-  return (lang === 'ar' ? ar : en)[field];
+  return ({ar, en, fr})[lang][field];
 }
 // The next line of the chat: the next essential question (its next wording), or the summary.
-export function askNext(draft: ComposerDraft, lang: 'ar' | 'en'): {text: string; asked: ComposerDraft['asked']; lastAsked?: RequirementField; lastQuestion?: string} {
+export function askNext(draft: ComposerDraft, lang: Lang): {text: string; asked: ComposerDraft['asked']; lastAsked?: RequirementField; lastQuestion?: string} {
   const field = chatNext(draft);
   if (!field) {
     const open = missingRequirementFields(draft.data).map(f => displayLabel(f, lang));
     const text = lang === 'ar'
       ? open.length ? 'نكمل بما لدينا. راجع الملخص؛ نحتاج ' + open.join(' و') + ' قبل الإرسال، ويمكنك كتابتها في أي وقت.' : 'اكتمل طلبك. راجع الملخص أدناه، ثم أضف بيانات التواصل.'
+      : lang === 'fr' ? open.length ? 'Nous continuons avec ce que nous avons. Vérifiez le résumé ; il nous manque avant l’envoi : ' + open.join(', ') + '.' : 'Votre demande est complète. Vérifiez le résumé ci-dessous, puis ajoutez vos coordonnées.'
       : open.length ? 'We will continue with what we have. Review the summary; we need the ' + open.join(' and ') + ' before sending.' : 'Your request is complete. Review the summary below, then add your contact details.';
     return {text, asked: draft.asked};
   }
@@ -191,35 +200,35 @@ export function askNext(draft: ComposerDraft, lang: 'ar' | 'en'): {text: string;
 function askState(next: ReturnType<typeof askNext>): Partial<ComposerDraft> {
   return {...(next.asked ? {asked: next.asked} : {}), ...(next.lastAsked ? {lastAsked: next.lastAsked, lastQuestion: next.lastQuestion} : {})};
 }
-function displayLabel(field: RequirementField, lang: 'ar' | 'en') {
-  return (lang === 'ar' ? {product: 'المنتج', application: 'الاستخدام', quantity: 'الكمية', packing: 'التعبئة', destination: 'الوجهة', incoterm: 'شرط الشحن', payment: 'طريقة الدفع'} : {product: 'product', application: 'use', quantity: 'quantity', packing: 'packing', destination: 'destination', incoterm: 'trade term', payment: 'payment'})[field];
+function displayLabel(field: RequirementField, lang: Lang) {
+  return (lang === 'ar' ? {product: 'المنتج', application: 'الاستخدام', quantity: 'الكمية', packing: 'التعبئة', destination: 'الوجهة', incoterm: 'شرط الشحن', payment: 'طريقة الدفع'} : lang === 'fr' ? {product: 'produit', application: 'usage', quantity: 'quantité', packing: 'emballage', destination: 'destination', incoterm: 'Incoterm', payment: 'paiement'} : {product: 'product', application: 'use', quantity: 'quantity', packing: 'packing', destination: 'destination', incoterm: 'trade term', payment: 'payment'})[field];
 }
 // A short confirmation of what this message added, in the company's voice: «سجّلنا زولانا خبازو · 5 حاويات.»
-export function echoLine(before: RequirementData, after: RequirementData, lang: 'ar' | 'en') {
+export function echoLine(before: RequirementData, after: RequirementData, lang: Lang) {
   const parts = (['product', 'quantity', 'destination', 'packing', 'incoterm', 'payment'] as RequirementField[])
     .filter(f => after[f] && after[f] !== before[f]).map(f => displayRequirementValue(f, after[f] || '', lang));
-  return parts.length ? (lang === 'ar' ? 'سجّلنا ' : 'Noted: ') + parts.join(' · ') + '. ' : '';
+  return parts.length ? say(lang, 'سجّلنا ', 'Noted: ') + parts.join(' · ') + '. ' : '';
 }
 // Greetings, thanks and small talk get a short human answer and the current question.
 // They are never stored as a product or any other field.
-const smallTalkWords = new RegExp('(?:'+['السلام عليكم(?: ورحمة الله(?: وبركاته)?)?','سلام عليكم','السلام','اريد ان اطلب','أريد أن أطلب','عندي طلب','أبغى أطلب','ابغى اطلب','ابي اطلب','أبي أطلب','الله يعطيك العافية','يعطيك العافية','وعليكم السلام','good evening','ممكن تساعدني','good morning','محتاج مساعدة','how are you','ممكن مساعدة','مساء النور','صباح النور','صباح الخير','مساء الخير','هلا والله','thank you','كيف الحال','كيف حالكم','عندي سؤال','كيف حالك','يا أستاذ','عامل ايه','يا استاذ','من فضلك','لو سمحت','شلونكم','يا أخي','thanks','مرحباً','يا اخي','مرحبًا','please','ممتاز','شكرًا','شكراً','salam','اهلًا','مشكور','مرحبا','أهلًا','شلونك','hello','اهلين','شكرا','إزيك','أوكي','سلام','ازيك','اهلا','اوكي','okay','كيفك','تمام','أهلا','hey','هاي','هلا','طيب','ok','hi'].join('|')+')','gi');
+const smallTalkWords = new RegExp('(?:'+['السلام عليكم(?: ورحمة الله(?: وبركاته)?)?','سلام عليكم','السلام','اريد ان اطلب','أريد أن أطلب','عندي طلب','أبغى أطلب','ابغى اطلب','ابي اطلب','أبي أطلب','الله يعطيك العافية','يعطيك العافية','وعليكم السلام','good evening','ممكن تساعدني','good morning','محتاج مساعدة','how are you','ممكن مساعدة','مساء النور','صباح النور','صباح الخير','مساء الخير','هلا والله','thank you','كيف الحال','كيف حالكم','عندي سؤال','كيف حالك','يا أستاذ','عامل ايه','يا استاذ','من فضلك','لو سمحت','شلونكم','يا أخي','thanks','مرحباً','يا اخي','مرحبًا','please','ممتاز','شكرًا','شكراً','salam','اهلًا','مشكور','مرحبا','أهلًا','شلونك','hello','اهلين','شكرا','إزيك','أوكي','سلام','ازيك','اهلا','اوكي','okay','كيفك','تمام','أهلا','hey','bonjour','bonsoir','salut','merci beaucoup','merci',"s'il vous plaît",'svp','هاي','هلا','طيب','ok','hi'].join('|')+')','gi');
 export function smallTalk(text: string): 'salam' | 'thanks' | 'hello' | null {
   const rest = text.toLowerCase().replace(smallTalkWords, ' ').replace(/[\s\p{P}\p{S}]+/gu, '');
   if (rest) return null;
   if (/السلام|سلام|salam/i.test(text)) return 'salam';
-  if (/شكر|مشكور|العافية|thank/i.test(text)) return 'thanks';
+  if (/شكر|مشكور|العافية|thank|merci/i.test(text)) return 'thanks';
   return 'hello';
 }
 // A free-text answer is kept as a field only when it reads like a real answer: letters, not
 // keyboard mashing, not a filler word, and a quantity only with a number and unit.
-const fillerAnswer = /^(?:خلاص|ايوه|أيوه|ايوا|نعم|لا|طيب|اوك|أوك|تمام|اكيد|أكيد|يب|ههه+|لول|ok|yes|no|lol)$/i;
+const fillerAnswer = /^(?:خلاص|ايوه|أيوه|ايوا|نعم|لا|طيب|اوك|أوك|تمام|اكيد|أكيد|يب|ههه+|لول|ok|yes|no|oui|non|lol)$/i;
 export function clearAnswer(field: RequirementField, text: string): boolean {
   const t = text.trim();
   if (field === 'quantity') return !!quantityDetails(t);
   if (field === 'payment' || field === 'incoterm') return true;
-  if (field === 'packing' && /لا أعرف|لا اعرف|غير متأكد|مش متأكد|not sure|تُحدد|تحدد|agree with/i.test(t)) return true;
+  if (field === 'packing' && /لا أعرف|لا اعرف|غير متأكد|مش متأكد|not sure|ne sais pas|à convenir|تُحدد|تحدد|agree with/i.test(t)) return true;
   // A flour type or bag weight names a number, a weight unit or a flour grade; anything else is unclear.
-  if (field === 'packing') return /\d|[٠-٩]|كجم|كيلو|kg|شوال|كيس|خبز|مخابز|حلويات|فاخر|زيرو|بلدي|استخلاص|متعدد|bread|pastry|all.purpose/i.test(t) && !looksLikeQuestion(t);
+  if (field === 'packing') return /\d|[٠-٩]|كجم|كيلو|kg|شوال|كيس|خبز|مخابز|حلويات|فاخر|زيرو|بلدي|استخلاص|متعدد|bread|pastry|sac|pain|boulang|pâtiss|all.purpose/i.test(t) && !looksLikeQuestion(t);
   const letters = t.replace(/[^\p{L}]/gu, '');
   if (letters.length < 2 || fillerAnswer.test(t.replace(/[\s\p{P}]+/gu, ''))) return false;
   if (/(.)\1{2,}/u.test(letters) && new Set(letters).size <= 2) return false;
@@ -230,14 +239,14 @@ export function clearAnswer(field: RequirementField, text: string): boolean {
   if (/^[\u0621-\u064A]+$/.test(letters) && letters.length > 3 && !/[اوىيةأإآؤئ]/.test(letters)) return false;
   return !looksLikeQuestion(t);
 }
-export function answerRequirement(draft: ComposerDraft, text: string, lang: 'ar' | 'en'): ComposerDraft {
+export function answerRequirement(draft: ComposerDraft, text: string, lang: Lang): ComposerDraft {
   const answer = text.trim();
   if (!answer) return draft;
   const parsed = extractRequirement(answer);
   if (draft.reorder) {
     const directQuantity = reorderQuantityDetails(draft, answer);
     const quantity = parsed.quantity || (directQuantity ? directQuantity.amount + ' ' + directQuantity.unit : draft.data.quantity);
-    return {...draft, data: {...draft.data, quantity}, input: '', messages: [...draft.messages, {role: 'user' as const, text: answer}, {role: 'assistant' as const, text: lang === 'ar' ? 'إعادة الطلب تحتفظ بالتكوين المعتمد. يمكنك تعديل الكمية بوحدة ' + draft.reorder.unit + '؛ راجعها قبل إرسال الطلب. لاحتياج مختلف، ابدأ طلبًا جديدًا.' : 'Reorder preserves the approved configuration. You can change the quantity in ' + draft.reorder.unit + ' before sending. Start a new request for different requirements.'}].slice(-100)};
+    return {...draft, data: {...draft.data, quantity}, input: '', messages: [...draft.messages, {role: 'user' as const, text: answer}, {role: 'assistant' as const, text: lang === 'fr' ? 'Cette commande reprend la configuration approuvée. Vous pouvez changer la quantité en ' + draft.reorder.unit + ' avant l’envoi. Pour un autre besoin, commencez une nouvelle demande.' : lang === 'ar' ? 'إعادة الطلب تحتفظ بالتكوين المعتمد. يمكنك تعديل الكمية بوحدة ' + draft.reorder.unit + '؛ راجعها قبل إرسال الطلب. لاحتياج مختلف، ابدأ طلبًا جديدًا.' : 'Reorder preserves the approved configuration. You can change the quantity in ' + draft.reorder.unit + ' before sending. Start a new request for different requirements.'}].slice(-100)};
   }
   const ar = lang === 'ar';
   // Every reply ends with the next question (its next wording) or the summary line.
@@ -248,7 +257,7 @@ export function answerRequirement(draft: ComposerDraft, text: string, lang: 'ar'
   };
   const talk = smallTalk(answer);
   // A greeting or thanks is answered and never stored as a product or any other field.
-  if (talk) return reply(draft, ar ? talk === 'salam' ? 'وعليكم السلام ورحمة الله. ' : talk === 'thanks' ? 'العفو. ' : 'أهلًا بك. ' : talk === 'thanks' ? 'You are welcome. ' : 'Hello. ');
+  if (talk) return reply(draft, talk === 'salam' && ar ? 'وعليكم السلام ورحمة الله. ' : talk === 'thanks' ? say(lang, 'العفو. ', 'You are welcome. ') : say(lang, 'أهلًا بك. ', 'Hello. '));
   const data: RequirementData = mergeRequirementInput(answer, draft.data);
   const corrected = quantityCorrection(answer, draft.data.quantity);
   if (corrected) {data.quantity = corrected; parsed.quantity = corrected;}
@@ -258,7 +267,7 @@ export function answerRequirement(draft: ComposerDraft, text: string, lang: 'ar'
   }
   const next = chatNext(draft);
   if (looksLikeQuestion(answer) && Object.keys(parsed).length === 0) {
-    const holding = ar ? 'سؤال في محله. الأسعار والمواعيد وشروط الدفع تصلك في عرض سبتليون المكتوب بعد مراجعة طلبك.' : 'Good question. Prices, dates and payment terms come in Septlion\'s written offer after your request is reviewed.';
+    const holding = say(lang, 'سؤال في محله. الأسعار والمواعيد وشروط الدفع تصلك في عرض سبتليون المكتوب بعد مراجعة طلبك.', 'Good question. Prices, dates and payment terms come in Septlion\'s written offer after your request is reviewed.');
     // The question already on screen stays as it was, so it is not shown twice in new words.
     if (draft.lastQuestion && draft.lastAsked === next) return {...draft, input: '', messages: [...draft.messages, {role: 'user' as const, text: answer}, {role: 'assistant' as const, text: holding + '\n\n' + draft.lastQuestion}].slice(-100)};
     return reply(draft, holding + '\n\n');
@@ -267,30 +276,30 @@ export function answerRequirement(draft: ComposerDraft, text: string, lang: 'ar'
   // The trade term is asked once: CIF or FOB is the choice; «الاثنين», «ما أدري» or anything
   // unclear means the team quotes both, and it is not asked again.
   if (next === 'incoterm' && !parsed.incoterm && Object.keys(parsed).length === 0) {
-    return reply({...draft, data, unknown: [...unknown, 'incoterm']}, ar ? 'سجّلنا طلب سعرين: CIF وFOB. ' : 'Fine, we will quote both CIF and FOB. ');
+    return reply({...draft, data, unknown: [...unknown, 'incoterm']}, say(lang, 'سجّلنا طلب سعرين: CIF وFOB. ', 'Fine, we will quote both CIF and FOB. '));
   }
   // The destination is needed to price the request: the first «ما أدري» gets help (the country is
   // enough); only the second leaves it open, and the request cannot be sent without it.
   if (next === 'destination' && !parsed.destination && isUnknownAnswer(answer) && !(draft.unknown || []).includes('destination') && (draft.asked?.destination || 0) < 3) {
-    return reply({...draft, data, asked: {...draft.asked, destination: 2}}, ar ? 'لا بأس. ' : 'No problem. ');
+    return reply({...draft, data, asked: {...draft.asked, destination: 2}}, say(lang, 'لا بأس. ', 'No problem. '));
   }
   // The bag weight is required: «ما أدري» gets the choices again, never a skip.
   if (next === 'packing' && !parsed.packing && isUnknownAnswer(answer)) {
-    return reply({...draft, data, asked: {...draft.asked, packing: 2}}, ar ? 'نحتاج وزن الشوال لتسعير الطلب.' : 'We need the bag weight to price the request.');
+    return reply({...draft, data, asked: {...draft.asked, packing: 2}}, say(lang, 'نحتاج وزن الشوال لتسعير الطلب.', 'We need the bag weight to price the request.'));
   }
   // «ما أدري»: the field is left open; that question is not asked again.
   if (next && !parsed[next] && isUnknownAnswer(answer)) {
-    return reply({...draft, data, unknown: [...unknown, next]}, ar ? 'لا بأس، نتركها الآن. ' : 'No problem, we can leave it for now. ');
+    return reply({...draft, data, unknown: [...unknown, next]}, say(lang, 'لا بأس، نتركها الآن. ', 'No problem, we can leave it for now. '));
   }
   // An unclear answer gets the next wording of the same question; after the third try the
   // field is left for the team instead of asking again.
   if (next && !parsed[next] && Object.keys(parsed).length === 0 && !clearAnswer(next, answer)) {
-    if ((draft.asked?.[next] || 0) >= 3 && next !== 'packing') return reply({...draft, data, unknown: [...unknown, next]}, ar ? 'لا بأس، نكمل وتحددها مع الفريق. ' : 'No problem, the team will settle it with you. ');
-    return reply({...draft, data}, (draft.asked?.[next] || 0) === 0 ? (ar ? 'لم يتضح لنا المقصود. ' : 'That was not clear to us. ') : '');
+    if ((draft.asked?.[next] || 0) >= 3 && next !== 'packing') return reply({...draft, data, unknown: [...unknown, next]}, say(lang, 'لا بأس، نكمل وتحددها مع الفريق. ', 'No problem, the team will settle it with you. '));
+    return reply({...draft, data}, (draft.asked?.[next] || 0) === 0 ? (say(lang, 'لم يتضح لنا المقصود. ', 'That was not clear to us. ')) : '');
   }
   if (next && !parsed[next] && Object.keys(parsed).length === 0) data[next] = answer;
   // The use of a bakery flour is known from its name («خبازو»), so it is not asked.
-  if (!data.application && /خبازو|مخابز|bakery/i.test((data.product || '') + ' ' + answer) && /flour|دقيق|طحين|خبازو/i.test((data.product || '') + ' ' + answer)) data.application = 'Bakery';
+  if (!data.application && /خبازو|مخابز|bakery|boulang/i.test((data.product || '') + ' ' + answer) && /flour|farine|دقيق|طحين|خبازو/i.test((data.product || '') + ' ' + answer)) data.application = 'Bakery';
   const salam = ar && /^\s*(?:ال)?سلام عليكم/.test(answer) ? 'وعليكم السلام. ' : '';
   return reply({...draft, data, unknown: unknown.filter(f => !data[f])}, salam + echoLine(draft.data, data, lang));
 }
@@ -342,8 +351,21 @@ export function restoreComposerDraft(raw: string | null, ownerId?: string): Comp
 
 // Values stay in their canonical (English) form for the platform; Arabic readers see them in Arabic.
 const productAr: Record<string,string> = {'Semolina':'سميد','Sunflower Oil':'زيت عباد الشمس','Palm Oil':'زيت نخيل','Soybean Oil':'زيت صويا','Milk Powder':'حليب بودرة','Sugar':'سكر','Rice':'أرز','Tea':'شاي','Lentils':'عدس','Fava Beans':'فول','Yeast':'خميرة','Wheat':'قمح','Corn':'ذرة','Wheat Flour':'دقيق قمح','Whole Wheat Flour':'دقيق قمح كامل','Essential Flour':'دقيق أساسي','Pasta':'مكرونة','Tomato Paste':'صلصة طماطم','Sesame':'سمسم','Hibiscus':'كركديه','Gum Arabic':'صمغ عربي','Custom Packaging':'تغليف خاص','Biscuits':'بسكويت','Edible Oil':'زيت طعام'};
-export function displayRequirementValue(field: RequirementField, value: string, lang: 'ar'|'en') {
-  if (lang !== 'ar' || !value) return value;
+const productFr: Record<string,string> = {'Semolina':'Semoule','Sunflower Oil':'Huile de tournesol','Palm Oil':'Huile de palme','Soybean Oil':'Huile de soja','Milk Powder':'Lait en poudre','Sugar':'Sucre','Rice':'Riz','Tea':'Thé','Lentils':'Lentilles','Fava Beans':'Fèves','Yeast':'Levure','Wheat':'Blé','Corn':'Maïs','Wheat Flour':'Farine de blé','Whole Wheat Flour':'Farine de blé complète','Essential Flour':'Farine tout usage','Pasta':'Pâtes','Tomato Paste':'Concentré de tomate','Sesame':'Sésame','Hibiscus':'Hibiscus','Gum Arabic':'Gomme arabique','Custom Packaging':'Emballage personnalisé','Biscuits':'Biscuits','Edible Oil':'Huile alimentaire'};
+// Places are matched in lower case; a reader sees «Dar es Salaam», not «dar es salaam».
+const placeName = (v: string) => /^uae$/i.test(v) ? 'UAE' : v !== v.toLowerCase() ? v : v.replace(/[\p{L}]+/gu, (w, i) => i && /^(?:es|of|de|du|la|le|d|and|et)$/.test(w) ? w : w[0].toUpperCase() + w.slice(1));
+export function displayRequirementValue(field: RequirementField, value: string, lang: Lang) {
+  if (!value) return value;
+  if (lang !== 'ar' && field === 'destination') return lang === 'fr' && PLACES_FR[value.toLowerCase()] || placeName(value);
+  if (lang !== 'ar' && field === 'packing') return value.replace(/^(\d+(?:[.,]\d+)?)\s*kg$/i, '$1 kg');
+  if (lang === 'fr') {
+    if (field === 'product') return productFr[value] || value;
+    if (field === 'application') return value === 'Bakery' ? 'Boulangerie' : value;
+    const q = field === 'quantity' ? quantityDetails(value) : null;
+    if (q) return q.amount.toLocaleString('fr-FR') + (q.unit === 'FCL' ? q.amount === 1 ? ' conteneur' : ' conteneurs' : q.unit === 'KG' ? ' kg' : q.amount === 1 ? ' tonne' : ' tonnes');
+    if (field === 'payment') return say(lang, '', value === 'OTHER' ? 'Discuss in the offer' : value);
+  }
+  if (lang !== 'ar') return value;
   if (field === 'product') return productAr[value] || value;
   if (field === 'application') return value === 'Bakery' ? 'للمخابز' : value;
   if (field === 'quantity') {
@@ -363,7 +385,7 @@ const coreFields: RequirementField[] = ['product', 'quantity', 'destination'];
 export function needsGuidance(draft: ComposerDraft) {
   return !draft.reorder && coreFields.some(field => !draft.data[field]);
 }
-export function applyGuidance(draft: ComposerDraft, fields: unknown, lang: 'ar' | 'en', submitted = '', aiReply = '', intent = 'request', changedByBuyer: readonly string[] = [], answering?: RequirementField): ComposerDraft {
+export function applyGuidance(draft: ComposerDraft, fields: unknown, lang: Lang, submitted = '', aiReply = '', intent = 'request', changedByBuyer: readonly string[] = [], answering?: RequirementField): ComposerDraft {
   if (!fields || typeof fields !== 'object' || Array.isArray(fields) || draft.reorder || draft.savedRequirementId) return draft;
   const given = fields as Record<string, unknown>;
   const known = (field: string) => {
@@ -410,7 +432,7 @@ export function applyGuidance(draft: ComposerDraft, fields: unknown, lang: 'ar' 
 // A question (ends with ? or starts with a question word) is never kept as a field value.
 export function looksLikeQuestion(text: string): boolean {
   const t = text.trim().toLowerCase();
-  return /[?؟]\s*$/.test(t) || /^(?:هل|كم|متى|كيف|ليش|لماذا|لماذا|ليه|وين|أين|اين|ايش|إيش|شو|ماذا|بكم|وش|ايش|كم سعر|ما هو|ما هي|من انتم|من أنتم|مين|فين|امتى|إمتى|what|how|when|why|where|who|do you|can you|is there|are you)\b/.test(t);
+  return /[?؟]\s*$/.test(t) || /^(?:هل|كم|متى|كيف|ليش|لماذا|لماذا|ليه|وين|أين|اين|ايش|إيش|شو|ماذا|بكم|وش|ايش|كم سعر|ما هو|ما هي|من انتم|من أنتم|مين|فين|امتى|إمتى|what|how|when|why|where|who|combien|quel|quelle|quels|quelles|quand|comment|pourquoi|où|est-ce que|do you|can you|is there|are you)\b/.test(t);
 }
 
 // Ask the AI whenever the buyer's own words were not clearly understood locally.

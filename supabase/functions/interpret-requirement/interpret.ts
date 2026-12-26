@@ -8,7 +8,7 @@ export type Field = (typeof fields)[number];
 export type Extracted = Record<Field, string>;
 
 export const SYSTEM_PROMPT = [
-  'You read buyer messages for SEPTLION, a B2B supply and trade operator. Messages may be in Arabic (any dialect) or English.',
+  'You read buyer messages for SEPTLION, a B2B supply and trade operator. Messages may be in Arabic (any dialect), English or French.',
   'Extract only trade facts the buyer stated explicitly. Never invent specifications, destinations, quantities, prices, supplier availability or commitments.',
   'If the buyer explicitly says they do not know a field (for example «لا أعرف»), set that field to "غير محدد". Otherwise leave unknown fields as empty strings.',
   'quantity keeps the buyer\'s own number and unit (for example "2 FCL", "500 MT"). destination is only an explicitly named city, port or country.',
