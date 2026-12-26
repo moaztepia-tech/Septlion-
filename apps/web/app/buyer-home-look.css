@@ -87,3 +87,5 @@
 .ds-customer .buyer-app .document-upload{padding:0!important;border:0!important;background:none!important}
 @media screen{.ds-customer .buyer-app .offer-document-sheet header img{filter:brightness(0) invert(1)}}
 @media print{.hl-top,.hl-dock,.hl-fab{display:none!important}.ds-customer .buyer-app{padding-bottom:0}}
+.hl-langs{display:flex;gap:8px;padding:8px 0}
+.hl-langs button{min-width:44px;min-height:40px;border:1px solid #6e82ad;border-radius:10px;background:none;color:#f3f6fd;font:600 14px Readex,Cairo,system-ui,sans-serif;cursor:pointer}

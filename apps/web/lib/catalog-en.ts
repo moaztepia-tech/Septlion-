@@ -2,7 +2,7 @@
 // specifications are shown through this list. Display only: the request keeps the catalog's own
 // words, so the team and the product matching see the same values in every language.
 const PHRASES: [RegExp, string][] = [
-  [/زولانا أساسي/g, 'Zollana Asasi'], [/زولانا خبازو/g, 'Zollana Khabbazo'], [/زولانا كامل/g, 'Zollana Kamel'],
+  [/دقيق (?=زولانا)/g, ''], [/زولانا أساسي/g, 'Zollana Asasi'], [/زولانا خبازو/g, 'Zollana Khabbazo'], [/زولانا كامل/g, 'Zollana Kamel'],
   [/دقيق القمح متعدد الاستخدامات/g, 'All-purpose wheat flour'], [/دقيق القمح للمخابز/g, 'Wheat flour for bakeries'], [/دقيق القمح الكامل/g, 'Whole wheat flour'],
   [/شوال منسوج\s+([\d.]+)\s*كجم/g, '$1 kg woven sack'], [/كيس ورقي\s+([\d.]+)\s*كجم/g, '$1 kg paper bag'],
   [/شرنك\s+(\d+)\s*×\s*([\d.]+)\s*كجم/g, 'shrink pack $1 × $2 kg'],
@@ -11,7 +11,7 @@ const PHRASES: [RegExp, string][] = [
   [/(\d)\s*قدم(?:اً|ًا)?/g, '$1 ft'], [/(\d)\s*كجم/g, '$1 kg'], [/حلال/g, 'Halal'], [/مصر/g, 'Egypt'],
 ];
 const FRENCH: [RegExp, string][] = [
-  [/زولانا أساسي/g, 'Zollana Asasi'], [/زولانا خبازو/g, 'Zollana Khabbazo'], [/زولانا كامل/g, 'Zollana Kamel'],
+  [/دقيق (?=زولانا)/g, ''], [/زولانا أساسي/g, 'Zollana Asasi'], [/زولانا خبازو/g, 'Zollana Khabbazo'], [/زولانا كامل/g, 'Zollana Kamel'],
   [/دقيق القمح متعدد الاستخدامات/g, 'Farine de blé tout usage'], [/دقيق القمح للمخابز/g, 'Farine de blé boulangère'], [/دقيق القمح الكامل/g, 'Farine de blé complète'],
   [/شوال منسوج\s+([\d.]+)\s*كجم/g, 'sac tissé de $1 kg'], [/كيس ورقي\s+([\d.]+)\s*كجم/g, 'sac papier de $1 kg'],
   [/شرنك\s+(\d+)\s*×\s*([\d.]+)\s*كجم/g, 'pack de $1 × $2 kg'],

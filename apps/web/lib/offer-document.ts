@@ -4,12 +4,12 @@ export type OfferDocument = {
   revision: {revisionNo:number;issuedAt:string;snapshotHash:string;snapshot:{product?:string;testOnly?:boolean;items?:Array<{description:string;quantity:number;unit:string;unitPrice:number}>;terms?:Record<string,unknown>}};
   rfq: {reference:string}; buyer: {name:string;legalName?:string|null;country?:string|null};
 };
-export function offerDocumentModel(d:OfferDocument){
+export function offerDocumentModel(d:OfferDocument,locale='ar-EG'){
   const s=d.revision.snapshot, items=Array.isArray(s.items)?s.items:[], terms=s.terms||{};
   const testOnly=Boolean(s.testOnly)||/^TEST(?:\s|—|-|$)/i.test(s.product||'');
   const reference='OFR-'+new Date(d.revision.issuedAt).getUTCFullYear()+'-'+d.offer.id.replace(/-/g,'').toUpperCase()+'-R'+d.revision.revisionNo;
   const money=(n:number)=>n.toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2})+' '+d.offer.currency;
-  const date=(v:string|null)=>v?new Date(v).toLocaleDateString('ar-EG',{timeZone:'UTC',year:'numeric',month:'long',day:'numeric'}):'غير محدد';
+  const date=(v:string|null)=>v?new Date(v).toLocaleDateString(locale,{timeZone:'UTC',year:'numeric',month:'long',day:'numeric'}):'غير محدد';
   const total=items.reduce((sum,x)=>sum+Number(x.quantity)*Number(x.unitPrice),0);
   const conditions=[['شرط التجارة',String(terms.incoterm||'غير محدد')],['شروط الدفع',String(terms.payment||'غير محدد')],['التسليم',String(terms.destination||'غير محدد')],['التعبئة',String(terms.packing||'غير محدد')]];
   const notice=testOnly?'TEST — للاختبار التقني فقط. هذا المستند غير ملزم ولا يمثل بيعًا أو شحنة أو التزامًا بالدفع.':String(terms.notice||'العرض يخضع للشروط الموضحة وتأكيد المواصفات والتوفر.');
@@ -40,24 +40,24 @@ export function jpegPagesToPdf(pages:Uint8Array[],width:number,height:number):Ui
   const result=new Uint8Array(length);let cursor=0;for(const bytes of chunks){result.set(bytes,cursor);cursor+=bytes.length}return result;
 }
 
-export async function downloadOfferPdf(d:OfferDocument){
-  const model=offerDocumentModel(d);await document.fonts.ready;
+export async function downloadOfferPdf(d:OfferDocument,locale='ar-EG',say:(text:string)=>string=x=>x){
+  const model=offerDocumentModel(d,locale),ltr=!locale.startsWith('ar');await document.fonts.ready;
   const loaded=await document.fonts.load('500 18px "Noto Sans Arabic"','عرض سعر سبتليون');
   if(!loaded.length)throw new Error('لم يكتمل تحميل الخط العربي. أعد المحاولة أو استخدم الطباعة.');
   const logo=await new Promise<HTMLImageElement>((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error('تعذر تحميل شعار المستند'));img.src='/brand/septlion-primary-navy.png'});
   const w=794,h=1123,scale=2,canvas=document.createElement('canvas');canvas.width=w*scale;canvas.height=h*scale;
   const ctx=canvas.getContext('2d');if(!ctx)throw new Error('تعذر تجهيز المستند');ctx.scale(scale,scale);
   const pages:Uint8Array[]=[];let y=0,pageNo=1;
-  const line=(value:string,x:number,pos:number,size=15,bold=false,rtl=true)=>{ctx.font=(bold?'700':'500')+' '+size+'px "Noto Sans Arabic"';ctx.direction=rtl?'rtl':'ltr';ctx.textAlign=rtl?'right':'left';ctx.fillStyle='#051945';ctx.fillText(value,x,pos)};
+  const line=(value:string,x:number,pos:number,size=15,bold=false,rtl=true)=>{ctx.font=(bold?'700':'500')+' '+size+'px "Noto Sans Arabic"';const right=rtl&&!ltr;ctx.direction=right?'rtl':'ltr';ctx.textAlign=right?'right':'left';ctx.fillStyle='#051945';ctx.fillText(value,ltr&&rtl?794-x:x,pos)};
   const logoWidth=Math.min(185,100*logo.naturalWidth/logo.naturalHeight);
-  const start=()=>{ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(logo,50,42,logoWidth,logoWidth*logo.naturalHeight/logo.naturalWidth);line(model.testOnly?'عرض TEST غير ملزم':'عرض سعر',744,88,26,true);line('SEPTLION',744,123,13,true);ctx.fillStyle='#051945';ctx.fillRect(50,159,694,3);line(model.reference,50,189,10,false,false);y=230};
-  const finish=async()=>{ctx.fillStyle='#D9DFEA';ctx.fillRect(50,1063,694,1);line('septlion.com · '+pageNo,50,1090,11,false,false);line(model.testOnly?'TEST — اختبار غير تجاري':'نسخة من العرض المحفوظ',744,1090,11);const blob=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('تعذر تجهيز صفحة PDF')),'image/jpeg',0.94));pages.push(new Uint8Array(await blob.arrayBuffer()))};
+  const start=()=>{ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(logo,ltr?744-logoWidth:50,42,logoWidth,logoWidth*logo.naturalHeight/logo.naturalWidth);line(say(model.testOnly?'عرض TEST غير ملزم':'عرض سعر'),744,88,26,true);line('SEPTLION',744,123,13,true);ctx.fillStyle='#051945';ctx.fillRect(50,159,694,3);line(model.reference,50,189,10,false,false);y=230};
+  const finish=async()=>{ctx.fillStyle='#D9DFEA';ctx.fillRect(50,1063,694,1);line('septlion.com · '+pageNo,ltr?630:50,1090,11,false,false);line(say(model.testOnly?'TEST — اختبار غير تجاري':'نسخة من العرض المحفوظ'),744,1090,11);const blob=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('تعذر تجهيز صفحة PDF')),'image/jpeg',0.94));pages.push(new Uint8Array(await blob.arrayBuffer()))};
   const wrap=(value:string,max:number)=>{const lines:string[]=[];let current='';for(const word of value.split(/\s+/)){const joined=current?current+' '+word:word;if(ctx.measureText(joined).width<=max){current=joined;continue}if(current)lines.push(current);current='';for(const character of word){if(ctx.measureText(current+character).width>max&&current){lines.push(current);current=''}current+=character}}if(current)lines.push(current);return lines.length?lines:['—']};
   start();
-  for(const [label,value]of model.rows){ctx.font='500 15px "Noto Sans Arabic"';const lines=wrap(value,520);
+  for(const [label,value]of model.rows.map(row=>row.map(say))){ctx.font='500 15px "Noto Sans Arabic"';const lines=wrap(value,520);
     if(y+54>1040){await finish();pageNo++;start()}
     line(label,744,y,12,true);
-    for(const valueLine of lines){if(y+28>1040){await finish();pageNo++;start();line(label+' — تابع',744,y,12,true)}line(valueLine,580,y,15);y+=27}y+=19;
+    for(const valueLine of lines){if(y+28>1040){await finish();pageNo++;start();line(label+' — '+say('تابع'),744,y,12,true)}line(valueLine,580,y,15);y+=27}y+=19;
   }
   await finish();const bytes=jpegPagesToPdf(pages,canvas.width,canvas.height),url=URL.createObjectURL(new Blob([bytes as BlobPart],{type:'application/pdf'}));
   const anchor=document.createElement('a');anchor.href=url;anchor.download=model.reference+'.pdf';document.body.appendChild(anchor);anchor.click();anchor.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);

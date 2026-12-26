@@ -19,7 +19,7 @@ export default function MySeptlion(){
  void tradeRequests().then(r=>{if(active)setRows(r)}).catch(e=>{if(active)setError(e instanceof Error?e.message:'تعذر تحميل الطلبات')}).finally(()=>{if(active)setLoading(false)});
  return()=>{active=false};},[refresh]);
  const filtered=useMemo(()=>rows.filter(r=>{if(filter==='all')return true;const status=r.status.toUpperCase();return filter==='requests'?!isQuote(status)&&!isExecution(status):filter==='quotes'?isQuote(status):isExecution(status)}),[rows,filter]);
- return <BuyerShell><section className="approved-workspace" dir="rtl">
+ return <BuyerShell><section className="approved-workspace">
  <div className="approved-workspace-heading"><small>MY SEPTLION</small><h1>طلباتي</h1><p>احتياجاتك وعروضك ومراحل تنفيذ تجارتك في مكان واحد.</p></div>
  <nav className="approved-workspace-tabs" aria-label="تصفية الطلبات">{([['all','الكل'],['requests','الطلبات'],['quotes','العروض'],['orders','التنفيذ']] as const).map(([key,label])=><button type="button" key={key} aria-pressed={filter===key} className={filter===key?'active':''} onClick={()=>setFilter(key)}>{label}</button>)}</nav>
  {hydrated&&draft&&(filter==='all'||filter==='requests')&&<a href="/require" className="approved-trade-card"><small>مسودة محفوظة</small><h2>{draft}</h2><span>متابعة الطلب ←</span></a>}

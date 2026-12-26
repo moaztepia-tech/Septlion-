@@ -7,13 +7,14 @@ import {quantityDetails} from '../lib/composer-draft';
 import {FormEvent, useEffect, useRef, useState} from 'react';
 import {SeptlionSymbol} from './septlion-symbol';
 import {SeptlionWordmark, SeptlionThinking} from './septlion-wordmark';
-import {edge, ensureGuestSession, hasSession, publicFunction, sessionUserId} from '../lib/api';
+import {edge, ensureGuestSession, hasSession, publicFunction, sessionUserId, verifiedEmail} from '../lib/api';
 import {createTradeRequirement} from '../lib/trade-data';
 import {usePublicCatalog} from '../lib/use-public-catalog';
 import {matchCatalogProducts, productKind} from '../lib/catalog-match';
 import {catalogEnglish, catalogFrench, hasArabic} from '../lib/catalog-en';
 import {say, type Lang} from '../lib/composer-fr';
 import {DIAL, countryName, dialFor, keepsZero} from '../lib/dial-codes';
+import {initialPageLang, pageTranslator} from '../lib/page-language';
 import {LANGUAGES, siteMenu} from '../lib/site-menu';
 import {COMPOSER_DRAFT_KEY, ComposerDraft, RequirementField, answerRequirement, applyGuidance, askNext, chatNext, standardContainer, approxContainers, isInland, needsAI, aiContext, draftFromFeed, emptyComposerDraft, isFeedContext, displayRequirementValue, missingComposerFields, requirementFields, reorderPayload, requirementPayload, requirementQuestion, restoreComposerDraft} from '../lib/composer-draft';
 
@@ -31,22 +32,6 @@ const ICONS={
   moq:'<path d="m3 9 4-2 4 2-4 2zM13 9l4-2 4 2-4 2zM8 15l4-2 4 2-4 2z"/>',
 };
 const turnParts=(t:string)=>t.split(/\n{2,}/).map(x=>x.trim()).filter(Boolean);
-// The page opens in the visitor's language: ?lang=, the choice made earlier in this tab, the Septlion
-// page they came from, then the device language. A device set to English in an Arab country
-// (en-SD, en-SA…) stays Arabic, because most of those buyers read Arabic.
-const ARAB_REGION=/-(SD|EG|SA|AE|QA|KW|BH|OM|YE|JO|LB|SY|IQ|LY|TN|DZ|MA|MR|SO|DJ|KM|PS)$/i;
-const isLang=(v:string|null):v is Lang=>v==='ar'||v==='en'||v==='fr';
-export function initialComposerLang(search:string,referrer:string,languages:readonly string[],saved:string|null):Lang{
-  const q=new URLSearchParams(search).get('lang');if(isLang(q))return q;
-  if(isLang(saved))return saved;
-  try{const r=new URL(referrer);if(/(^|\.)septlion\.com$/i.test(r.hostname)){
-    // /en/, /about/fr/, /markets/kenya/ar/: the language is the first or the last part of the address.
-    const parts=r.pathname.split('/').filter(Boolean),page=[parts[parts.length-1],parts[0]].find(x=>isLang(x||''));
-    if(page)return page as Lang;
-    if(parts[0]==='markets'&&parts[2]==='pt')return 'en';}}catch{}
-  const first=languages[0]||'ar';
-  return /^fr(\b|-)/i.test(first)?'fr':/^ar(\b|-)/i.test(first)||ARAB_REGION.test(first)?'ar':'en';
-}
 export function RequirementComposer({reviewOnly=false}: {reviewOnly?:boolean}) {
   const [contact,setContact]=useState({name:'',company:'',email:'',phone:''});
   const [contactTried,setContactTried]=useState(false);
@@ -68,7 +53,7 @@ export function RequirementComposer({reviewOnly=false}: {reviewOnly?:boolean}) {
     const id = crypto.randomUUID(), ownerId = sessionUserId();
     let savedLang:string|null=null,firstMessage='';try{savedLang=sessionStorage.getItem('septlion_lang');firstMessage=sessionStorage.getItem('septlion_requirement_seed')||''}catch{}
     // A buyer who writes in Arabic is answered in Arabic, whatever language the device is set to.
-    const startLang=hasArabic(firstMessage)?'ar':initialComposerLang(location.search,document.referrer,navigator.languages?.length?navigator.languages:[navigator.language||''],savedLang);
+    const startLang=hasArabic(firstMessage)?'ar':initialPageLang(location.search,document.referrer,navigator.languages?.length?navigator.languages:[navigator.language||''],savedLang);
     setLang(startLang);
     let next = emptyComposerDraft(id);
     // The first message typed on the home page is answered here; the AI reads it too.
@@ -173,7 +158,9 @@ export function RequirementComposer({reviewOnly=false}: {reviewOnly?:boolean}) {
     busy.current=true;setSaving(true);setSaveError('');
     try {
       if(!draft.reorder){const problem=buyerContactProblem(contact,{emailRequired:false});if(problem)throw new Error(problem);await ensureGuestSession();}
-      const input=draft.reorder?reorderPayload(draft):{...requirementPayload(draft),buyer:{name:contact.name,company:contact.company,email:contact.email||null,whatsapp:normalizePhone(contact.phone)}};
+      // A signed-in buyer who leaves the optional email empty is known by the email of the account.
+      const email=draft.reorder?null:contact.email.trim()||await verifiedEmail().catch(()=>null);
+      const input=draft.reorder?reorderPayload(draft):{...requirementPayload(draft),buyer:{name:contact.name,company:contact.company,email,whatsapp:normalizePhone(contact.phone)}};
       if(!hasSession())throw new Error('أكد رقم التواصل للمتابعة.');
       const result=draft.reorder?await edge<{id:string}>('reorder.create',input):await createTradeRequirement(input);
       const id='item' in result?result.item.id:result.id;
@@ -182,7 +169,7 @@ export function RequirementComposer({reviewOnly=false}: {reviewOnly?:boolean}) {
       sessionStorage.setItem(COMPOSER_DRAFT_KEY,JSON.stringify({...draft,savedRequirementId:id,ownerId:sessionUserId()}));
       sessionStorage.setItem('septlion_active_request',id);
       window.location.href='/request?id='+encodeURIComponent(id);
-    } catch (e) {setSaveError(e instanceof Error?e.message:(storageError?(t('تعذر إرسال الطلب الآن، ولم نتمكن من حفظ التفاصيل على هذا الجهاز. انسخ الملخص قبل مغادرة الصفحة.','Could not send now, and the details could not be saved on this device. Copy the summary before leaving.')):(t('تعذر إرسال الطلب الآن. احتفظنا بالتفاصيل لتعيد المحاولة.','Could not send now. We kept the details so you can try again.'))));}
+    } catch (e) {setSaveError(e instanceof Error?(ar?e.message:pageTranslator(lang)(e.message)):(storageError?(t('تعذر إرسال الطلب الآن، ولم نتمكن من حفظ التفاصيل على هذا الجهاز. انسخ الملخص قبل مغادرة الصفحة.','Could not send now, and the details could not be saved on this device. Copy the summary before leaving.')):(t('تعذر إرسال الطلب الآن. احتفظنا بالتفاصيل لتعيد المحاولة.','Could not send now. We kept the details so you can try again.'))));}
     finally {busy.current=false;setSaving(false);}
   }
   const lastReply=draft.messages.filter(m=>m.role==='assistant').at(-1)?.text;
