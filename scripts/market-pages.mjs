@@ -9,6 +9,7 @@ import {SITE, esc, englishProduct} from './customer-seo.mjs';
 import {themeCss, ICON_WA, ICONS, LOGO, LOGO_DEFS, FRAME, productVisual} from './seo-theme.mjs';
 import {quoteForm} from './quote-form.mjs';
 import {productPath, footLinks} from './product-pages.mjs';
+import {companyLinks} from './company-pages.mjs';
 import {BRIEFS, BRIEF_TITLE, TRADE} from './market-briefs.mjs';
 
 const WHATSAPP = '249123667159', EMAIL = 'info@septlion.com';
@@ -316,7 +317,7 @@ export const VISIT_SCRIPT = visitScript('https://jfbmxowdmfdzyoauqgwn.supabase.c
 
 export function footer(lang, home) {
   const u = U[lang], t = T[lang];
-  return `<footer class="foot"><div class="wrap">${LOGO}<nav><a href="${home}">${u.foot[0]}</a><a href="/markets/">${u.foot[1]}</a><a href="/demand/">${u.foot[2]}</a>${footLinks(lang).map(([href, label]) => `<a href="${href}">${esc(label)}</a>`).join('')}<a href="mailto:${EMAIL}">${EMAIL}</a></nav><span>${esc(t.footer)}</span></div></footer>${VISIT_SCRIPT}`;
+  return `<footer class="foot"><div class="wrap">${LOGO}<nav><a href="${home}">${u.foot[0]}</a><a href="/markets/">${u.foot[1]}</a><a href="/demand/">${u.foot[2]}</a>${[...footLinks(lang), ...companyLinks(lang)].map(([href, label]) => `<a href="${href}">${esc(label)}</a>`).join('')}<a href="mailto:${EMAIL}">${EMAIL}</a></nav><span>${esc(t.footer)}</span></div></footer>${VISIT_SCRIPT}`;
 }
 
 // The home page's bottom bar and its floating contact buttons. Discover and My requests are
@@ -373,7 +374,7 @@ ${(BRIEFS[m.slug]?.[lang] || []).length ? `<section class="block wrap" aria-labe
 <section class="block wrap" aria-labelledby="tH"><div class="head"><div><h2 id="tH">${esc(TRADE[lang].h)}</h2></div></div>${tradeBlock(lang)}</section>
 <section class="block wrap" aria-labelledby="sH"><div class="split"><div class="panel"><h2 id="sH" style="font-size:26px;margin:0 0 18px">${esc(t.sendH)}</h2><ul class="checks">${t.send.map(s => `<li>${esc(s)}</li>`).join('')}</ul></div>
 <div class="panel"><p class="sub" style="margin:0 0 12px">${esc(u.msgLabel)}</p><p class="msg">${esc(u.msg(say))}</p><a class="btn pri" style="width:100%" href="${esc(wa)}">${ICON_WA}${esc(t.wa)}</a></div></div></section>
-<section class="block wrap" aria-labelledby="fH"><div class="head"><h2 id="fH">${esc(t.faqH)}</h2></div>${faqList(faq)}<ul class="chips" style="margin-top:18px">${footLinks(lang).map(([h, l]) => `<li><a href="${h}">${esc(l)}</a></li>`).join('')}</ul></section>
+<section class="block wrap" aria-labelledby="fH"><div class="head"><h2 id="fH">${esc(t.faqH)}</h2></div>${faqList(faq)}<ul class="chips" style="margin-top:18px">${[...footLinks(lang), ...companyLinks(lang)].map(([h, l]) => `<li><a href="${h}">${esc(l)}</a></li>`).join('')}</ul></section>
 <section class="wrap"><div class="band"><div><h2>${esc(u.bandH)}</h2><p>${esc(u.bandP)}</p></div><div class="cta"><a class="btn pri" href="${esc(wa)}">${ICON_WA}${esc(t.wa)}</a><a class="btn" href="mailto:${EMAIL}">${esc(u.email)}</a></div></div></section>
 ${demandRoutes(m, lang, demand)}
 ${same ? `<section class="block wrap" aria-labelledby="oH"><div class="head"><h2 id="oH" style="font-size:24px">${esc(t.others)}</h2></div><ul class="chips">${same}</ul></section>` : ''}

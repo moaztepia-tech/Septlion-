@@ -207,3 +207,15 @@ test('forms and country lists speak the buyer\'s language',async()=>{
  for(const m of MARKETS)assert.match(countryName(m,'ar'),/[ء-ي]/,m.slug);
  assert.equal(countryName(MARKETS.find(m=>m.slug==='egypt'),'fr'),'Égypte');
 });
+
+test('the about and privacy pages exist in three languages and every page links to them',async()=>{
+ const {allCompanyPages}=await import('../scripts/company-pages.mjs');
+ const {allMarketPages}=await import('../scripts/market-pages.mjs');
+ const {allProductPages}=await import('../scripts/product-pages.mjs');
+ const pages=allCompanyPages();
+ assert.deepEqual(pages.map(p=>p.path),['about/index.html','about/en/index.html','about/fr/index.html','privacy/index.html','privacy/en/index.html','privacy/fr/index.html']);
+ for(const p of pages){assert.ok(!/undefined|\[object/.test(p.html.split('<script>(function')[0]),p.url);assert.ok(p.html.includes('mailto:info@septlion.com'),p.url);}
+ for(const p of pages.filter(p=>p.path.startsWith('about')))for(const s of ['bread-flour','all-purpose-flour','whole-wheat-flour'])assert.ok(p.html.includes(`href="/products/${s}/`),p.url+s);
+ for(const p of [...pages,...allMarketPages(products),...allProductPages(products)])assert.ok(p.html.includes('href="/about/')&&p.html.includes('href="/privacy/'),p.url);
+ assert.ok(seo.homepageSeo(home,products).includes('href="/about/"'));
+});

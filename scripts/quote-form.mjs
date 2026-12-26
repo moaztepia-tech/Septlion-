@@ -6,6 +6,7 @@
 // and the S-1 to S-7 order levels, read from the client's page so the two cannot drift.
 import {esc, englishProduct} from './customer-seo.mjs';
 import {CLIENT, ICON_WA} from './seo-theme.mjs';
+import {COMPANY_COPY, companyPath} from './company-pages.mjs';
 
 const ENDPOINT = 'https://jfbmxowdmfdzyoauqgwn.supabase.co/functions/v1/submit-demand-rfq';
 
@@ -101,7 +102,7 @@ export function quoteForm(m, lang, wa, products, land, {countries = [], channel 
 <form novalidate aria-label="${esc(f.h)}"><label class="wide">${esc(f.prod)}<span class="in"><select name="product">${options}</select></span></label>${ship}
 <div class="wide step" role="group" aria-label="${esc(f.qty)}"><p class="lb">${esc(f.qty)}</p><div class="in"><button type="button" data-d="-1" aria-label="${esc(f.less)}">−</button><span class="mid"><input name="quantity" type="text" inputmode="numeric" maxlength="4" value="1" aria-label="${esc(f.qty)}"><span class="unit">${esc(f.box[0])}</span></span><button type="button" data-d="1" aria-label="${esc(f.add)}">+</button></div><p class="lv" aria-live="polite"><b></b><span></span></p>${land ? `<p class="load" hidden>${esc(f.load)}</p>` : ''}</div>${pick}
 <label class="full">${esc(f.name)}<span class="in"><input name="name" required maxlength="160" autocomplete="organization"></span></label><label class="full">${esc(f.phone)}<span class="in"><input name="phone" type="tel" inputmode="tel" dir="ltr" required maxlength="40" autocomplete="tel" value="+${dial}${dial ? ' ' : ''}"></span></label>
-<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><p class="err" role="alert" hidden></p><button class="btn pri" type="submit">${esc(f.send)}</button><p class="free">${esc(f.free)}</p></form>
+<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><p class="err" role="alert" hidden></p><button class="btn pri" type="submit">${esc(f.send)}</button><p class="free">${esc(f.free)} <a href="${companyPath('privacy', lang)}" target="_blank" rel="noopener">${esc((COMPANY_COPY.privacy[lang] || COMPANY_COPY.privacy.en).short)}</a></p></form>
 <a class="btn wa" href="${esc(wa)}">${ICON_WA}${esc(f.wa)}</a></div>
 <div class="done" role="status" tabindex="-1" hidden><b>${esc(f.ok)}</b><p>${esc(f.okP)}</p><p>${esc(f.to)} <b dir="ltr" class="num" style="font-size:inherit"></b></p><p class="sub">${esc(f.ref)}${lang === 'fr' ? '\u00a0' : ''}: <span dir="ltr" class="ref"></span></p></div></div></div>
 <script>(function(){var C=${cfg},b=document.getElementById('request'),f=b.querySelector('form'),e=b.querySelector('.err'),k=f.querySelector('[type=submit]'),q=f.elements.quantity,opened=false;
