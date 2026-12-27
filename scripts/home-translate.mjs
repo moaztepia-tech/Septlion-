@@ -4,7 +4,7 @@
 // from outside themselves.
 
 export function englishGrammar({re, key}) {
-  const NAME = {container: 'containers', truck: 'trucks', ton: 'tons', product: 'products', sack: 'sacks', bag: 'bags', pack: 'packs', shrink: 'shrink packs', second: 'seconds', minute: 'minutes', month: 'months'};
+  const NAME = {container: 'containers', truck: 'trucks', ton: 'tonnes', product: 'products', sack: 'sacks', bag: 'bags', pack: 'packs', shrink: 'shrink packs', second: 'seconds', minute: 'minutes', month: 'months'};
   const many = u => NAME[key(u)] || key(u), unit = (n, u) => n + ' ' + (n === '1' ? many(u).replace(/s$/, '') : many(u));
   const RULES = [
     [re('^([\\d,.–]+) UNIT$'), m => unit(m[1], m[2])],
@@ -14,9 +14,10 @@ export function englishGrammar({re, key}) {
     [/^نحو (.+)$/, (m, t) => 'about ' + t(m[1])],
     [/^([\d.,]+%?) فأكثر$/, m => 'min. ' + m[1]],
     [/^حتى ([\d.,]+%?)$/, m => 'max. ' + m[1]],
+    [re('^حتى ([\\d.,]+) UNIT$'), m => 'up to ' + unit(m[1], m[2])],
     [re('^من ([\\d.]+) إلى ([\\d.]+%?)(?: UNIT)?$'), m => m[1] + '–' + m[2] + (m[3] ? ' ' + many(m[3]) : '')],
-    [/^الشاحنة ≈ ([\d.]+) طن$/, m => 'a truck holds about ' + m[1] + ' tons'],
-    [re('^UNIT \\(≈ ([\\d.]+) طن للشاحنة\\)$'), m => many(m[1]) + ' (about ' + m[2] + ' tons each)'],
+    [/^الشاحنة ≈ ([\d.]+) طن$/, m => 'a truck holds about ' + m[1] + ' tonnes'],
+    [re('^UNIT \\(≈ ([\\d.]+) طن للشاحنة\\)$'), m => many(m[1]) + ' (about ' + m[2] + ' tonnes each)'],
     [/^أضف (.+) لتصل إلى$/, (m, t) => 'Add ' + t(m[1]) + ' to reach'],
     [/^الشحن بحراً إلى (.+)، ثم بالشاحنات عبر جسر الملك حسين\.$/, (m, t) => 'By sea to ' + t(m[1]) + ', then by truck over the King Hussein Bridge.'],
     [/^الشحن بحراً إلى (.+)، ثم بالشاحنات عبر (.+?) إلى (.+)\.$/, (m, t) => 'By sea to ' + t(m[1]) + ', then by truck through ' + t(m[2]) + ' to ' + t(m[3]) + '.'],
@@ -59,6 +60,7 @@ export function frenchGrammar({re, key}) {
     [re('^([\\d,.]+) UNIT من تاريخ الإنتاج$'), m => unit(m[1], m[2]) + ' à partir de la production'],
     [re('^([\\d,.]+) UNIT \\(([\\d,.]+) UNIT\\)$'), m => unit(m[1], m[2]) + ' (' + unit(m[3], m[4]) + ')'],
     [/^نحو (.+)$/, (m, t) => 'environ ' + t(m[1])],
+    [re('^حتى ([\\d.,]+) UNIT$'), m => 'jusqu’à ' + unit(m[1], m[2])],
     [/^([\d.,]+%?) فأكثر$/, m => 'min. ' + num(m[1])],
     [/^حتى ([\d.,]+%?)$/, m => 'max. ' + num(m[1])],
     [re('^من ([\\d.]+) إلى ([\\d.]+%?)(?: UNIT)?$'), m => num(m[1]) + '–' + num(m[2]) + (m[3] ? ' ' + many(m[3]) : '')],

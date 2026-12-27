@@ -19,11 +19,11 @@ import {cp, mkdir, readFile, writeFile} from 'node:fs/promises';
 import {existsSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {allMarketPages, countryName, frenchProduct, MARKETS, marketUrl} from './market-pages.mjs';
+import {allMarketPages, countryName, frenchProduct, marketUrl, PAGES} from './market-pages.mjs';
 import {allProductPages, PHOTO_DIR} from './product-pages.mjs';
 import {allCompanyPages, notFoundPage} from './company-pages.mjs';
 import {LOADS} from './product-copy.mjs';
-import {homeIn} from './home-languages.mjs';
+import {homeIn, MORE_CSS} from './home-languages.mjs';
 import {homeMenu, siteMenu} from './site-menu.mjs';
 
 export const SITE = 'https://www.septlion.com';
@@ -47,13 +47,13 @@ export function englishProduct(p) {
   const pack = /شرنك|ورقي/.test(p.pack || '') ? 'Paper bags, shrink-wrapped 10 × 1 kg' : /شوال|منسوج/.test(p.pack || '') ? 'Woven PP sack' : latin(p.pack);
   const qty = latin(field(p, 'كمية الحاوية'));
   const n = qty.match(/[\d,]+/)?.[0];
-  const unit = /شوال/.test(qty) ? 'sacks' : /مجموعة/.test(qty) ? 'shrink packs' : 'units';
+  const unit = /شوال/.test(qty) ? 'sacks' : /مجموعة|ربطة/.test(qty) ? 'shrink packs' : 'units';
   return {
     id: p.id, brand: p.brand || '', image: img((p.imgs || [])[0]),
     name: NAMES[p.name] || [p.brand, titleCase(p.tag)].filter(Boolean).join(' '),
     type: TYPES[p.type] || titleCase(p.tag) || 'Product', use: USES[field(p, 'الاستخدام')] || '',
     size, pack, moq: 'One 20 ft container',
-    perContainer: n ? `About ${n} ${unit} per 20 ft container` : 'Confirmed in the quotation',
+    perContainer: n ? `Up to ${n} ${unit} per 20 ft container` : 'Confirmed in the quotation',
   };
 }
 
@@ -62,7 +62,7 @@ function organization() {
     '@type': 'Organization', '@id': SITE + '/#organization', name: 'SEPTLION', alternateName: ['Septlion', 'سبتليون', 'Septlion Supply'],
     legalName: 'SEPTLION LLC', url: SITE + '/', logo: SITE + '/brand/septlion-primary-navy.png', email: EMAIL, telephone: WHATSAPP,
     address: {'@type': 'PostalAddress', addressCountry: 'US'}, areaServed: ['Middle East', 'Africa'],
-    description: 'SEPTLION is a B2B managed-trade company: it turns a buyer requirement into a quotation and coordinates supply, manufacturing and logistics through to delivery.',
+    description: 'SEPTLION is a B2B trading company: it turns a buyer requirement into a quotation and coordinates supply, manufacturing and logistics through to delivery.',
     contactPoint: [{'@type': 'ContactPoint', contactType: 'sales', telephone: WHATSAPP, email: EMAIL, availableLanguage: ['ar', 'en', 'fr']}],
     brand: {'@type': 'Brand', name: 'ZOLLANA'},
   };
@@ -84,7 +84,6 @@ export function structuredData(products, lang) {
       description: (ar ? [p.type, field(p, 'الاستخدام'), p.pack] : [e.type, e.use, e.pack]).filter(Boolean).join(' · '),
       brand: {'@type': 'Brand', name: p.brand || 'ZOLLANA'}, category: w.category,
       ...(e.image ? {image: e.image} : {}),
-      manufacturer: {'@id': SITE + '/#organization'},
       additionalProperty: [
         {'@type': 'PropertyValue', name: w.pack, value: ar ? p.size : e.size},
         {'@type': 'PropertyValue', name: w.packing, value: ar ? p.pack : e.pack},
@@ -122,23 +121,44 @@ export function homepageSeo(html, products) {
   out = homeMenu(out, 'ar');
   out = out.replace('<link rel="canonical" href="https://www.septlion.com/">', '<link rel="canonical" href="https://www.septlion.com/">\n' + HREFLANG);
   out = out.replace('<meta property="og:locale" content="ar_AR">', '<meta property="og:locale" content="ar_AR"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="fr_FR">');
-  out = out.replace('</head>', `<script type="application/ld+json">${ld(structuredData(products, 'ar'))}</script>\n</head>`);
+  const c = HOME_COPY.ar, attr = [[/<title>[^<]*<\/title>/, `<title>${esc(c.title)}</title>`], [/<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(c.desc)}">`],
+    [/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${esc(c.title)}">`], [/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${esc(c.desc)}">`],
+    ['</section>\n\n<!-- اكتشف -->', `<div class="hx-more">${homeMore('ar', products)}</div></section>\n\n<!-- اكتشف -->`]];
+  for (const [from, to] of attr) {
+    if (out.split(from).length !== 2) throw new Error('Home page: expected exactly one ' + from);
+    out = out.replace(from, () => to);
+  }
+  out = out.replace('</head>', () => `<style>${MORE_CSS}</style><script type="application/ld+json">${ld(structuredData(products, 'ar'))}</script><script type="application/ld+json">${ld(faqLd('ar', c.faq))}</script>\n</head>`);
   return out;
 }
 
 const HOME_COPY = {
+  ar: {
+    title: 'توريد دقيق القمح بالجملة إلى أفريقيا والشرق الأوسط | سبتليون',
+    desc: 'دقيق قمح زولانا بالحاويات للمستوردين والمخابز وتجار الجملة في أفريقيا والشرق الأوسط. اكتب ما تحتاجه، ويصلك عرض سعر واحد واضح من سبتليون.',
+    h: ['من طلبك حتى التسليم', 'أصناف دقيق زولانا', 'أسئلة شائعة', 'إلى أين نورّد'],
+    lead: 'دقيق قمح زولانا للمستوردين والمخابز وتجار الجملة في أفريقيا والشرق الأوسط. اكتب ما تحتاجه، ويصلك عرض سعر واحد واضح، ثم ننسّق التصنيع والمستندات والشحن.',
+    range: 'أقل طلب حاوية واحدة 20 قدماً. السعر يُكتب في العرض حسب وجهتك وكميتك وشروطك.', moq: 'أقل طلب: ', privacy: ['/privacy/', 'الخصوصية'],
+    faq: [
+      ['ماذا تبيع سبتليون؟', 'دقيق قمح زولانا المطحون في مصر: متعدد الاستخدامات، وللمخابز، وكامل، في أكياس 50 و25 و10 كجم وعبوات 1 كجم.'],
+      ['ما أقل كمية؟', 'حاوية واحدة 20 قدماً من أي صنف.'],
+      ['إلى أين يكون التسليم؟', 'إلى المشترين في أفريقيا والشرق الأوسط، بشروط FOB أو CFR أو CIF حتى الميناء الذي تختاره. وبعض البلدان نصلها بالشاحنات أيضاً، والتسليم عند الحدود.'],
+      ['كيف يُحسب السعر؟', 'حسب الوجهة والكمية والتعبئة وشرط الشحن والدفع. لا ننشر أسعاراً، ويصلك السعر في العرض.'],
+      ['من هي سبتليون؟', 'سبتليون (SEPTLION LLC) شركة تجارة مسجلة في الولايات المتحدة، تحوّل طلب المشتري إلى عرض سعر واحد، وتنسّق التصنيع والمستندات والشحن حتى التسليم.'],
+    ],
+  },
   en: {
-    title: 'SEPTLION — Wholesale Wheat Flour Supply to the Middle East and Africa',
-    desc: 'SEPTLION is a US-registered B2B managed-trade company. Send your requirement and receive one clear quotation for ZOLLANA wheat flour, with supply and logistics coordinated to the Middle East and Africa.',
+    title: 'Wholesale Wheat Flour Supply to Africa and the Middle East | SEPTLION',
+    desc: 'ZOLLANA wheat flour by the container for importers, bakeries and wholesalers in Africa and the Middle East. Send your requirement and receive one clear quotation.',
     h: ['From your requirement to delivery', 'ZOLLANA flour range', 'Questions', 'Where we supply'],
     lead: 'ZOLLANA wheat flour for importers, mills, bakeries and wholesalers across the Middle East and Africa. Tell us what you need and SEPTLION returns one clear quotation, then coordinates supply, manufacturing and logistics to your port.',
     range: 'Minimum order is one 20 ft container. Prices are given in the quotation for your destination, volume and terms.', moq: 'Minimum order: ', privacy: ['/privacy/en/', 'Privacy'],
     faq: [
       ['What does SEPTLION sell?', 'ZOLLANA wheat flour: all-purpose, bakery and whole wheat flour, in 50 kg, 25 kg and 10 kg sacks and 1 kg packs.'],
       ['What is the minimum order?', 'One 20 ft container of any product.'],
-      ['Where do you deliver?', 'To buyers across the Middle East and Africa, under FOB, CFR or CIF terms to the port you name.'],
+      ['Where do you deliver?', 'To buyers across the Middle East and Africa, under FOB, CFR or CIF terms to the port you name. Some countries can also be reached by truck, delivered at the border.'],
       ['How is the price set?', 'Each quotation is priced for the destination, volume, packing, Incoterm and payment terms. Prices are not published.'],
-      ['Who is SEPTLION?', 'SEPTLION LLC is a US-registered B2B managed-trade company. It turns a buyer requirement into one quotation and coordinates supply, manufacturing, documents and logistics to delivery.'],
+      ['Who is SEPTLION?', 'SEPTLION LLC is a US-registered B2B trading company. It turns a buyer requirement into one quotation and coordinates supply, manufacturing, documents and logistics to delivery.'],
     ],
   },
   fr: {
@@ -150,29 +170,37 @@ const HOME_COPY = {
     faq: [
       ['Que vend SEPTLION ?', 'De la farine de blé ZOLLANA : tout usage, boulangère et complète, en sacs de 50, 25 et 10 kg et en sachets de 1 kg.'],
       ['Quelle est la commande minimale ?', 'Un conteneur de 20 pieds, quel que soit le produit.'],
-      ['Où livrez-vous ?', 'Aux acheteurs d’Afrique et du Moyen-Orient, en FOB, CFR ou CIF jusqu’au port que vous indiquez.'],
+      ['Où livrez-vous ?', 'Aux acheteurs d’Afrique et du Moyen-Orient, en FOB, CFR ou CIF jusqu’au port que vous indiquez. Certains pays sont aussi desservis par camion, avec livraison à la frontière.'],
       ['Comment le prix est-il fixé ?', 'Chaque cotation dépend de la destination, du volume, de l’emballage, de l’Incoterm et des conditions de paiement. Les prix ne sont pas publiés.'],
       ['Qui est SEPTLION ?', 'SEPTLION LLC est une société de négoce B2B enregistrée aux États-Unis. Elle transforme le besoin de l’acheteur en une seule cotation et coordonne l’approvisionnement, la fabrication, les documents et le transport jusqu’à la livraison.'],
     ],
   },
 };
+const faqLd = (lang, faq) => ({'@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: lang, mainEntity: faq.map(([q, a]) => ({'@type': 'Question', name: q, acceptedAnswer: {'@type': 'Answer', text: a}}))});
+/** What each home page says below its first screen. */
+function homeMore(lang, products, demand = []) {
+  const c = HOME_COPY[lang];
+  const list = items => `<ul class="links">${items.map(([href, label]) => `<li><a href="${href}">${esc(label)}</a></li>`).join('')}</ul>`;
+  const rows = lang === 'ar' ? products.map(p => `${p.name} ${p.size}: ${[p.type, p.pack].filter(Boolean).join('، ')}. ${field(p, 'كمية الحاوية') ? 'الحاوية: ' + field(p, 'كمية الحاوية') + '.' : ''}`)
+    : products.map(p => productFor(p, lang)).map(e => `${e.name} ${e.size}${lang === 'fr' ? ' ' : ''}: ${e.type}, ${e.pack}. ${e.perContainer}.`);
+  return `<h2>${c.h[0]}</h2><p>${c.lead}</p>
+<h2>${c.h[1]}</h2><p>${c.range}</p><ul>${rows.map(r => `<li>${esc(r.trim())}</li>`).join('')}</ul>
+<h2>${c.h[2]}</h2>${c.faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}
+<h2>${c.h[3]}</h2>${list(PAGES.map(m => [marketUrl(m, m.langs.includes(lang) ? lang : m.langs[0]), countryName(m, lang)]).sort((a, b) => a[1].localeCompare(b[1], lang)))}
+${demand.length && lang === 'en' ? `<h2>Live demand routes</h2>${list(demand.slice(0, 12).map(p => [`/demand/${esc(p.slug)}/`, p.title || p.product + ' — ' + p.market]))}` : ''}
+<h2>SEPTLION LLC</h2>${list([...siteMenu(lang).filter(i => ['countries', 'guides', 'about'].includes(i.key)).map(i => [i.href, i.label]), c.privacy, [`mailto:${EMAIL}`, EMAIL]])}`;
+}
 /** The same page as / in English or French (home-languages.mjs), with the text search engines read below the first screen. */
 export function homeInLanguage(lang, products, demand = []) {
   const c = HOME_COPY[lang];
-  const jsonld = [structuredData(products, lang), {'@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: lang, mainEntity: c.faq.map(([q, a]) => ({'@type': 'Question', name: q, acceptedAnswer: {'@type': 'Answer', text: a}}))}];
-  const list = items => `<ul class="links">${items.map(([href, label]) => `<li><a href="${href}">${esc(label)}</a></li>`).join('')}</ul>`;
+  const jsonld = [structuredData(products, lang), faqLd(lang, c.faq)];
   const cards = products.map(p => ({...productFor(p, lang), id: p.id}));
   return homeIn(lang, {
     title: c.title, desc: c.desc,
     head: HREFLANG + jsonld.map(j => `\n<script type="application/ld+json">${ld(j)}</script>`).join(''),
     feed: cards.map(e => `<article class="gcard" data-id="${esc(e.id)}"><div class="gmeta"><strong>${esc(e.name)}</strong><small>${esc(`${e.type} · ${e.size}`)}</small></div>` +
       (e.image ? `<img src="${esc(e.image)}" alt="${esc(`${e.name} ${e.size} — ${e.brand}`)}" loading="lazy" width="320" height="320">` : '') + `<p>${esc(`${e.pack} · ${c.moq}${e.moq} · ${e.perContainer}`)}</p></article>`).join(''),
-    more: `<h2>${c.h[0]}</h2><p>${c.lead}</p>
-<h2>${c.h[1]}</h2><p>${c.range}</p><ul>${cards.map(e => `<li>${esc(`${e.name} ${e.size}${lang === 'fr' ? ' ' : ''}: ${e.type}, ${e.pack}. ${e.perContainer}.`)}</li>`).join('')}</ul>
-<h2>${c.h[2]}</h2>${c.faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}
-<h2>${c.h[3]}</h2>${list(MARKETS.map(m => [marketUrl(m, m.langs.includes(lang) ? lang : m.langs[0]), countryName(m, lang)]).sort((a, b) => a[1].localeCompare(b[1], lang)))}
-${demand.length && lang === 'en' ? `<h2>Live demand routes</h2>${list(demand.slice(0, 12).map(p => [`/demand/${esc(p.slug)}/`, p.title || p.product + ' — ' + p.market]))}` : ''}
-<h2>SEPTLION LLC</h2>${list([...siteMenu(lang).filter(i => ['countries', 'guides', 'about'].includes(i.key)).map(i => [i.href, i.label]), c.privacy, [`mailto:${EMAIL}`, EMAIL]])}`,
+    more: homeMore(lang, products, demand),
   });
 }
 export const englishHome = (products, demand) => homeInLanguage('en', products, demand);
@@ -188,7 +216,7 @@ export function siteEntries({demand = [], hasRadarEn = false, markets = [], good
   const latest = demand.map(p => String(p.updatedAt || '').slice(0, 10)).filter(Boolean).sort().pop() || day;
   return [
     {loc: SITE + '/', lastmod: day, alternates: home}, {loc: SITE + '/en/', lastmod: day, alternates: home}, {loc: SITE + '/fr/', lastmod: day, alternates: home},
-    {loc: SITE + '/intent/wheat-flour/', lastmod: day}, ...(demand.length ? [{loc: SITE + '/demand/', lastmod: latest}] : []),
+    ...(demand.length ? [{loc: SITE + '/demand/', lastmod: latest}] : []),
     ...demand.flatMap(p => {
       const loc = `${SITE}/demand/${p.slug}/`, lastmod = String(p.updatedAt || '').slice(0, 10) || latest;
       if (!p.arUrl) return [{loc, lastmod}];
@@ -203,10 +231,9 @@ export function llmsTxt(products, demand = [], markets = [], goods = []) {
   const list = products.map(englishProduct).map(e => `- ${e.name} ${e.size} (${e.brand}): ${e.type}; ${e.pack}; minimum order ${e.moq.toLowerCase()}; ${e.perContainer.toLowerCase()}.`);
   return [
     '# SEPTLION', '',
-    '> SEPTLION LLC is a US-registered B2B managed-trade company. A buyer describes a requirement; SEPTLION returns one quotation and, after agreement, coordinates supply, manufacturing, documents and logistics to delivery. Focus: wheat flour, the Middle East and Africa.', '',
+    '> SEPTLION LLC is a US-registered B2B trading company. A buyer describes a requirement; SEPTLION returns one quotation and, after agreement, coordinates supply, manufacturing, documents and logistics to delivery. Focus: wheat flour, the Middle East and Africa.', '',
     '## Key pages',
     `- Arabic home and product catalogue: ${SITE}/`, `- English home: ${SITE}/en/`, `- French home: ${SITE}/fr/`,
-    `- Wheat flour supply programme: ${SITE}/intent/wheat-flour/`,
     ...(demand.length ? [`- Market demand routes: ${SITE}/demand/`, `- Machine-readable demand index: ${SITE}/demand/ai-index.json`] : []),
     ...(markets.length ? [`- Market pages for Africa and the Middle East: ${SITE}/markets/`] : []), '',
     '## Products (ZOLLANA brand)', ...list,
@@ -225,8 +252,9 @@ export function llmsTxt(products, demand = [], markets = [], goods = []) {
 
 // The catalog file still carries old counts for some packs (450 and 880 sacks of Asasi). Every
 // static page states the same container load as the product pages and the live cards.
-export const withLoads = products => products.map(p => !LOADS[p.id] ? p : {...p, fields: (p.fields || []).map(f => f.l !== 'كمية الحاوية' ? f :
-  {...f, v: /[\d٠-٩]/.test(f.v) ? f.v.replace(/[\d٠-٩][\d٠-٩٬,]*/, LOADS[p.id].toLocaleString('en-US')) : `نحو ${LOADS[p.id].toLocaleString('en-US')} ${/^[1١] /.test(p.size) ? 'مجموعة' : 'شوالًا'}`})});
+const oneWord = s => s && s.replace(/؛ شرنك 10 × 1 كجم/, '، ربطة (10 × 1 كجم)').replace(/مجموعة/, 'ربطة');
+export const withLoads = products => products.map(p => ({...p, pack: oneWord(p.pack)})).map(p => !LOADS[p.id] ? p : {...p, fields: (p.fields || []).map(f => f.l !== 'كمية الحاوية' ? f :
+  {...f, v: /[\d٠-٩]/.test(f.v) ? f.v.replace(/[\d٠-٩][\d٠-٩٬,]*/, LOADS[p.id].toLocaleString('en-US')).replace(/^(نحو|حوالي|تقريباً)\s+/, 'حتى ') : `حتى ${LOADS[p.id].toLocaleString('en-US')} ${/^[1١] /.test(p.size) ? 'مجموعة' : 'شوالًا'}`})}).map(p => ({...p, fields: (p.fields || []).map(f => ({...f, v: oneWord(f.v)}))}));
 
 export async function loadProducts(fetchImpl = globalThis.fetch) {
   try {

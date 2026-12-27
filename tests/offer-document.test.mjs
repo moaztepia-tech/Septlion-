@@ -75,7 +75,8 @@ test('real handler issues once, replays the same request and rejects changed ret
 test('document read is allowed to its buyer/operator and denied to another buyer',async()=>{
  const{db,tables}=fixture();const x=input();x.validUntil=new Date(Date.now()+7*86400000).toISOString();await call(db,'offers.issue',x);assert.equal((await call(db,'offers.document',{id:'offer-1'})).status,200);
  tables.Organization.push({id:'other-buyer',status:'ACTIVE'});tables.Membership=[{id:'other',userId:'user-1',organizationId:'other-buyer',role:'BUYER'}];assert.equal((await call(db,'offers.document',{id:'offer-1'})).status,404);
- tables.Membership=[{id:'own',userId:'user-1',organizationId:'buyer-1',role:'BUYER'}];const r=await call(db,'offers.document',{id:'offer-1'});assert.equal(r.status,200);assert.equal(r.body.revision.snapshot.testOnly,true);assert.equal(r.body.buyer.name,'TEST Buyer');
+ tables.Membership=[{id:'own',userId:'user-1',organizationId:'buyer-1',role:'BUYER'}];const r=await call(db,'offers.document',{id:'offer-1'});assert.equal(r.status,200);assert.equal(r.body.revision.snapshot.testOnly,true);assert.equal(r.body.buyer.name,'TEST Buyer');assert.ok(!('supplyEvidence' in r.body.revision.snapshot),'the supplier reference stays with the team');
+ assert.ok(!('supplyEvidence' in (await call(db,'offers.get',{id:'offer-1'})).body.revision.snapshot));
 });
 test('restore test globals',()=>{globalThis.Deno=oldDeno;delete globalThis.__offerFixtureDb;delete globalThis.__offerFixtureHelpers});
 

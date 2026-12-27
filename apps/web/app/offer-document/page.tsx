@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { BuyerShell } from '../../components/buyer-shell';
 import { pageLang, pageLocale, pageTranslator } from '../../lib/page-language';
 import { edge, hasSession } from '../../lib/api';
-import { OfferDocument, offerDocumentModel, downloadOfferPdf } from '../../lib/offer-document';
+import { OfferDocument, offerDocumentModel, offerStatusNames, downloadOfferPdf } from '../../lib/offer-document';
 const documentLocale=()=>pageLocale()==='ar'?'ar-EG':pageLocale();
 export default function OfferDocumentPage(){
   const[d,setD]=useState<OfferDocument|null>(null),[err,setErr]=useState(''),[busy,setBusy]=useState(false);
@@ -18,7 +18,7 @@ export default function OfferDocumentPage(){
       <header><img src="/brand/septlion-primary-navy.png" alt="Septlion"/><div><small>SEPTLION</small><h1>{m.testOnly?'عرض TEST غير ملزم':'عرض سعر'}</h1></div></header>
       <div className="offer-document-reference" dir="ltr">{m.reference}</div>
       {m.testOnly&&<p className="test-notice">{m.notice}</p>}
-      <dl className="offer-document-meta">{[['مرجع الطلب',d.rfq.reference],['العميل',d.buyer.legalName||d.buyer.name],['تاريخ الإصدار',m.date(d.revision.issuedAt)],['صالح حتى',m.date(d.offer.validUntil)],['الحالة',d.offer.status],['المنتج',d.revision.snapshot.product||'حسب البنود']].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+      <dl className="offer-document-meta">{[['مرجع الطلب',d.rfq.reference],['العميل',d.buyer.legalName||d.buyer.name],['تاريخ الإصدار',m.date(d.revision.issuedAt)],['صالح حتى',m.date(d.offer.validUntil)],['الحالة',offerStatusNames[d.offer.status]||d.offer.status],['المنتج',d.revision.snapshot.product||'حسب البنود']].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
       <table><thead><tr><th>البند</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead><tbody>{m.items.map((x,i)=><tr key={i}><td>{x.description}</td><td>{x.quantity} {x.unit}</td><td>{m.money(x.unitPrice)}</td><td>{m.money(x.quantity*x.unitPrice)}</td></tr>)}</tbody></table>
       <div className="offer-document-total"><span>إجمالي العرض</span><strong dir="ltr">{m.money(m.total)}</strong></div>
       <h2>الشروط</h2><dl className="offer-document-meta">{m.conditions.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>

@@ -496,6 +496,7 @@ mark{background:#8fa6d638;color:#e4ecfb;border-radius:3px;padding:0 1px}
 .gslide.detail .bottle{transform:scale(2.3)!important;transform-origin:50% 66%}
 .gimg{width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none;user-select:none}
 .gslide:has(.gimg){padding:0}
+@media(max-height:700px){.gimg{object-fit:contain}.gslide:has(.gimg){padding-bottom:20px}}
 .gdots{position:absolute;bottom:9px;inset-inline:0;display:flex;justify-content:center;gap:6px;z-index:2;pointer-events:none}
 .gdots i{width:6px;height:6px;border-radius:99px;background:#9fb4dd66;transition:width .25s var(--ease),background .25s}
 .gdots i.on{width:20px;background:#fff}
@@ -792,7 +793,7 @@ details.opt.lv>:not(summary){margin-inline:0}
 .rfq .rlabel{margin:0 0 6px;font-size:14px}
 .rfq .pbox{padding:7px 9px;gap:10px}.rfq .pthumb{width:44px;height:52px}
 .rfq .pinfo strong{font-size:15px}.rfq .pmeta{margin-top:2px}
-.rfq .qty{grid-template-columns:46px 1fr 46px;padding:4px}.rfq .qty button{height:38px}.rfq .qty input{font-size:20px}
+.rfq .qty{grid-template-columns:46px minmax(0,1fr) 46px;padding:4px}.rfq .qty .mid{min-width:0;gap:6px;white-space:nowrap}.rfq .qty input{width:46px;min-width:0}.rfq .qty button{height:38px}.rfq .qty input{font-size:20px}
 .rfq .presets{margin-top:6px}.rfq .presets button{min-height:34px}
 .rfq .tier{padding:6px 0 0;font-size:11.5px}
 .rfq .dbox{min-height:48px}.rfq .dinput{height:46px}

@@ -5,7 +5,7 @@
 // when a visitor from outside Egypt arrives or anyone opens the request form.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { cleanPath, cleanReferrer, deviceOf, isBot, countryOf, cityOf, cleanLang, cleanSource, cleanSeconds, osOf, browserOf, cleanUid, cleanScroll, cleanLabel, cleanRef, alertKind } from "./visit.ts";
+import { cleanPath, cleanReferrer, deviceOf, isBot, countryOf, cityOf, cleanLang, cleanSource, cleanSeconds, osOf, browserOf, cleanUid, cleanScroll, cleanLabel, cleanRef, alertKind, MAX_ROWS, MAX_VISIT_ALERTS } from "./visit.ts";
 import { TZ_COUNTRY } from "./tz-country.ts";
 
 const allowed = new Set(["https://septlion.com", "https://www.septlion.com"]);
@@ -32,8 +32,9 @@ Deno.serve(async (req) => {
   const visitor = Array.from(new Uint8Array(digest).slice(0, 12), (b) => b.toString(16).padStart(2, "0")).join("");
   const db = createClient(Deno.env.get("SUPABASE_URL")!, secret, { auth: { persistSession: false } }).schema("core");
   const country = countryOf(req.headers, body.tz, TZ_COUNTRY), city = cityOf(req.headers, body.tz);
-  const { data: seen } = await db.from("SiteVisit").select("id").eq("day", day).eq("visitor", visitor).limit(1);
-  const firstToday = !seen || seen.length === 0;
+  const { count: seen } = await db.from("SiteVisit").select("id", { head: true, count: "exact" }).eq("day", day).eq("visitor", visitor);
+  if ((seen || 0) >= MAX_ROWS) return new Response(null, { status: 204, headers });
+  const firstToday = !seen;
   const { error } = await db.from("SiteVisit").insert({
     day, visitor, path, country, city, uid: cleanUid(body.u),
     device: deviceOf(ua), os: osOf(ua), browser: browserOf(ua), lang: cleanLang(body.l),
@@ -45,7 +46,8 @@ Deno.serve(async (req) => {
   });
   if (error) console.error("[track-visit] insert failed", error.code);
   const kind = error ? null : alertKind(path, country, firstToday);
-  if (kind) {
+  const { count: alerts } = kind ? await db.schema("public").from("TeamAlert").select("id", { head: true, count: "exact" }).like("reference", "visit-%").eq("channel", "email").gte("createdAt", day) : { count: 0 };
+  if (kind && (alerts || 0) < MAX_VISIT_ALERTS) {
     const where = [country ? countryName(country) : "دولة غير معروفة", city].filter(Boolean).join(" · ");
     const from = cleanSource(body.s) || cleanReferrer(body.r) || "دخول مباشر";
     const subject = kind === "contact" ? `زائر ضغط ${path.startsWith("/e/wa") ? "واتساب" : "البريد"} الآن (${where})، تأكد من وصول رسالته` : kind === "request" ? `زائر فتح نموذج الطلب الآن (${where})` : `زائر من ${where} على الموقع الآن`;

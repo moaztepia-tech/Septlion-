@@ -43,7 +43,8 @@ test('sitemap and llms.txt list every public demand page and no team screens',()
 
 test('only public pages are indexed, each with its own canonical link',()=>{
  const page='<head><meta name="robots" content="index, follow"/><link rel="canonical" href="https://www.septlion.com"/></head>';
- assert.ok(fixSearchTags(page,'/intent/wheat-flour').includes('href="https://www.septlion.com/intent/wheat-flour/"'));
+ assert.ok(fixSearchTags(page,'/').includes('href="https://www.septlion.com/"'));
+ assert.ok(fixSearchTags(page,'/intent/wheat-flour').includes('content="noindex, follow"'),'it now leads to the bread flour page');
  const radar=fixSearchTags(page,'/demand-intelligence');
  assert.ok(radar.includes('content="noindex, follow"')&&!radar.includes('canonical'));
  const ops=fixSearchTags(page,'/ops');
@@ -70,9 +71,10 @@ test('Arab markets get an Arabic demand page linked to the English one',async()=
 });
 
 test('every target market gets a page in its buyers’ language, with honest wording',async()=>{
- const {allMarketPages,MARKETS}=await import('../scripts/market-pages.mjs');
+ const {allMarketPages,PAGES}=await import('../scripts/market-pages.mjs');
  const pages=allMarketPages(products);
- assert.equal(pages.length,3+MARKETS.reduce((n,m)=>n+m.langs.length,0));
+ assert.ok(!pages.some(p=>/egypt/.test(p.url)),'the flour is milled in Egypt, so no page sells it as an import there');
+ assert.equal(pages.length,3+PAGES.reduce((n,m)=>n+m.langs.length,0));
  const by=u=>pages.find(p=>p.url==='https://www.septlion.com/markets/'+u);
  assert.ok(by('sudan/').html.includes('<html lang="ar" dir="rtl">')&&by('sudan/').html.includes('بورتسودان'));
  assert.ok(by('senegal/').html.includes('<html lang="fr"')&&by('senegal/').html.includes('au Sénégal'));
@@ -194,8 +196,8 @@ test('a catalog edit never stops the release or leaves a dead product link',asyn
 
 test('every static page states one container load per pack',()=>{
  const fixed=seo.withLoads(products),of=id=>seo.englishProduct(fixed.find(p=>p.id===id)).perContainer;
- assert.match(of('asasi50'),/About 480 sacks/);
- assert.match(of('asasi25'),/About 960 sacks/);
+ assert.match(of('asasi50'),/Up to 480 sacks/);
+ assert.match(of('asasi25'),/Up to 960 sacks/);
  assert.match(of('asasi1'),/2,200 shrink packs/);
 });
 
@@ -219,4 +221,30 @@ test('the about and privacy pages exist in three languages and every page links 
  for(const p of pages.filter(p=>p.path.startsWith('about')))for(const s of ['bread-flour','all-purpose-flour','whole-wheat-flour'])assert.ok(p.html.includes(`href="/products/${s}/`),p.url+s);
  for(const p of [...pages,...allMarketPages(products),...allProductPages(products)])assert.ok(p.html.includes('href="/about/')&&p.html.includes('href="/privacy/'),p.url);
  assert.ok(seo.homepageSeo(home,products).includes('href="/about/"'));
+});
+
+test('each country page states one set of terms from top to bottom, and where the flour is milled',async()=>{
+ const {allMarketPages,SHIPPING,LAND}=await import('../scripts/market-pages.mjs');
+ for(const p of allMarketPages(products).slice(3)){
+  const slug=p.url.split('/')[4],mode=SHIPPING[slug]?.mode,text=p.html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g,'');
+  assert.match(text,/بلد الطحن|Milled in|Pays de mouture|País de moagem/,p.url);
+  if(mode)assert.ok(!/\bFOB\b/.test(text),'served by truck too, so DAP and not FOB: '+p.url);else assert.ok(!/\bDAP\b/.test(text),p.url);
+  if(slug in LAND)assert.match(text.slice(text.indexOf('class="faq"')),/شاحنة كاملة|full truck|camion complet/,'same minimum in the questions: '+p.url);
+  assert.ok(!/then overland or|puis transport terrestre ou/.test(p.html),p.url);
+  const desc=p.html.match(/name="description" content="([^"]*)"/)[1];assert.ok(desc.length<=190,desc.length+' '+p.url);
+ }
+});
+
+test('the Arabic home says what it sells, in its title and below the first screen',()=>{
+ const out=seo.homepageSeo(home,products);
+ assert.match(out.match(/<title>(.*?)<\/title>/)[1],/دقيق القمح.*سبتليون/);
+ assert.ok(out.includes('class="hx-more"')&&out.includes('href="https://www.septlion.com/markets/sudan/"')&&out.includes('href="/privacy/"'));
+});
+
+test('retired demand addresses go straight to the right country',async()=>{
+ const {demandRedirects,demandHtaccess}=await import('../scripts/retire-demand-pages.mjs');
+ const go=path=>demandRedirects().find(([re])=>new RegExp(re).test(path))?.[1];
+ assert.equal(go('wheat-flour-democratic-republic-of-the-congo/'),'https://www.septlion.com/markets/dr-congo/');
+ assert.equal(go('wheat-flour-south-sudan/'),'https://www.septlion.com/markets/south-sudan/');
+ const file=demandHtaccess();assert.ok(file.indexOf('papua-new-guinea')<file.indexOf('?guinea'));
 });

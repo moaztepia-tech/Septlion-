@@ -71,6 +71,8 @@ export function cleanRef(v: unknown): string | null {
   const s = String(v ?? "").trim();
   return /^[A-Za-z0-9_\-]{3,40}$/.test(s) ? s : null;
 }
+// Limits for one day: rows kept for one visitor, and visitor alerts sent to the team.
+export const MAX_ROWS = 300, MAX_VISIT_ALERTS = 40;
 // Which team alert (if any) a visit row should raise.
 // "abroad": the first page of the day for a visitor outside Egypt.
 // "contact": a visitor pressed WhatsApp or email, so the team can check a message arrived.

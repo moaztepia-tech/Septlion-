@@ -4,15 +4,15 @@
   "files": [
     {
       "path": ".htaccess",
-      "sha256": "03e5ddc659ad63260a10d96a8a85c75982fcd5b6a0e230928f91ff0f1cfdbe9f"
+      "sha256": "15ed5bc7637f00ecc3e24c2a57af2964b85dad6852db5bb8ad7ae38e97a774d7"
     },
     {
       "path": "index.html",
-      "sha256": "601f690afb14f38fefc60739593d111a81a79777383651a0454ec2d803a8f223"
+      "sha256": "69349b4bfec32e21d8e2bc648dac1c7d06848c1bae6d8a0d7e23cda4d6ad775f"
     },
     {
       "path": "septlion-bridge.js",
-      "sha256": "02c7e842a0a2a6adb4180eaf929af3d1142d6b6ea826b6c0dcb6b1109a146aa5"
+      "sha256": "017d6e25caa0c3f1a9f198e4562db483da7d9144cd29503a6b12d4a6495219c2"
     },
     {
       "path": "sw.js",

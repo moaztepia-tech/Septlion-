@@ -52,7 +52,7 @@ export const DIAL: readonly [string, string, string, string][] = [
   ['+258', 'MZ', 'موزمبيق', 'mozambique,maputo'],
   ['+260', 'ZM', 'زامبيا', 'zambia,lusaka'],
   ['+263', 'ZW', 'زيمبابوي', 'zimbabwe,harare'],
-  ['+265', 'MW', 'مالاوي', 'malawi,blantyre'],
+  ['+265', 'MW', 'ملاوي', 'malawi,blantyre'],
   ['+261', 'MG', 'مدغشقر', 'madagascar,antananarivo'],
   ['+269', 'KM', 'جزر القمر', 'comoros,comoro'],
   ['+230', 'MU', 'موريشيوس', 'mauritius,port louis'],

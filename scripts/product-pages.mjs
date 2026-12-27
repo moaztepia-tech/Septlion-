@@ -8,7 +8,7 @@ import {existsSync} from 'node:fs';
 import {SITE, esc, englishProduct} from './customer-seo.mjs';
 import {quoteForm} from './quote-form.mjs';
 import {TRADE} from './market-briefs.mjs';
-import {countryName, MARKETS, marketUrl, pageHead, topBar, footer, dock, faqList, stepsList, tradeBlock} from './market-pages.mjs';
+import {countryName, MARKETS, marketUrl, PAGES, pageHead, topBar, footer, dock, faqList, stepsList, tradeBlock} from './market-pages.mjs';
 import {countriesPath, guidesPath, siteMenu} from './site-menu.mjs';
 import {PRODUCT_PAGES, PRODUCT_COPY, GUIDE_COPY, SPECS, LOADS, UI} from './product-copy.mjs';
 
@@ -89,7 +89,7 @@ const faqLd = (lang, faq) => ({'@context': 'https://schema.org', '@type': 'FAQPa
 const block = (id, h, body, sub = '') => `<section class="block wrap" id="${id}" aria-labelledby="${id}H"><div class="head"><div><h2 id="${id}H">${esc(h)}</h2>${sub ? `<p class="sub">${esc(sub)}</p>` : ''}</div></div>${body}</section>`;
 const reads = links => `<div class="reads">${links.map(([href, label]) => `<a href="${href}">${esc(label)}</a>`).join('')}</div>`;
 // Countries whose page exists in this language, then the full list.
-const marketLinks = lang => `<ul class="chips">${MARKETS.filter(m => m.langs.includes(lang)).map(m => `<li><a href="${marketUrl(m, lang)}">${esc(m.names[lang] || m.names.en)}</a></li>`).join('')}<li><a href="${countriesPath(lang)}">${esc(UI[lang].allMarkets)}</a></li></ul>`;
+const marketLinks = lang => `<ul class="chips">${PAGES.filter(m => m.langs.includes(lang)).map(m => `<li><a href="${marketUrl(m, lang)}">${esc(m.names[lang] || m.names.en)}</a></li>`).join('')}<li><a href="${countriesPath(lang)}">${esc(UI[lang].allMarkets)}</a></li></ul>`;
 /** Links every static page carries in its footer. */
 export const footLinks = lang => { const l = LANGS.includes(lang) ? lang : 'en'; return Object.keys(GUIDE_COPY).map(k => [guidePath(k, l), GUIDE_COPY[k][l].short]); };
 

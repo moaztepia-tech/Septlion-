@@ -19,6 +19,10 @@
 .buyer-app :is(.hl-top,.hl-dock,.hl-fab) :focus-visible{outline:2px solid #b5c7e6;outline-offset:2px}
 /* Contact buttons and bottom bar */
 .hl-fab{position:fixed;right:24px;bottom:calc(84px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;z-index:29}
+.hl-fab{transition:opacity .2s,visibility .2s}.hl-fab.off{opacity:0;visibility:hidden}
+/* On the pages of one request there is a next step at the bottom, so the buttons sit after it. */
+.buyer-app:has(.trade-subnav,.auth-card,.profile-card) .hl-fab{position:static;justify-content:center;margin:20px auto 0}
+.offer-document-total strong,.offer-document-sheet td{white-space:nowrap}.offer-document-sheet td:first-child{white-space:normal}.offer-document-total{flex-wrap:wrap}
 .hl-fab a{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;box-shadow:0 8px 20px -6px #000a}
 .hl-fab svg{width:24px;height:24px}
 .hl-fab .wa{background:#25d366;color:#fff}

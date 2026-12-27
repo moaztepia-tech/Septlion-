@@ -19,11 +19,11 @@ test('the reply to a buyer links to the page of their country, or to the request
 });
 
 test('retired demand pages lead to the country page in the same language, and the rest are gone', () => {
-  assert.equal(go(''), '/markets/');
-  assert.equal(go('wheat-flour-qatar/ar/'), '/markets/qatar/');
-  assert.equal(go('all-purpose-flour-doha-qatar-qatar/'), '/markets/qatar/en/');
-  assert.equal(go('wheat-flour-south-sudan/'), '/markets/south-sudan/');
-  assert.equal(go('wheat-flour-niger/'), '/markets/niger/');
+  assert.equal(go(''), 'https://www.septlion.com/markets/');
+  assert.equal(go('wheat-flour-qatar/ar/'), 'https://www.septlion.com/markets/qatar/');
+  assert.equal(go('all-purpose-flour-doha-qatar-qatar/'), 'https://www.septlion.com/markets/qatar/en/');
+  assert.equal(go('wheat-flour-south-sudan/'), 'https://www.septlion.com/markets/south-sudan/');
+  assert.equal(go('wheat-flour-niger/'), 'https://www.septlion.com/markets/niger/');
   for (const p of ['wheat-flour-romania/', 'wheat-flour-canada', 'feed.json', 'wheat-flour-india/ar/']) assert.equal(go(p), undefined, p);
   assert.ok(demandHtaccess().trimEnd().endsWith('RewriteRule ^ - [G,L]'));
 });

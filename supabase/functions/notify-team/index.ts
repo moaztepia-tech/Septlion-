@@ -47,10 +47,13 @@ Deno.serve(async (req: Request) => {
   if (whatsapp.length || (telegramToken && telegramChats.length)) channels.push("whatsapp");
 
   const since = new Date(Date.now() - 2 * 86400000).toISOString();
-  const { data, error } = await db.from("TeamAlert")
+  // Buyer requests first: a busy day of visitors must not hold them back or use up the email allowance.
+  const pending = () => db.from("TeamAlert")
     .select("id,reference,channel,subject,body,attempts")
     .eq("status", "PENDING").gte("createdAt", since).lt("attempts", MAX_ATTEMPTS)
     .order("createdAt", { ascending: true }).limit(20);
+  const [requests, visits] = await Promise.all([pending().not("reference", "like", "visit-%"), pending().like("reference", "visit-%")]);
+  const error = requests.error || visits.error, data = [...(requests.data || []), ...(visits.data || [])].slice(0, 20);
   if (error) return Response.json({ ok: false, error: error.message }, { status: 500 });
 
   const result = { sent: 0, failed: 0, waiting: 0, channels };

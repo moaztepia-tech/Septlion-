@@ -2,41 +2,71 @@
 // goods enter, and which approvals the cargo needs. Only well-established requirements are
 // named; anything that changes often is phrased as "confirm before shipment".
 
+import {french} from './product-copy.mjs';
+
 export const BRIEFS = {
   'saudi-arabia': {ar: [
     'المشترون الرئيسيون: موزعو الجملة، وسلاسل المخابز، وقطاع الضيافة والتموين.',
     'المنتج يحتاج تسجيلاً لدى الهيئة العامة للغذاء والدواء (SFDA)، مع بطاقة بيانات عربية وشهادة حلال.',
     'الدخول عبر ميناء جدة الإسلامي للمنطقة الغربية، والدمام للشرقية والرياض.',
+  ], en: [
+    'Main buyers: wholesale distributors, bakery chains, and hotels and caterers.',
+    'The product needs registration with the Saudi Food and Drug Authority (SFDA), an Arabic label and a halal certificate.',
+    'Entry through Jeddah Islamic Port for the west, and Dammam for the east and Riyadh.',
   ]},
   'united-arab-emirates': {ar: [
     'جبل علي مركز إعادة تصدير للخليج وشرق أفريقيا، فكثير من المشترين يعيدون توزيع الشحنة.',
     'البطاقة بالعربية والإنجليزية، وشهادة حلال، وتسجيل المنتج لدى البلدية قبل البيع.',
     'الطلب الأكبر على دقيق المخابز وعبوات 1 كجم لقنوات التجزئة.',
+  ], en: [
+    'Jebel Ali re-exports to the Gulf and East Africa, so many buyers distribute the cargo again.',
+    'Arabic and English label, halal certificate, and product registration with the municipality before sale.',
+    'Strongest demand is for bakery flour, and for 1 kg packs for shops.',
   ]},
   oman: {ar: [
     'سوق مخابز وتموين يعتمد على الاستيراد، ويُطلب فيه الالتزام بمواصفات الخليج (GSO).',
     'البطاقة العربية وشهادة الحلال وشهادة المنشأ من أساسيات التخليص.',
     'الدخول عبر صحار للشمال ومسقط، والشحن عادة بشرط CFR.',
+  ], en: [
+    'Bakeries and caterers rely on imports, and buyers ask for compliance with Gulf standards (GSO).',
+    'An Arabic label, a halal certificate and a certificate of origin are basic for clearance.',
+    'Entry through Sohar for the north, and Muscat. Shipments usually move on CFR terms.',
   ]},
   qatar: {ar: [
     'استيراد شبه كامل لاحتياجات الدقيق، والمشترون موزعون ومخابز وتموين.',
     'التخليص يتطلب مطابقة مواصفات الخليج، وبطاقة عربية، وشهادة حلال.',
     'الدخول عبر ميناء حمد، وشحنات الحاويات الكاملة هي القاعدة.',
+  ], en: [
+    'Almost all flour is imported; buyers are distributors, bakeries and caterers.',
+    'Clearance needs compliance with Gulf standards, an Arabic label and a halal certificate.',
+    'Entry through Hamad Port, normally in full containers.',
   ]},
   kuwait: {ar: [
     'المشترون موزعو جملة ومخابز وجمعيات تعاونية.',
     'مطابقة مواصفات الخليج، وبطاقة عربية، وشهادة حلال وشهادة منشأ.',
     'الدخول عبر الشويخ، والشحن عادة بشرط CFR أو CIF.',
+  ], en: [
+    'Buyers are wholesale distributors, bakeries and cooperative societies.',
+    'Compliance with Gulf standards, an Arabic label, a halal certificate and a certificate of origin.',
+    'Entry through Shuwaikh, usually on CFR or CIF terms.',
   ]},
   bahrain: {ar: [
     'سوق صغير يعتمد على الاستيراد، والطلب على دقيق المخابز وعبوات التجزئة.',
     'مطابقة مواصفات الخليج وبطاقة عربية وشهادة حلال.',
     'الدخول عبر ميناء خليفة بن سلمان، أو براً من السعودية.',
+  ], en: [
+    'A small market that relies on imports, with demand for bakery flour and retail packs.',
+    'Compliance with Gulf standards, an Arabic label and a halal certificate.',
+    'Entry through Khalifa Bin Salman Port, or by road from Saudi Arabia.',
   ]},
   jordan: {ar: [
     'المشترون مخابز ومصانع حلويات وموزعون، والطلب ثابت على دقيق المخابز.',
     'الإفراج يمر عبر المؤسسة العامة للغذاء والدواء الأردنية، مع شهادة منشأ وشهادة صحية.',
     'الدخول عبر العقبة، ومنها براً إلى عمّان والمحافظات.',
+  ], en: [
+    'Buyers are bakeries, confectionery makers and distributors, with steady demand for bakery flour.',
+    'Release goes through the Jordan Food and Drug Administration, with a certificate of origin and a health certificate.',
+    'Entry through Aqaba, then by road to Amman and the governorates.',
   ]},
   iraq: {ar: [
     'سوق كبير للمخابز والجملة، والطلب على الأكياس 50 كجم.',
@@ -53,11 +83,6 @@ export const BRIEFS = {
     'الشحنة تحتاج مطابقة مواصفات هيئة المواصفات والمقاييس السودانية، مع شهادة منشأ وشهادة صحية.',
     'طريقان: بحراً عبر بورتسودان، أو براً بالشاحنات من مصر عبر أرقين وأشكيت للشمال والخرطوم، وعبر أوسيف للشرق وبورتسودان. أكياس 50 كجم هي الأكثر طلباً.',
   ]},
-  egypt: {ar: [
-    'أكبر سوق للخبز في المنطقة، والمشترون مخابز حرة ومصانع حلويات ومعكرونة وموزعون.',
-    'الإفراج يتم عبر الهيئة القومية لسلامة الغذاء، مع شهادة منشأ وشهادة صحية.',
-    'الدخول عبر الإسكندرية أو دمياط، والشحن عادة بشرط CFR.',
-  ]},
   libya: {ar: [
     'سوق يعتمد على الاستيراد، والطلب من الموزعين والمخابز في الشرق والغرب.',
     'الشحنة تحتاج شهادة منشأ وشهادة صحية، ويُفضّل تفتيش طرف ثالث قبل الشحن.',
@@ -68,7 +93,7 @@ export const BRIEFS = {
     fr: ['Les boulangeries produisent la baguette : la demande porte sur une farine boulangère régulière et de bonne force.', "L'importation est encadrée et ses règles évoluent : nous confirmons les exigences en vigueur avant chaque expédition.", 'Entrée par Alger ou Oran.'],
   },
   morocco: {
-    ar: ['المخابز والمطاعم تعتمد على دقيق المخابز للخبز الفرنسي والمعجنات.', 'الإفراج عبر المكتب الوطني للسلامة الصحية للمنتجات الغذائية (ONSSA)، مع شهادة منشأ.', 'الدخول عبر الدار البيضاء أو طنجة المتوسط.'],
+    ar: ['المخابز والمطاعم تعتمد على دقيق المخابز للخبز الفرنسي والمعجنات.', 'الإفراج عبر المكتب الوطني للسلامة الصحية للمنتجات الغذائية (ONSSA)، مع شهادة منشأ وشهادة صحية.', 'الدخول عبر الدار البيضاء أو طنجة المتوسط.'],
     fr: ['Boulangeries et restauration utilisent une farine boulangère pour le pain et la viennoiserie.', "Le dédouanement passe par l'ONSSA, avec certificat d'origine et certificat sanitaire.", 'Entrée par Casablanca ou Tanger Med.'],
   },
   tunisia: {
@@ -77,7 +102,7 @@ export const BRIEFS = {
   },
   mauritania: {
     ar: ['سوق يعتمد على الاستيراد، والطلب على أكياس 50 و25 كجم.', 'شهادة منشأ وشهادة صحية، ويُفضّل تفتيش طرف ثالث قبل الشحن.', 'الدخول عبر نواكشوط.'],
-    fr: ["Marché importateur : la demande porte sur les sacs de 50 et 25 kg.", "Certificat d'origine et certificat sanitaire ; une inspection tierce avant embarquement est recommandée.", 'Entrée par Nouakchott.'],
+    fr: ["Marché importateur : la demande porte sur les sacs de 50 et 25 kg.", "Certificat d'origine et certificat sanitaire ; une inspection par un organisme tiers avant embarquement est recommandée.", 'Entrée par Nouakchott.'],
   },
   senegal: {fr: [
     "La baguette domine : boulangeries et grossistes recherchent une farine boulangère régulière.",
@@ -161,22 +186,22 @@ export const BRIEF_TITLE = {ar: m => `ما يهم المستورد في ${m}`, f
 // Documents and terms an importer can expect, in every market.
 export const TRADE = {
   ar: {h: 'المستندات وشروط التعامل', items: [
-    ['المستندات', 'فاتورة تجارية، وقائمة تعبئة، وبوليصة شحن، وشهادة منشأ، وشهادة صحية. شهادة الحلال وشهادة التحليل عند الطلب.'],
+    ['المستندات', 'فاتورة تجارية، وقائمة تعبئة، وبوليصة شحن، وشهادة منشأ، وشهادة صحية. وشهادة الحلال وشهادة التحليل عند الطلب.'],
     ['التفتيش', 'تفتيش طرف ثالث قبل الشحن (مثل SGS أو Bureau Veritas) عند الطلب، وتُحدَّد تكلفته في عرض السعر.'],
     ['المواصفات', 'حدّد ما تحتاجه: البروتين، والرطوبة، والرماد، والجلوتين الرطب، ورقم السقوط، والتدعيم. تُثبَّت في العرض والعقد.'],
     ['الدفع', 'اعتماد مستندي بكامل القيمة، أو تحويل بنكي: مقدّم عند التعاقد والباقي قبل الشحن، حسب العقد.'],
   ]},
   fr: {h: 'Documents et conditions', items: [
     ['Documents', "Facture commerciale, liste de colisage, connaissement, certificat d'origine et certificat sanitaire. Certificat halal et certificat d'analyse sur demande."],
-    ['Inspection', 'Inspection tierce avant embarquement (SGS, Bureau Veritas…) sur demande ; le coût est convenu dans la cotation.'],
+    ['Inspection', 'Inspection par un organisme tiers avant embarquement (SGS, Bureau Veritas…) sur demande ; le coût est convenu dans la cotation.'],
     ['Spécifications', 'Indiquez vos exigences : protéines, humidité, cendres, gluten humide, indice de chute, enrichissement. Elles sont fixées dans la cotation et le contrat.'],
-    ['Paiement', 'Crédit documentaire couvrant la valeur totale, ou virement : acompte à la signature et solde avant expédition, selon le contrat.'],
+    ['Paiement', 'Lettre de crédit pour la valeur totale, ou virement : acompte à la signature et solde avant expédition, selon le contrat.'],
   ]},
   en: {h: 'Documents and terms', items: [
     ['Documents', 'Commercial invoice, packing list, bill of lading, certificate of origin and health certificate. Halal certificate and certificate of analysis on request.'],
     ['Inspection', 'Third-party pre-shipment inspection (SGS, Bureau Veritas or similar) on request, with the cost agreed in the quotation.'],
     ['Specification', 'State what you need: protein, moisture, ash, wet gluten, falling number and fortification. These are fixed in the quotation and contract.'],
-    ['Payment', 'Letter of credit for the full value, or bank transfer: a deposit on contract and the balance before shipment, as agreed in the contract.'],
+    ['Payment', 'Letter of credit for the full value, or bank transfer: an advance at contract and the balance before shipment, as the contract states.'],
   ]},
   pt: {h: 'Documentos e condições', items: [
     ['Documentos', 'Fatura comercial, lista de embalagem, conhecimento de embarque, certificado de origem e certificado sanitário. Certificado halal e certificado de análise a pedido.'],
@@ -185,3 +210,14 @@ export const TRADE = {
     ['Pagamento', 'Carta de crédito pelo valor total, ou transferência bancária: sinal na assinatura e saldo antes do embarque, conforme o contrato.'],
   ]},
 };
+for (const b of Object.values(BRIEFS)) if (b.fr) b.fr = french(b.fr);
+TRADE.fr = french(TRADE.fr);
+
+// Gulf buyers need the halal certificate to clear the cargo, so there it is part of the set.
+const HALAL = ['saudi-arabia', 'united-arab-emirates', 'kuwait', 'qatar', 'bahrain', 'oman'];
+const HALAL_DOCS = {
+  ar: 'فاتورة تجارية، وقائمة تعبئة، وبوليصة شحن، وشهادة منشأ، وشهادة صحية، وشهادة حلال. وشهادة التحليل عند الطلب.',
+  en: 'Commercial invoice, packing list, bill of lading, certificate of origin, health certificate and halal certificate. Certificate of analysis on request.',
+};
+/** The documents and terms for one country's page. */
+export const tradeFor = (lang, slug) => TRADE[lang].items.map(([k, v], i) => [k, i === 0 && HALAL.includes(slug) && HALAL_DOCS[lang] || v]);

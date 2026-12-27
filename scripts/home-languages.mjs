@@ -17,6 +17,11 @@ const HOMES = {
 };
 const ARABIC = /[\u0600-\u06FF]/;
 
+/** Below the first screen, in every language: what the page says about the company, products and terms. */
+export const MORE_CSS = `#home>.hx-more{flex:none;margin-top:max(190px,calc(100dvh - 640px));padding-top:24px;border-top:1px solid #b5c7e61f;font-family:Readex,var(--font);color:#c9d4ec;font-size:15px;line-height:1.7}
+#home .hx-more h2{font-size:21px;color:#fff;margin:28px 0 10px;line-height:1.4}#home .hx-more h3{font-size:16px;color:#fff;margin:14px 0 2px}#home .hx-more p{margin:0 0 8px}#home .hx-more ul,#home .hx-more ol{margin:0;padding-inline-start:20px}#home .hx-more a{color:#dbe6f7}
+#home .hx-more .links{display:flex;flex-wrap:wrap;gap:8px 16px;padding:0;list-style:none}
+`;
 const LTR_CSS = `<style>
 /* /en/ and /fr/: the client's right-to-left positions, mirrored */
 [style*="text-align:right"],.cta-btn,.res,.samples button,.identity strong,.cbtn .ct b.ltr{text-align:left!important}
@@ -29,11 +34,7 @@ const LTR_CSS = `<style>
 .fields li{min-width:0}.fields .v{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fields li.wide .v{white-space:pre-line}
 .zspec bdi[dir=rtl]{direction:ltr}.tl.done{display:flex;padding:0 0 18px;text-align:start}
 .latin,.count,.gcount{letter-spacing:.04em}
-/* Below the first screen: what the page says about the company, products and terms */
-#home>.hx-more{flex:none;margin-top:max(190px,calc(100dvh - 640px));padding-top:24px;border-top:1px solid #b5c7e61f;font-family:Readex,var(--font);color:#c9d4ec;font-size:15px;line-height:1.7}
-#home .hx-more h2{font-size:21px;color:#fff;margin:28px 0 10px;line-height:1.4}#home .hx-more h3{font-size:16px;color:#fff;margin:14px 0 2px}#home .hx-more p{margin:0 0 8px}#home .hx-more ul,#home .hx-more ol{margin:0;padding-inline-start:20px}#home .hx-more a{color:#dbe6f7}
-#home .hx-more .links{display:flex;flex-wrap:wrap;gap:8px 16px;padding:0;list-style:none}
-</style>`;
+${MORE_CSS}</style>`;
 
 function replaceOnce(html, from, to, times = 1) {
   const n = html.split(from).length - 1;
