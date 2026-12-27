@@ -11,7 +11,7 @@ async function moduleUrl(name,imports={}) {
 const inputUrl=await moduleUrl('requirement-input');
 const input=await import(inputUrl);
 const supplyUrl=await moduleUrl('supply-plan');
-const draft=await import(await moduleUrl('composer-draft',{'./requirement-input':inputUrl,'./supply-plan':supplyUrl,'./composer-fr':await moduleUrl('composer-fr')}));
+const draftUrl=await moduleUrl('composer-draft',{'./requirement-input':inputUrl,'./supply-plan':supplyUrl,'./composer-fr':await moduleUrl('composer-fr')}),draft=await import(draftUrl);
 const contact=await import(await moduleUrl('buyer-contact'));
 const journey=await import(await moduleUrl('customer-journey'));
 const catalog=await import(await moduleUrl('catalog-preview'));
@@ -138,14 +138,14 @@ test('reorder rejects changing the original unit and preserves its retry key acr
  d.data.quantity='8 FCL';assert.equal(draft.reorderPayload(draft.restoreComposerDraft(JSON.stringify(d))).idempotencyKey,d.id);
 });
 const apiFixtureUrl='data:text/javascript;base64,'+Buffer.from("export function hasSession(){return true} export async function edge(){throw new Error('Fixture server unavailable')}").toString('base64');
-const tradeData=await import(await moduleUrl('trade-data',{'./api':apiFixtureUrl}));
+const tradeData=await import(await moduleUrl('trade-data',{'./api':apiFixtureUrl,'./composer-draft':draftUrl,'./page-language':'data:text/javascript,export const pageLang=()=>globalThis.testPageLang||"ar"'}));
 test('failed server reads stay explicit instead of falling back to another local draft',async()=>{
  await assert.rejects(tradeData.tradeRequests(),/Fixture server unavailable/);
  await assert.rejects(tradeData.tradeRequestDetails('foreign-request'),/Fixture server unavailable/);
 });
 test('tonnage and missing quantity are never displayed as a default container',()=>{
  const base={id:'request-1',product:'Fixture',status:'OPEN',createdAt:'2026-10-07'};
- assert.equal(tradeData.mapRequirement({...base,quantity:40,unit:'MT',containerCount:null}).quantityLabel,'40 MT');
+ assert.equal(tradeData.mapRequirement({...base,quantity:40,unit:'MT',containerCount:null}).quantityLabel,'40 طن');
  assert.equal(tradeData.mapRequirement(base).containers,0);
  assert.doesNotMatch(tradeData.mapRequirement(base).quantityLabel,/1 حاويات/);
 });
@@ -239,7 +239,7 @@ test('Ahmed\'s chat: no loop, «ما أدري» gets help for the destination, t
  assert.equal(d.data.destination,'بورتسودان');assert.deepEqual(d.unknown,[]);assert.deepEqual(draft.missingRequirementFields(d.data),[]);
  assert.match(d.messages.at(-1).text,/^سجّلنا بورتسودان\.\n\nسؤال أخير: السعر شاملًا الشحن والتأمين حتى بورتسودان \(CIF\)، أم عند ميناء التحميل وتتولى أنت الشحن \(FOB\)؟$/);
  assert.equal(draft.chatNext(d),'incoterm');
- assert.match(draft.answerRequirement({...d,asked:{},data:{...d.data,destination:undefined}},'كسلا','ar').messages.at(-1).text,/كسلا مدينة داخلية، فالسعر البحري ينتهي في ميناء بورتسودان[^]*حتى ميناء بورتسودان \(CIF\)/);
+ assert.match(draft.answerRequirement({...d,asked:{},data:{...d.data,destination:undefined}},'كسلا','ar').messages.at(-1).text,/السعر البحري إلى كسلا ينتهي في ميناء بورتسودان[^]*حتى ميناء بورتسودان \(CIF\)/);
  const both=draft.answerRequirement(d,'سعّروا لي الاثنين','ar');
  assert.equal(both.data.incoterm,undefined);assert.deepEqual(both.unknown,['incoterm']);assert.equal(draft.chatNext(both),undefined);
  assert.match(both.messages.at(-1).text,/^سجّلنا طلب سعرين: CIF وFOB\.\n\nاكتمل طلبك/);
@@ -299,4 +299,31 @@ test('flour: type and bag weight asked right after the product, required, with n
  const bad=draft.answerRequirement(d,'انتم بطيئين','ar');assert.equal(bad.data.packing,undefined);
  const kg=draft.answerRequirement(d,'25 كجم','ar');assert.equal(kg.data.packing,'25kg');assert.equal(draft.chatNext(kg),'quantity');
  assert.equal(draft.chatNext({data:{product:'سكر'}}),'quantity');
+});
+
+test('the chat takes the place after «to», not where the goods or the buyer come from',()=>{
+ const to=t=>input.extractRequirement(t).destination;
+ for(const[text,want]of[['5 حاويات دقيق من مصر إلى السودان','السودان'],['دقيق من مصر لجدة','جدة'],['أحتاج دقيق للسودان','السودان'],['انا من السودان وعايز الشحن الى دوالا','دوالا'],['دقيق من مصر',undefined],['انا تاجر من السودان','السودان'],['إلى جنوب السودان','جنوب السودان'],['من جنوب السودان','جنوب السودان'],
+  ['بدل بورتسودان عايزها دوالا','دوالا'],['خليها دبي','دبي'],['farine de Port-Saïd vers Dakar','dakar'],['flour from Egypt to Mombasa','mombasa'],['to Riyadh please','riyadh'],['لليمن','اليمن'],['نيجيرا','نيجيريا']])assert.equal(to(text),want,text);
+ const d={...draft.emptyComposerDraft('x'),data:{product:'Wheat Flour',packing:'50kg',quantity:'5 FCL',destination:'بورتسودان'}};
+ assert.equal(draft.answerRequirement(d,'بدل بورتسودان عايزها دوالا','ar').data.destination,'دوالا');
+});
+test('an unknown quantity never stops the request, and is marked as not decided',()=>{
+ let d={...draft.emptyComposerDraft('x'),data:{product:'Wheat Flour',packing:'50kg',destination:'بورتسودان',incoterm:'CIF'}};
+ d=draft.answerRequirement(d,"I don’t know",'en');assert.ok(!d.unknown?.includes('quantity'));
+ d=draft.answerRequirement({...d,asked:{...d.asked,quantity:3}},"I don’t know",'en');
+ assert.ok(d.unknown.includes('quantity'));assert.deepEqual(draft.missingComposerFields(d),[]);
+ const sent=draft.requirementPayload(d,'en');assert.equal(sent.quantity,'1 FCL');assert.equal(sent.knownFacts.fieldStatus.quantity,'NOT_DECIDED');assert.equal(sent.knownFacts.language,'en');assert.match(sent.knownFacts.notes,/لم يحددها المشتري/);
+});
+test('quantities are read as buyers write them, and inland countries are priced to a port',()=>{
+ for(const[text,want]of[['5 containers',{amount:5,unit:'FCL'}],['5 conteneurs',{amount:5,unit:'FCL'}],['40 tonnes',{amount:40,unit:'MT'}],['40 طنًا',{amount:40,unit:'MT'}],['5',null]])assert.deepEqual(draft.quantityDetails(text),want,text);
+ assert.equal(draft.corridorPort('uganda','en'),'Mombasa');assert.equal(draft.corridorPort('النيجر','ar'),'كوتونو');assert.equal(draft.corridorPort('nigeria','en'),'');assert.equal(draft.corridorPort('كسلا','ar'),'بورتسودان');
+ assert.match(draft.requirementQuestion('incoterm','en',null,0,{destination:'uganda'}),/ends at the port of Mombasa.*separately/s);
+ assert.doesNotMatch(draft.requirementQuestion('packing','fr',null,0,{product:'Wheat Flour',application:'Bakery'}),/type de farine/);
+});
+test('a saved request reads as names in the buyer\'s language, with both prices when both were asked for',()=>{
+ const row={id:'r',product:'Wheat Flour',containerCount:1,incoterm:'CIF',deliveryPort:'dakar',paymentPreference:'OTHER',status:'SUBMITTED',createdAt:'2026-12-27T00:00:00Z',knownFacts:{fieldStatus:{incoterm:'QUOTE_CIF_AND_FOB'}}};
+ const show=lang=>{globalThis.testPageLang=lang;const r=tradeData.mapRequirement(row);return[r.product,r.quantityLabel,r.incoterm,r.destination,r.payment]};
+ assert.deepEqual(show('ar'),['دقيق قمح','حاوية واحدة','CIF + FOB','Dakar','تُناقش في العرض']);
+ assert.deepEqual(show('fr').slice(0,4),['Farine de blé','1 conteneur','CIF + FOB','Dakar']);assert.equal(show('en')[1],'1 container');delete globalThis.testPageLang;
 });

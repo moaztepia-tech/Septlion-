@@ -78,10 +78,10 @@ function reorderQuantityDetails(draft: ComposerDraft, value = draft.data.quantit
 }
 export function quantityDetails(value = ''): {amount: number; unit: string} | null {
   const text = value.replace(/[٠-٩۰-۹]/g, n => String('٠١٢٣٤٥٦٧٨٩'.includes(n) ? '٠١٢٣٤٥٦٧٨٩'.indexOf(n) : '۰۱۲۳۴۵۶۷۸۹'.indexOf(n)));
-  const match = text.trim().match(/^(\d+(?:[.,]\d+)?)\s*(FCL|MT|KG|TONS?|حاوي(?:ة|ات)|طن|كجم|كيلو)$/i);
+  const match = text.trim().match(/^(\d+(?:[.,]\d+)?)\s*(FCL|MT|KG|TONS?|TONNES?|CONTAINERS?|CONTENEURS?|حاوي(?:ة|ه|ات)|طن(?:ا|ًا|اً)?|[أا]طنان|كجم|كيلو)$/i);
   if (!match) return null;
   const amount = Number(match[1].replace(',', '.'));
-  const unit = /FCL|حاوي/i.test(match[2]) ? 'FCL' : /KG|كجم|كيلو/i.test(match[2]) ? 'KG' : 'MT';
+  const unit = /FCL|حاوي|CONT/i.test(match[2]) ? 'FCL' : /KG|كجم|كيلو/i.test(match[2]) ? 'KG' : 'MT';
   if (!Number.isFinite(amount) || amount <= 0 || amount > 1000000000 || (unit === 'FCL' && !Number.isInteger(amount))) return null;
   return {amount, unit};
 }
@@ -99,16 +99,20 @@ export function missingRequirementFields(data: RequirementData): RequirementFiel
 // team quotes both CIF and FOB.
 // Flour is priced by its type and bag weight, so that is asked once, right after the product.
 export const isFlour = (product: string = '') => /دقيق|طحين|خبازو|زولانا|flour|farine/i.test(product);
+// A quantity the buyer leaves open does not stop the request: it is sent for one container, marked
+// as not decided, and the team agrees it with the buyer.
+export const quantityOpen = (draft: Pick<ComposerDraft, 'data' | 'unknown'>) => !quantityDetails(draft.data.quantity) && !!draft.unknown?.includes('quantity');
+const missingFor = (draft: Pick<ComposerDraft, 'data' | 'unknown'>) => missingRequirementFields(draft.data).filter(f => f !== 'quantity' || !quantityOpen(draft));
 const genericFlour = /^\s*(?:دقيق|طحين)(?: قمح| ابيض| أبيض)?\s*$|^\s*(?:wheat )?flour\s*$|^\s*farine(?: de bl[ée])?\s*$/i;
 export function chatNext(draft: Pick<ComposerDraft, 'data' | 'unknown'>): RequirementField | undefined {
-  const core = missingRequirementFields(draft.data).find(field => !draft.unknown?.includes(field));
-  if (core || missingRequirementFields(draft.data).length) return core;
+  const missing = missingFor(draft), core = missing.find(field => !draft.unknown?.includes(field));
+  if (core || missing.length) return core;
   return !draft.data.incoterm && !draft.unknown?.includes('incoterm') ? 'incoterm' : undefined;
 }
 const unknownAnswer = /^(?:و?(?:الله )?(?:ما ادري|مادري|ما بدري|ما اعرف|ماعرف|ما عرف|لا ادري|لا اعرف|مش عارف|معرفش|مش متاكد|مو متاكد|غير متاكد|ما متاكد|لسه ما حددت|لسا ما حددت|ما حددت|بعدين|لاحقا|حسب العرض|على حسب العرض|نحددها لاحقا|نحددها معكم|نحددها معك|نحدده لاحقا|تحدد في العرض|يحدد في العرض|اتركها للعرض|not sure|je ne sais pas|pas sûr|pas sur|plus tard|aucune idée|i dont know|i don't know|dont know|don't know|later|tbd))(?: بعد| الحين| الان| حاليا| encore)?[\s.!،,]*$/i;
 // «ما أدري», «مش متأكد», «بعدين», «حسب العرض»: a real answer that leaves the field open.
 export function isUnknownAnswer(text: string) {
-  return unknownAnswer.test(text.trim().toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[ً-ْ]/g, ''));
+  return unknownAnswer.test(text.trim().toLowerCase().replace(/[’‘`]/g, "'").replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[ً-ْ]/g, ''));
 }
 // «خليها 200 بدل 100» or «خليها 200»: the quantity changes and keeps its unit.
 export function quantityCorrection(text: string, current = ''): string {
@@ -123,7 +127,7 @@ export function quantityCorrection(text: string, current = ''): string {
   return amount + ' ' + q.unit;
 }
 export function missingComposerFields(draft: ComposerDraft): RequirementField[] {
-  if (!draft.reorder) return missingRequirementFields(draft.data);
+  if (!draft.reorder) return missingFor(draft);
   return reorderQuantityDetails(draft) ? [] : ['quantity'];
 }
 export function reorderPayload(draft: ComposerDraft) {
@@ -133,12 +137,37 @@ export function reorderPayload(draft: ComposerDraft) {
 }
 // CIF and FOB are sea terms: an inland Sudanese city is priced to the port of Port Sudan.
 const inlandSudan = /كسلا|القضارف|عطبرة|عطبره|ود مدني|الخرطوم|الأبيض|الابيض|نيالا|kassala|gedaref|atbara|wad madani|khartoum|el obeid|nyala/i;
-export function isInland(destination: string | undefined) {
-  return !!destination && inlandSudan.test(destination);
+// A country without a coast is priced to the port its goods land at (the same routes as the home
+// page's quotation sheet and the country pages); the road from there is a line of its own.
+const landlocked: [RegExp, string, string][] = [
+  [/^(?:أوغندا|اوغندا|كمبالا|uganda|kampala|جنوب السودان|جوبا|south sudan|juba)$/i, 'مومباسا', 'Mombasa'],
+  [/^(?:رواندا|كيغالي|rwanda|kigali|بوروندي|بوجومبورا|burundi|bujumbura|زامبيا|لوساكا|zambia|lusaka)$/i, 'دار السلام', 'Dar es Salaam'],
+  [/^(?:إثيوبيا|اثيوبيا|أديس أبابا|اديس ابابا|ethiopia|addis ababa)$/i, 'جيبوتي', 'Djibouti'],
+  [/^(?:تشاد|نجامينا|انجمينا|chad|n'djamena|ndjamena|أفريقيا الوسطى|بانغي|central african republic|bangui)$/i, 'دوالا', 'Douala'],
+  [/^(?:مالي|باماكو|mali|bamako)$/i, 'داكار', 'Dakar'],
+  [/^(?:بوركينا فاسو|واغادوغو|burkina faso|ouagadougou)$/i, 'أبيدجان', 'Abidjan'],
+  [/^(?:النيجر|نيامي|niger|niamey)$/i, 'كوتونو', 'Cotonou'],
+  [/^(?:زيمبابوي|هراري|zimbabwe|harare)$/i, 'بيرا', 'Beira'],
+  [/^(?:مالاوي|ملاوي|malawi)$/i, 'ناكالا', 'Nacala'],
+  [/^(?:الرياض|riyadh)$/i, 'الدمام', 'Dammam'],
+  [/^(?:نيروبي|nairobi)$/i, 'مومباسا', 'Mombasa'],
+  [/^(?:بغداد|baghdad)$/i, 'أم قصر', 'Umm Qasr'],
+  [/^(?:دمشق|damascus)$/i, 'اللاذقية', 'Latakia'],
+  [/^(?:كينشاسا|kinshasa)$/i, 'ماتادي', 'Matadi'],
+  [/^(?:أكرا|accra)$/i, 'تيما', 'Tema'],
+  [/^(?:بوتسوانا|botswana|ليسوتو|lesotho|إسواتيني|eswatini)$/i, 'ديربان', 'Durban'],
+];
+/** The sea port an inland destination is priced to, or '' when the destination has its own. */
+export function corridorPort(destination: string | undefined, lang: Lang): string {
+  if (!destination) return '';
+  if (inlandSudan.test(destination)) return say(lang, 'بورتسودان', 'Port Sudan');
+  const port = landlocked.find(([re]) => re.test(destination.trim()));
+  return port ? port[lang === 'ar' ? 1 : 2] : '';
 }
 export function seaPort(destination: string | undefined, lang: Lang) {
   if (!destination) return say(lang, 'وجهتك', 'your destination');
-  if (inlandSudan.test(destination)) return say(lang, 'ميناء بورتسودان', 'Port Sudan');
+  const port = corridorPort(destination, lang);
+  if (port) return (lang === 'ar' ? 'ميناء ' : '') + port;
   return displayRequirementValue('destination', destination, lang);
 }
 // Heavy foodstuffs ship in the standard 20-foot container, so its size is not asked or offered.
@@ -158,24 +187,27 @@ export function requirementQuestion(field: RequirementField, lang: Lang, feed: F
   const fr: Record<RequirementField, string> = {product: 'De quel produit avez-vous besoin ?', application: 'À quoi servira la farine : boulangerie ou autre usage ?', quantity: 'Quelle quantité, et dans quelle unité ? Par exemple 5 conteneurs ou 40 tonnes.', packing: feed ? 'Quel emballage préférez-vous : ' + feed.product.packing + ' ? Vous pouvez en indiquer un autre.' : 'Quel emballage préférez-vous ? Si vous hésitez, écrivez : à convenir avec Septlion.', destination: 'Vers quel pays ou quel port devons-nous livrer ?', incoterm: 'Quel Incoterm préférez-vous : CIF, CFR ou FOB ?', payment: 'Quel mode de paiement préférez-vous : L/C, T/T, ou à discuter dans l’offre ?'};
   // The three essentials have three wordings: the first ask, after an unclear answer, the last try.
   const product = data.product ? displayRequirementValue('product', data.product, lang) : '';
+  const port = corridorPort(data.destination, lang), place = displayRequirementValue('destination', data.destination || '', lang);
+  // A buyer who already said «bakery flour» is asked for the bag weight only.
+  const anyFlour = genericFlour.test(data.product || '') && !data.application;
   const wordings: Partial<Record<RequirementField, [string, string, string]>> = lang === 'ar' ? {
     product: ['أي منتج تحتاج؟', 'اكتب اسم المنتج كما تعرفه في السوق، أو صف استخدامه.', 'اختر من منتجاتنا، أو صف ما تحتاجه ونكمل مع الفريق.'],
     quantity: ['ما الكمية التقريبية؟ بالطن أو بعدد الحاويات.', (product ? 'سجّلنا ' + product + '، ويبقى' : 'يبقى') + ' تحديد الكمية: كم طنًا أو كم حاوية؟', 'اختر الأقرب، أو اكتب رقمًا تقريبيًا.'],
     destination: ['إلى أي مدينة أو ميناء يكون التوريد؟', 'اكتب اسم المدينة أو الميناء، مثل بورتسودان أو كسلا أو جدة.', 'يكفي اسم البلد، مثل السودان أو السعودية.'],
-    packing: [feed ? 'كم وزن الشوال الذي تفضّله: ' + feed.product.packing + '؟' : genericFlour.test(data.product || '') ? 'أي نوع دقيق، وكم وزن الشوال؟ مثلًا: دقيق خبز، 50 كجم.' : 'كم وزن الشوال الذي تفضّله؟', 'اكتب وزن الشوال، مثل 50 كجم أو 25 كجم.', 'اختر وزن الشوال من الأزرار.'],
-    incoterm: [(isInland(data.destination) ? displayRequirementValue('destination', data.destination!, lang) + ' مدينة داخلية، فالسعر البحري ينتهي في ميناء بورتسودان، والنقل إليها يوضّحه العرض.\n\n' : '') + 'سؤال أخير: السعر شاملًا الشحن والتأمين حتى ' + seaPort(data.destination, lang) + ' (CIF)، أم عند ميناء التحميل وتتولى أنت الشحن (FOB)؟', 'اختر CIF إن كنا نحن من يشحن، أو FOB إن كان لديك شاحن، أو «سعّروا لي الاثنين».', 'اختر من الأزرار، أو «سعّروا لي الاثنين».'],
+    packing: [feed ? 'كم وزن الشوال الذي تفضّله: ' + feed.product.packing + '؟' : anyFlour ? 'أي نوع دقيق، وكم وزن الشوال؟ مثلًا: دقيق خبز، 50 كجم.' : 'كم وزن الشوال الذي تفضّله؟', 'اكتب وزن الشوال، مثل 50 كجم أو 25 كجم.', 'اختر وزن الشوال من الأزرار.'],
+    incoterm: [(port ? 'السعر البحري إلى ' + place + ' ينتهي في ميناء ' + port + '، والنقل البري من هناك يوضّحه العرض منفصلًا.\n\n' : '') + 'سؤال أخير: السعر شاملًا الشحن والتأمين حتى ' + seaPort(data.destination, lang) + ' (CIF)، أم عند ميناء التحميل وتتولى أنت الشحن (FOB)؟', 'اختر CIF إن كنا نحن من يشحن، أو FOB إن كان لديك شاحن، أو «سعّروا لي الاثنين».', 'اختر من الأزرار، أو «سعّروا لي الاثنين».'],
   } : lang === 'fr' ? {
     product: ['De quel produit avez-vous besoin ?', 'Écrivez le nom du produit tel que vous le connaissez, ou décrivez son usage.', 'Choisissez l’un de nos produits, ou décrivez votre besoin et continuez avec l’équipe.'],
     quantity: ['Quelle quantité, environ ? En conteneurs ou en tonnes.', (product ? 'C’est noté : ' + product + '. Il' : 'Il') + ' reste la quantité : combien de conteneurs ou de tonnes ?', 'Choisissez le plus proche, ou écrivez un chiffre approximatif.'],
     destination: ['Vers quelle ville ou quel port devons-nous livrer ?', 'Écrivez la ville ou le port, par exemple Dakar, Abidjan ou Douala.', 'Le pays suffit, par exemple le Sénégal ou le Cameroun.'],
-    packing: [feed ? 'Quel poids de sac préférez-vous : ' + feed.product.packing + ' ?' : genericFlour.test(data.product || '') ? 'Quel type de farine, et quel poids de sac ? Par exemple : farine boulangère, 50 kg.' : 'Quel poids de sac préférez-vous ?', 'Écrivez le poids du sac, par exemple 50 kg ou 25 kg.', 'Choisissez le poids du sac avec les boutons.'],
-    incoterm: [(isInland(data.destination) ? displayRequirementValue('destination', data.destination!, lang) + ' est à l’intérieur des terres : le prix maritime s’arrête à Port-Soudan, et l’offre précise le transport jusqu’à la ville.\n\n' : '') + 'Dernière question : un prix avec fret et assurance jusqu’à destination, ' + seaPort(data.destination, lang) + ' (CIF), ou au port de chargement, le transport étant à votre charge (FOB) ?', 'Choisissez CIF si nous expédions, FOB si vous avez un transitaire, ou « Chiffrer les deux ».', 'Choisissez un bouton, ou « Chiffrer les deux ».'],
+    packing: [feed ? 'Quel poids de sac préférez-vous : ' + feed.product.packing + ' ?' : anyFlour ? 'Quel type de farine, et quel poids de sac ? Par exemple : farine boulangère, 50 kg.' : 'Quel poids de sac préférez-vous ?', 'Écrivez le poids du sac, par exemple 50 kg ou 25 kg.', 'Choisissez le poids du sac avec les boutons.'],
+    incoterm: [(port ? place + ' : le prix maritime s’arrête au port, ' + port + '. L’offre indiquera le transport terrestre séparément.\n\n' : '') + 'Dernière question : un prix avec fret et assurance jusqu’à destination, ' + seaPort(data.destination, lang) + ' (CIF), ou au port de chargement, le transport étant à votre charge (FOB) ?', 'Choisissez CIF si nous expédions, FOB si vous avez un transitaire, ou « Chiffrer les deux ».', 'Choisissez un bouton, ou « Chiffrer les deux ».'],
   } : {
     product: ['Which product do you need?', 'Write the product name as you know it, or describe what it is for.', 'Pick one of our products, or describe what you need and continue with the team.'],
     quantity: ['Roughly how much do you need? In containers or tons.', (product ? 'Got ' + product + '. Only' : 'Only') + ' the number is left: how many containers or tons?', 'Pick the closest, or type a rough number.'],
     destination: ['Which city or port should we supply to?', 'Write the city or port, for example Mombasa, Dar es Salaam or Jeddah.', 'The country alone is enough, for example Sudan or Saudi Arabia.'],
-    packing: [feed ? 'Which bag weight do you prefer: ' + feed.product.packing + '?' : genericFlour.test(data.product || '') ? 'Which flour type, and what bag weight? For example: bread flour, 50 kg.' : 'Which bag weight do you prefer?', 'Write the bag weight, such as 50 kg or 25 kg.', 'Pick the bag weight from the buttons.'],
-    incoterm: [(isInland(data.destination) ? displayRequirementValue('destination', data.destination!, lang) + ' is inland, so the sea price ends at Port Sudan; the offer covers the transport inland.\n\n' : '') + 'One last question: a price including freight and insurance to ' + seaPort(data.destination, lang) + ' (CIF), or at the loading port with you arranging shipping (FOB)?', 'Choose CIF if we ship, FOB if you have a forwarder, or «Quote both».', 'Pick a button, or «Quote both».'],
+    packing: [feed ? 'Which bag weight do you prefer: ' + feed.product.packing + '?' : anyFlour ? 'Which flour type, and what bag weight? For example: bread flour, 50 kg.' : 'Which bag weight do you prefer?', 'Write the bag weight, such as 50 kg or 25 kg.', 'Pick the bag weight from the buttons.'],
+    incoterm: [(port ? 'For ' + place + ', the sea price ends at the port of ' + port + '. The offer will set out inland transport separately.\n\n' : '') + 'One last question: a price including freight and insurance to ' + seaPort(data.destination, lang) + ' (CIF), or at the loading port with you arranging shipping (FOB)?', 'Choose CIF if we ship, FOB if you have a forwarder, or «Quote both».', 'Pick a button, or «Quote both».'],
   };
   const options = wordings[field];
   if (options) return options[Math.min(Math.max(attempt, 0), 2)];
@@ -185,7 +217,7 @@ export function requirementQuestion(field: RequirementField, lang: Lang, feed: F
 export function askNext(draft: ComposerDraft, lang: Lang): {text: string; asked: ComposerDraft['asked']; lastAsked?: RequirementField; lastQuestion?: string} {
   const field = chatNext(draft);
   if (!field) {
-    const open = missingRequirementFields(draft.data).map(f => displayLabel(f, lang));
+    const open = missingFor(draft).map(f => displayLabel(f, lang));
     const text = lang === 'ar'
       ? open.length ? 'نكمل بما لدينا. راجع الملخص؛ نحتاج ' + open.join(' و') + ' قبل الإرسال، ويمكنك كتابتها في أي وقت.' : 'اكتمل طلبك. راجع الملخص أدناه، ثم أضف بيانات التواصل.'
       : lang === 'fr' ? open.length ? 'Nous continuons avec ce que nous avons. Vérifiez le résumé ; il nous manque avant l’envoi : ' + open.join(', ') + '.' : 'Votre demande est complète. Vérifiez le résumé ci-dessous, puis ajoutez vos coordonnées.'
@@ -287,6 +319,11 @@ export function answerRequirement(draft: ComposerDraft, text: string, lang: Lang
   if (next === 'packing' && !parsed.packing && isUnknownAnswer(answer)) {
     return reply({...draft, data, asked: {...draft.asked, packing: 2}}, say(lang, 'نحتاج وزن الشوال لتسعير الطلب.', 'We need the bag weight to price the request.'));
   }
+  // The first «ما أدري» about the quantity gets help (the closest number is enough); the second
+  // leaves it open, and the request goes for one container until the team agrees it.
+  if (next === 'quantity' && !parsed.quantity && isUnknownAnswer(answer) && (draft.asked?.quantity || 0) < 3) {
+    return reply({...draft, data, asked: {...draft.asked, quantity: 2}}, say(lang, 'لا بأس. ', 'No problem. '));
+  }
   // «ما أدري»: the field is left open; that question is not asked again.
   if (next && !parsed[next] && isUnknownAnswer(answer)) {
     return reply({...draft, data, unknown: [...unknown, next]}, say(lang, 'لا بأس، نتركها الآن. ', 'No problem, we can leave it for now. '));
@@ -303,18 +340,20 @@ export function answerRequirement(draft: ComposerDraft, text: string, lang: Lang
   const salam = ar && /^\s*(?:ال)?سلام عليكم/.test(answer) ? 'وعليكم السلام. ' : '';
   return reply({...draft, data, unknown: unknown.filter(f => !data[f])}, salam + echoLine(draft.data, data, lang));
 }
-export function requirementPayload(draft: ComposerDraft): Record<string, unknown> {
-  if (missingRequirementFields(draft.data).length) throw new Error(isFlour(draft.data.product) ? 'أكمل المنتج ووزن الشوال والكمية والوجهة قبل الإرسال.' : 'أكمل المنتج والكمية والوجهة قبل الإرسال.');
-  const quantity = quantityDetails(draft.data.quantity)!;
+export function requirementPayload(draft: ComposerDraft, lang?: Lang): Record<string, unknown> {
+  if (missingFor(draft).length) throw new Error(isFlour(draft.data.product) ? 'أكمل المنتج ووزن الشوال والكمية والوجهة قبل الإرسال.' : 'أكمل المنتج والكمية والوجهة قبل الإرسال.');
+  const quantity = quantityDetails(draft.data.quantity) || {amount: 1, unit: 'FCL'};
   // The server still needs a trade term and a payment value. What the buyer did not choose is sent
   // as a placeholder and marked «not decided» in the facts and the notes, never as their choice.
   const incoterm = ['CIF', 'CFR', 'FOB'].includes(draft.data.incoterm || '') ? draft.data.incoterm! : '';
   const payment = ['L/C', 'T/T', 'OTHER'].includes(draft.data.payment || '') ? draft.data.payment! : '';
-  const fieldStatus = {incoterm: incoterm ? 'BUYER' : 'QUOTE_CIF_AND_FOB', payment: payment === 'OTHER' ? 'TO_DISCUSS' : payment ? 'BUYER' : 'TEAM_ASSUMES',
+  const fieldStatus = {quantity: quantityOpen(draft) ? 'NOT_DECIDED' : 'BUYER', incoterm: incoterm ? 'BUYER' : 'QUOTE_CIF_AND_FOB', payment: payment === 'OTHER' ? 'TO_DISCUSS' : payment ? 'BUYER' : 'TEAM_ASSUMES',
     packing: draft.data.packing ? 'BUYER' : 'TEAM_ASSUMES', containerSize: draft.containerSize && draft.containerSize !== 'unknown' ? 'BUYER' : standardContainer(draft.data) ? 'PRODUCT_STANDARD' : 'TEAM_ASSUMES',
     application: draft.data.application ? 'BUYER_OR_PRODUCT_NAME' : 'NOT_DECIDED'};
   const assumed = [...(!draft.data.packing ? ['العبوة المعتادة'] : []), ...(!payment ? ['تحويل بنكي'] : []), ...(draft.containerSize !== '20' && draft.containerSize !== '40' && !draft.feed?.containerSize && !standardContainer(draft.data) ? ['حجم الحاوية'] : [])];
-  const openNotes = [...(!incoterm ? ['شرط الشحن: لم يحدده المشتري؛ سعّروا CIF وFOB (قيمة CIF في الطلب مؤقتة لأن النظام يتطلب قيمة).'] : []),
+  const openNotes = [...(lang && lang !== 'ar' ? ['لغة المشتري: ' + (lang === 'fr' ? 'الفرنسية' : 'الإنجليزية') + '.'] : []),
+    ...(quantityOpen(draft) ? ['الكمية: لم يحددها المشتري (حاوية واحدة في الطلب قيمة مؤقتة لأن النظام يتطلب قيمة).'] : []),
+    ...(!incoterm ? ['شرط الشحن: لم يحدده المشتري؛ سعّروا CIF وFOB (قيمة CIF في الطلب مؤقتة لأن النظام يتطلب قيمة).'] : []),
     ...(draft.containerSize === '20' || draft.containerSize === '40' ? ['حجم الحاوية: ' + draft.containerSize + ' قدم.'] : standardContainer(draft.data) ? ['حجم الحاوية: 20 قدم (القياسية لهذا المنتج)' + (approxContainers(draft.data) ? '، نحو ' + approxContainers(draft.data) + ' حاوية بحساب 25 طنًا للحاوية تقريبًا' : '') + '.'] : []),
     ...(assumed.length ? ['يحدده الفريق في العرض (افتراض قابل للتعديل، ليس اختيار المشتري): ' + assumed.join('، ') + '.'] : [])];
   const notes = [draft.notes.trim(), ...openNotes].filter(Boolean).join('\n');
@@ -327,7 +366,7 @@ export function requirementPayload(draft: ComposerDraft): Record<string, unknown
     ...(draft.feed?.catalogProductId?{catalogProductId:draft.feed.catalogProductId,variants:draft.feed.variants?.length===1?[{...draft.feed.variants[0],containers:quantity.amount}]:draft.feed.variants}:{}),
     source: draft.feed ? 'PRODUCT_FEED' : 'AI_COMPOSER',
     sourceContext: draft.feed ? {...draft.feed, reviewedRequirement: draft.data} : {path: 'require'},
-    knownFacts: {...draft.data, ...(draft.feed?.catalogProductId?{catalogProductId:draft.feed.catalogProductId,variants:draft.feed.variants?.length===1?[{...draft.feed.variants[0],containers:quantity.amount}]:draft.feed.variants}:{}), ...(draft.supplyPlan ? {supplyPlan: normalizeSupplyPlan(draft.supplyPlan, quantity)} : {}), fieldStatus, notDecided: draft.unknown || [], ...(draft.containerSize ? {containerSize: draft.containerSize} : {}), notes, conversation: draft.messages.filter(x => x.role === 'user').map(x => x.text)},
+    knownFacts: {...draft.data, ...(draft.feed?.catalogProductId?{catalogProductId:draft.feed.catalogProductId,variants:draft.feed.variants?.length===1?[{...draft.feed.variants[0],containers:quantity.amount}]:draft.feed.variants}:{}), ...(draft.supplyPlan ? {supplyPlan: normalizeSupplyPlan(draft.supplyPlan, quantity)} : {}), fieldStatus, ...(lang ? {language: lang} : {}), notDecided: draft.unknown || [], ...(draft.containerSize ? {containerSize: draft.containerSize} : {}), notes, conversation: draft.messages.filter(x => x.role === 'user').map(x => x.text)},
   };
 }
 export function restoreComposerDraft(raw: string | null, ownerId?: string): ComposerDraft | null {
@@ -356,7 +395,7 @@ const productFr: Record<string,string> = {'Semolina':'Semoule','Sunflower Oil':'
 const placeName = (v: string) => /^uae$/i.test(v) ? 'UAE' : v !== v.toLowerCase() ? v : v.replace(/[\p{L}]+/gu, (w, i) => i && /^(?:es|of|de|du|la|le|d|and|et)$/.test(w) ? w : w[0].toUpperCase() + w.slice(1));
 export function displayRequirementValue(field: RequirementField, value: string, lang: Lang) {
   if (!value) return value;
-  if (lang !== 'ar' && field === 'destination') return lang === 'fr' && PLACES_FR[value.toLowerCase()] || placeName(value);
+  if (field === 'destination') return lang === 'fr' && PLACES_FR[value.toLowerCase()] || placeName(value);
   if (lang !== 'ar' && field === 'packing') return value.replace(/^(\d+(?:[.,]\d+)?)\s*kg$/i, '$1 kg');
   if (lang === 'fr') {
     if (field === 'product') return productFr[value] || value;
@@ -364,6 +403,10 @@ export function displayRequirementValue(field: RequirementField, value: string, 
     const q = field === 'quantity' ? quantityDetails(value) : null;
     if (q) return q.amount.toLocaleString('fr-FR') + (q.unit === 'FCL' ? q.amount === 1 ? ' conteneur' : ' conteneurs' : q.unit === 'KG' ? ' kg' : q.amount === 1 ? ' tonne' : ' tonnes');
     if (field === 'payment') return say(lang, '', value === 'OTHER' ? 'Discuss in the offer' : value);
+  }
+  if (lang === 'en' && field === 'quantity') {
+    const q = quantityDetails(value);
+    return q ? q.amount.toLocaleString('en-US') + (q.unit === 'KG' ? ' kg' : (q.unit === 'FCL' ? ' container' : ' tonne') + (q.amount === 1 ? '' : 's')) : value;
   }
   if (lang !== 'ar') return value;
   if (field === 'product') return productAr[value] || value;

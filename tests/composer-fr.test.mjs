@@ -11,7 +11,7 @@ const frUrl = url(compile(await read('lib/composer-fr.ts')));
 const {FRENCH_KEYS, say} = await import(frUrl);
 const {extractRequirement} = await import(url(compile(await read('lib/requirement-input.ts'))));
 const {siteMenu} = await import(url(compile(await read('lib/site-menu.ts'))));
-const {dialFor} = await import(url(compile(await read('lib/dial-codes.ts'))));
+const {DIAL, dialFor, dialTooShort, joinDial, splitDial} = await import(url(compile(await read('lib/dial-codes.ts'))));
 
 /** Every English text the chat hands to t(arabic, english) or say(lang, arabic, english), read from the code. */
 function englishTexts(source, name) {
@@ -50,4 +50,27 @@ test('the platform shows the same menu as the static pages', () => {
 });
 test('the country code follows the destination or the time zone', () => {
   for (const [place, code] of [['dakar', '+221'], ["cote d'ivoire", '+225'], ['nigeria', '+234'], ['niger', '+227'], ['south sudan', '+211'], ['بورتسودان', '+249'], ['Africa/Dar_es_Salaam', '+255'], ['Somalia', '+252'], ['Mars', '']]) assert.equal(dialFor(place), code, place);
+});
+test('a WhatsApp number keeps its own country code, however it is written', () => {
+  // The field shows only the part after the code, so each key press goes back through joinDial.
+  const type = (code, text) => {
+    let full = code;
+    for (const key of text) {const [c, local] = splitDial(full); full = joinDial(c, local + key);}
+    return full;
+  };
+  for (const [code, text, want] of [
+    ['+249', '912345678', '+249912345678'], ['+249', '0912345678', '+249912345678'],
+    ['+249', '+254712345678', '+254712345678'], ['+249', '00254712345678', '+254712345678'], ['+249', '254712345678', '+254712345678'],
+    ['+249', '249912345678', '+249912345678'], ['+221', '+2250701020304', '+2250701020304'], ['+225', '0701020304', '+2250701020304'],
+    ['+249', '+447911123456', '+447911123456'], ['+249', '+27821234567', '+27821234567'], ['', '256772123456', '+256772123456'], ['+1', '4155550100', '+14155550100'],
+  ]) {
+    assert.equal(type(code, text), want, text + ' typed after ' + code);
+    assert.equal(joinDial(code, text), want, text + ' pasted after ' + code);
+    assert.equal(dialTooShort(want), false, want);
+  }
+  assert.equal(joinDial('+254', '712345678'), '+254712345678', 'another country picked in the list');
+  assert.ok(dialTooShort('+2499123') && dialTooShort('+254'));
+  // Codes never start with one another, so the first match while typing is the right country.
+  const codes = DIAL.map(([c]) => c);
+  assert.deepEqual(codes.filter(c => codes.some(o => o !== c && o.startsWith(c))), []);
 });

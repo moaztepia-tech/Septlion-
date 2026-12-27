@@ -357,6 +357,7 @@ export const PAGE_WORDS: readonly (readonly [string, string, string])[] = [
   ['مرجع طلب العرض', 'Quotation reference', 'Référence de la cotation'],
   ['تاريخ التسجيل', 'Recorded on', 'Enregistrée le'],
   ['طريقة الدفع', 'Payment method', 'Mode de paiement'],
+  ['تعذر الاتصال. تحقق من الإنترنت وحاول مرة أخرى.', 'No connection. Check your internet and try again.', 'Connexion impossible. Vérifiez votre accès à internet et réessayez.'],
   ['تُناقش في العرض', 'Discussed in the offer', 'À discuter dans l’offre'],
   ['تعذر فتح إعادة الطلب.', 'The reorder could not be opened.', 'La nouvelle commande n’a pas pu être ouverte.'],
   ['ابدأ الطلب التالي من التكوين المعتمد', 'Start your next order from the approved one', 'Repartez de la commande approuvée'],

@@ -88,6 +88,34 @@ test('phone numbers are split into country and local number', () => {
   assert.deepEqual(B.splitPhone('', 'SA'), { iso: 'SA', national: '' });
 });
 
+test('every country the quote sheet serves has its code, and other numbers stay whole', () => {
+  const page = require('node:fs').readFileSync(__dirname + '/public/index.html', 'utf8');
+  const served = [...new Set([...page.match(/const DEST=\[(.*?)\]\];/s)[1].matchAll(/\['[^']*','([^']*)'/g)].map(m => m[1]))];
+  assert.ok(served.length > 60);
+  assert.deepEqual(served.filter(c => !B.isoOf(c)), []);
+  const codes = B.COUNTRIES.map(c => c[1]).filter(Boolean);
+  assert.deepEqual(codes.filter(c => codes.some(o => o !== c && o.startsWith(c))), [], 'no code starts another');
+  assert.deepEqual(B.splitPhone('+256 772 123 456', 'SD'), { iso: 'UG', national: '772123456' });
+  assert.deepEqual(B.splitPhone('254712345678', 'SD'), { iso: 'KE', national: '712345678' });
+  assert.deepEqual(B.splitPhone('0701020304', 'CI'), { iso: 'CI', national: '0701020304' });
+  assert.equal(B.joinPhone('CI', '0701020304'), '+225 070 102 0304');
+  assert.deepEqual(B.splitPhone('+49 151 23456789', 'SD'), { iso: 'ZZ', national: '4915123456789' });
+  assert.equal(B.joinPhone('ZZ', '4915123456789'), '+4915123456789');
+  assert.equal(B.checkPhone('ZZ', '4915123456789'), '');
+});
+
+test('a land request keeps its trucks and its land term', () => {
+  const x = { id: 'RFQ-9', kind: 'sku', title: 'دقيق', dest: 'الكويت', qty: 2, mode: 'land', incoterm: 'FCA' }, who = { ...contact, whatsapp: '+965 5512 3456' };
+  const kw = B.buildIntake(x, who, { lang: 'en' });
+  assert.equal(kw.quantity, '2 trucks'); assert.equal(kw.incoterm, 'FCA');
+  assert.match(kw.notes, /2 شاحنة \(حمولة الشاحنة يحددها الفريق\) · FCA/); assert.match(kw.notes, /لغة المشتري: الإنجليزية/);
+  const sd = B.buildIntake({ ...x, dest: 'السودان', incoterm: 'DAP' }, who, {});
+  assert.match(sd.notes, /نحو 125 طن\) · DAP/); assert.doesNotMatch(sd.notes, /لغة/);
+  const signed = B.buildInput({ ...x, note: 'عاجل' }, who, {}, null);
+  assert.deepEqual(signed.knownFacts.shipping, { mode: 'land', trucks: 2, term: 'FCA', tonsConfirmed: false });
+  assert.match(signed.knownFacts.note, /FCA · عاجل/);
+});
+
 test('phone numbers are grouped, checked and joined', () => {
   assert.equal(B.formatNational('912345678'), '912 345 678');
   assert.equal(B.formatNational('55123456'), '5512 3456');
@@ -138,9 +166,9 @@ test('quality facts come first on the card', () => {
     specifications: { packing: 'شوال منسوج 50 كجم', protein: '12%', moisture: 'حتى 14%', origin: 'مصر', certificates: 'حلال · FSSC 22000 · ISO 22000', payment: 'كاملاً قبل الشحن بتحويل مقدم أو اعتماد مستندي', gluten: '26 – 28%', ash: '0.60 – 0.65%', extraction: '72%', container: '20 قدماً', delivery: 'FOB مصر أو CIF ميناؤك' } }] }]);
   const fs = d.products[0].fields;
   assert.deepEqual(fs.slice(0, 7).map(f => f.v),
-    ['بروتين 12%', 'منشأ مصر', 'حلال · FSSC', 'شوال 50 كجم', 'FOB أو CIF', 'الدفع قبل الشحن', 'أقل طلب: حاوية 20 قدماً']);
+    ['بروتين 12%', 'منشأ مصر', 'حلال · FSSC', 'شوال 50 كجم', 'FOB أو CIF', 'LC أو تحويل', 'أقل طلب: حاوية 20 قدماً']);
   assert.equal(fs[4].zv, 'FOB مصر أو CIF ميناؤك');
-  assert.equal(fs[5].zv, 'كاملاً قبل الشحن بتحويل مقدم أو اعتماد مستندي');
+  assert.equal(fs[5].zv, 'اعتماد مستندي بكامل القيمة، أو تحويل بنكي: مقدّم عند التعاقد والباقي قبل الشحن، حسب العقد', 'the approved payment terms replace the older catalog wording');
   assert.equal(fs[6].wide, true);
   // In the enlarged view the packing and size are listed apart, and the short unit is hidden.
   assert.equal(fs[3].zoom, false);

@@ -1499,7 +1499,7 @@ function tierUpdate(){
   let i=LEVELS.findIndex(l=>n>=l[2]&&(l[3]===null||n<=l[3])); if(i<0)i=6; const l=LEVELS[i];
   const land=S.mode==='land',uw=land?'شاحنة':'حاوية';
   $('#tier').innerHTML=`<span class="lvname">${l[0]} · ${l[1]}</span><span class="lvrange">${l[3]===null?l[2]+' '+uw+' فأكثر':l[2]+'–'+l[3]+' '+uw}</span>`;
-  const tpc=S.mode==='land'?TRUCK_T:Number(qty.dataset.tpc)||0;$('#qtyT').textContent=tpc?`${+(n*tpc).toFixed(1)} طن`:'';
+  const tpc=S.mode==='land'?truckT(dest.value):Number(qty.dataset.tpc)||0;$('#qtyT').textContent=tpc?`${+(n*tpc).toFixed(1)} طن`:'';
   $$('#levels button').forEach((b,j)=>{b.setAttribute('aria-pressed',String(j===i));b.classList.toggle('done',j<i);b.classList.toggle('cur',j===i)});
   const nx=LEVELS[i+1];$('#lvNext').innerHTML=nx?`<button type="button" data-lv="${i+1}">أضف ${lvU(nx[2]-n,land)} لتصل إلى <b>${nx[0]} · ${nx[1]}</b></button>`:'<span>أعلى مستوى طلب</span>';
   rfqSum();
@@ -1521,7 +1521,8 @@ function dOptions(raw){
   const src=dOptions0(raw),out=[],li=src.findIndex(o=>o.h==='آخر وجهة استخدمتها');
   if(li>=0)out.push(src[li],src[li+1]);
   const opts=src.filter((o,i)=>!o.h&&!o.free&&!(li>=0&&i===li+1));
-  const q=norm(raw),rank=c=>{const n=norm(c);return (n===q?0:n.startsWith(q)?1:2)*100+n.length};
+  const q=norm(raw),// «Abidjan» is Ivory Coast's own port first, then the countries reached through it.
+    own=c=>DEST.some(d=>d[1]===c&&!d[0].includes('عبر')&&norm(d[0]+' '+d[2]).includes(q)),rank=c=>{const n=norm(c);return (n===q?0:n.startsWith(q)?1:own(c)?2:3)*100+n.length};
   [...new Set(opts.map(o=>o.c))].sort((x,y)=>q?rank(x)-rank(y):0).forEach(c=>{
     const ports=DEST.filter(d=>d[1]===c),has=o=>Object.prototype.hasOwnProperty.call(o,c);
     if(!ports.length){out.push(...opts.filter(o=>o.c===c));return}
@@ -1552,7 +1553,7 @@ function dRender(){
   dOpts.forEach(o=>{
     if(o.h){h+=`<div class="dh" role="presentation">${o.h}</div>`;return}
     const id='dopt'+idx,sel=idx===dAct;
-    h+=o.free?`<button type="button" class="dopt free" id="${id}" role="option" aria-selected="${sel}" data-i="${idx}">استخدام «${esc(o.c)}» كوجهة</button>`
+    h+=o.free?`<button type="button" data-track="destination-free" class="dopt free" id="${id}" role="option" aria-selected="${sel}" data-i="${idx}">استخدام «${esc(o.c)}» كوجهة</button>`
       :`<button type="button" class="dopt" id="${id}" role="option" aria-selected="${sel}" data-i="${idx}">${o.p?`<span>${dHl(o.p,q)}</span>${o.g?'':`<small>${flagC(o.c)} ${dHl(o.c,q)}</small>`}`:o.b?`<span>${flagC(o.c)} ${esc(o.c)}</span>${dTag(o.c)?`<small>${dTag(o.c)}</small>`:''}`:o.g?'<span>أي ميناء — نقترح لك الأنسب</span>':`<span>${dHl(o.c,q)}</span><small>كل الموانئ</small>`}</button>`;
     o.idx=idx;idx++;
   });
@@ -1574,6 +1575,8 @@ function dSync(){dBox.classList.toggle('ok',!!dest.value);dClr.hidden=!dest.valu
 Object.assign(FLAG_ISO,{'الكويت':'KW','قطر':'QA','البحرين':'BH','عُمان':'OM','الأردن':'JO','العراق':'IQ','سوريا':'SY','لبنان':'LB','فلسطين':'PS','تركيا':'TR','ليبيا':'LY','تونس':'TN','الجزائر':'DZ','المغرب':'MA','موريتانيا':'MR','إريتريا':'ER','الصومال':'SO','إثيوبيا':'ET','جنوب السودان':'SS','أوغندا':'UG','رواندا':'RW','بوروندي':'BI','جزر القمر':'KM','سيشل':'SC','مدغشقر':'MG','موريشيوس':'MU','السنغال':'SN','غامبيا':'GM','غينيا بيساو':'GW','غينيا':'GN','سيراليون':'SL','ليبيريا':'LR','ساحل العاج':'CI','توغو':'TG','بنين':'BJ','الرأس الأخضر':'CV','مالي':'ML','بوركينا فاسو':'BF','النيجر':'NE','الكاميرون':'CM','أفريقيا الوسطى':'CF','الغابون':'GA','غينيا الاستوائية':'GQ','الكونغو':'CG','الكونغو الديمقراطية':'CD','ساو تومي وبرينسيب':'ST','أنغولا':'AO','جنوب أفريقيا':'ZA','ناميبيا':'NA','موزمبيق':'MZ','زامبيا':'ZM','زيمبابوي':'ZW','ملاوي':'MW','بوتسوانا':'BW','ليسوتو':'LS','إسواتيني':'SZ'});
 // Countries a mill in Egypt reaches by truck, with the route used (same routes as the market pages).
 const LAND={'السودان':'أرقين أو أشكيت أو أوسيف','ليبيا':'منفذ السلوم','تونس':'ليبيا ومعبر رأس جدير','الأردن':'عبّارة الشاحنات نويبع–العقبة','السعودية':'عبّارة الشاحنات سفاجا–ضبا','الكويت':'السعودية ومنفذ النويصيب','قطر':'السعودية ومنفذ سلوى–أبو سمرة','البحرين':'السعودية وجسر الملك فهد','الإمارات':'السعودية ومنفذ البطحاء–الغويفات','عُمان':'السعودية أو الإمارات','العراق':'الأردن ومنفذ الكرامة–طريبيل','سوريا':'الأردن ومنفذ جابر–نصيب','لبنان':'الأردن وسوريا','اليمن':'السعودية ومنفذ الوديعة'},TRUCK_T=62.5;
+// The truck load is known for Sudan and Libya (founder); elsewhere the road limit differs, so no tonnage is shown.
+const truckT=c=>['السودان','ليبيا'].includes((c||'').trim())?TRUCK_T:0;
 // Suggest the buyer's own country, guessed on the phone with no outside service: first from the
 // phone's time zone (set by the network, so it follows where the phone is), then from the region
 // of the phone's language (ar-SD). Egypt's language code is a common default, so it is not used.
@@ -1610,7 +1613,7 @@ function landUpdate(){
   const tr=!via&&Object.prototype.hasOwnProperty.call(TRANSIT,c);
   $('#modeRow').hidden=!via&&!tr;$('#modeL').hidden=$('#modeRow .seg').hidden=!via;
   if(!via&&S.mode!=='sea')setSeg('mode','sea');
-  $('#landNote').textContent=via?'براً عبر '+via+' · الشاحنة ≈ '+TRUCK_T+' طن':Object.prototype.hasOwnProperty.call(TRANSIT,c)?'الشحن '+TRANSIT[c]+'.':'';
+  $('#landNote').textContent=via?'براً عبر '+via+(truckT(c)?' · الشاحنة ≈ '+TRUCK_T+' طن':''):Object.prototype.hasOwnProperty.call(TRANSIT,c)?'الشحن '+TRANSIT[c]+'.':'';
 }
 function modeApply(){
   const land=S.mode==='land';
@@ -1618,7 +1621,7 @@ function modeApply(){
   if(land&&!['DAP','FCA'].includes(S.incoterm))setSeg('incoterm','DAP');
   if(!land&&['DAP','FCA'].includes(S.incoterm))setSeg('incoterm','CIF');
   $('#qtyU').textContent=land?'شاحنة':'حاوية';qty.setAttribute('aria-label',land?'عدد الشاحنات':'عدد الحاويات');
-  $('#qtyHint').textContent=land?'الشاحنة ≈ '+TRUCK_T+' طن':'';
+  $('#qtyHint').textContent=land&&truckT(dest.value)?'الشاحنة ≈ '+TRUCK_T+' طن':'';
   tierUpdate();
 }
 function setDest(c,p,keepText){
@@ -1657,7 +1660,7 @@ function openRfq(id,trigger){
   open($('#rfq'),trigger);
 }
 const TERMS={DAP:'<b>DAP</b> — نسلّم بالشاحنات عند المنفذ الحدودي، والتخليص على المشتري.',FCA:'<b>FCA</b> — تستلم البضاعة محمّلة على شاحنتك من المطحن في مصر.',CIF:'<b>CIF</b> — السعر يشمل الشحن والتأمين حتى ميناء الوصول.',FOB:'<b>FOB</b> — التسليم على ظهر السفينة في ميناء الشحن، والشحن على المشتري.'};
-const PAYS={LC:'<b>LC</b> — اعتماد مستندي يغطي القيمة كاملة قبل الشحن.',TT:'<b>TT</b> — تحويل بنكي للقيمة كاملة قبل الشحن.'};
+const PAYS={LC:'<b>LC</b> — اعتماد مستندي بكامل القيمة.',TT:'<b>TT</b> — تحويل بنكي: مقدّم عند التعاقد والباقي قبل الشحن، حسب العقد.'};
 function rfqSum(){
   const n=Math.max(1,parseInt(qty.value,10)||1);
   $('#termSum').textContent=`${S.incoterm||''} · ${(S.payment||'').split(' ')[0]}`;
@@ -1668,7 +1671,7 @@ function setSeg(key,v){S[key]=v;$$(`.seg[data-key="${key}"] button`).forEach(b=>
 const CONTACT={wa:'249123667159',mail:'info@septlion.com',tel:'+249 12 366 7159'};
 function reqText(x){
   const L=['طلب عرض سعر — سبتليون',`رقم الطلب: ${x.id}`];
-  if(x.kind==='sku'){L.push(`الصنف: ${x.title}`);if(x.description)L.push(`الوصف: ${x.description}`);L.push(`الكمية: ${x.qty} ${x.mode==='land'?'شاحنة (≈ 62.5 طن للشاحنة)':'حاوية'}`,`الشحن: ${x.mode==='land'?'بري':'بحري'}`,`الوجهة: ${x.dest}${x.port?' — '+x.port:''}`,`التسليم: ${x.incoterm}`,`الدفع: ${x.payment}`);if(x.company)L.push(`الشركة: ${x.company}`);if(x.note)L.push(`ملاحظات: ${x.note}`)}
+  if(x.kind==='sku'){L.push(`الصنف: ${x.title}`);if(x.description)L.push(`الوصف: ${x.description}`);L.push(`الكمية: ${x.qty} ${x.mode==='land'?'شاحنة'+(truckT(x.dest)?' (≈ '+TRUCK_T+' طن للشاحنة)':''):'حاوية'}`,`الشحن: ${x.mode==='land'?'بري':'بحري'}`,`الوجهة: ${x.dest}${x.port?' — '+x.port:''}`,`التسليم: ${x.incoterm}`,`الدفع: ${x.payment}`);if(x.company)L.push(`الشركة: ${x.company}`);if(x.note)L.push(`ملاحظات: ${x.note}`)}
   else{L.push(`الاحتياج: ${x.description}`);if(x.quantity)L.push(`الكمية: ${x.quantity}`);if(x.destination)L.push(`الوجهة: ${x.destination}`);if(x.terms)L.push(`شروط أخرى: ${x.terms}`);if(x.phone)L.push(`واتساب العميل: ${x.phone}`)}
   return L.join('\n');
 }

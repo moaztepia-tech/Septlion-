@@ -16,8 +16,14 @@
   const SUPABASE_KEY = 'sb_publishable_u6QtC_XIPHKn08EuWosI4g_DL8DdgbD';
   const SESSION_KEY = 'septlion_session';
   const INCOTERMS = ['CIF', 'CFR', 'FOB'];
-  // Land terms the quote sheet offers; a truck carries about 25 t of bagged flour.
-  const LAND_TERMS = ['DAP', 'FCA'], TRUCK_TONS = 62.5;
+  // Land terms the quote sheet offers. A truck carries 62.5 t to Sudan and Libya (founder);
+  // elsewhere the legal load differs, so the request counts trucks and the team confirms the tons.
+  const LAND_TERMS = ['DAP', 'FCA'], TRUCK_TONS = 62.5, TRUCK_LOAD_KNOWN = ['السودان', 'ليبيا'];
+  const landTerm = x => LAND_TERMS.includes(x.incoterm) ? x.incoterm : 'DAP';
+  const landNote = (x, n) => 'الشحن: بري · ' + n + ' شاحنة' + (TRUCK_LOAD_KNOWN.includes(clean(x.dest)) ? ' (نحو ' + n * TRUCK_TONS + ' طن)' : ' (حمولة الشاحنة يحددها الفريق)') + ' · ' + landTerm(x);
+
+  // How buyers pay, as the founder approved it (26 Dec 2026); the catalog's older wording is shown as this.
+  const PAYMENT_TEXT = 'اعتماد مستندي بكامل القيمة، أو تحويل بنكي: مقدّم عند التعاقد والباقي قبل الشحن، حسب العقد';
 
   const digits = v => String(v == null ? '' : v).replace(/[٠-٩۰-۹]/g, c => {
     const a = '٠١٢٣٤٥٦٧٨٩'.indexOf(c); return String(a < 0 ? '۰۱۲۳۴۵۶۷۸۹'.indexOf(c) : a);
@@ -58,6 +64,10 @@
     return m ? { productId: 'prod-zollana-' + m[1], skuId: 'sku-' + m[1] + '-' + m[2] } : null;
   }
 
+  // The language the buyer reads, so the team answers in it.
+  const LANG_AR = { ar: 'العربية', en: 'الإنجليزية', fr: 'الفرنسية' };
+  const langNote = extra => LANG_AR[extra.lang] ? 'لغة المشتري: ' + LANG_AR[extra.lang] : '';
+
   /** What the request still needs from the customer before it can be sent. */
   function missing(x) {
     if (x.kind === 'sku') return [];
@@ -87,7 +97,7 @@
     if ((buyer.email || !contact.viaPhone) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(buyer.email)) throw new Error('اكتب بريدًا إلكترونيًا صحيحًا.');
     if (!/^[1-9]\d{7,14}$/.test(buyer.whatsapp)) throw new Error('اكتب رقم واتساب صحيحًا مع رمز الدولة.');
     const key = 'web-' + String(x.id || '').replace(/[^A-Za-z0-9-]/g, '') + '-' + (buyer.email ? buyer.email.replace(/[^a-z0-9]/g, '') : 'wa' + buyer.whatsapp).slice(0, 24);
-    const base = { buyer, idempotencyKey: key.slice(0, 100), sourceContext: Object.assign({ channel: 'septlion.com', localId: x.id, buyer }, contact.intakeReference ? { intakeReference: clean(contact.intakeReference, 40) } : {}) };
+    const base = { buyer, idempotencyKey: key.slice(0, 100), sourceContext: Object.assign({ channel: 'septlion.com', localId: x.id, buyer, language: LANG_AR[extra.lang] ? extra.lang : undefined }, contact.intakeReference ? { intakeReference: clean(contact.intakeReference, 40) } : {}) };
     if (x.kind === 'sku') {
       const n = Number(x.qty);
       if (!Number.isSafeInteger(n) || n < 1) throw new Error('حدد عدد الحاويات.');
@@ -102,10 +112,11 @@
         packing: clean(x.description, 300) || null,
         knownFacts: { note: clean(x.note, 1000) || undefined, localProductId: x.productId || undefined },
       }, land ? {
-        // By land: trucks of about 25 t, and the land term (DAP border / FCA mill) kept in the facts.
+        // By land: the platform takes tons and sea terms only, so the number of trucks and the land
+        // term (DAP border / FCA mill) are written in the note and kept in the facts.
         quantity: n * TRUCK_TONS, unit: 'MT', containerCount: null, incoterm: 'FOB',
-        knownFacts: { note: clean(x.note, 1000) || undefined, localProductId: x.productId || undefined,
-          shipping: { mode: 'land', trucks: n, term: LAND_TERMS.includes(x.incoterm) ? x.incoterm : 'DAP' } },
+        knownFacts: { note: [landNote(x, n), clean(x.note, 1000)].filter(Boolean).join(' · '), localProductId: x.productId || undefined,
+          shipping: { mode: 'land', trucks: n, term: landTerm(x), tonsConfirmed: TRUCK_LOAD_KNOWN.includes(clean(x.dest)) } },
       } : {});
       const ref = catalogRef(x.productId);
       const sku = ref && catalog && catalog.find(p => p.id === ref.productId && (p.skus || []).some(s => s.id === ref.skuId));
@@ -150,9 +161,9 @@
       if (!country) throw new Error('حدد وجهة التسليم.');
       return Object.assign(base, {
         product: clean(x.title, 300), country, destinationPort: clean(x.port, 160) || undefined,
-        quantity: x.mode === 'land' ? n * TRUCK_TONS + ' MT' : n + ' FCL', packing: clean(x.description, 120) || undefined,
-        incoterm: x.mode === 'land' ? 'FOB' : INCOTERMS.includes(x.incoterm) ? x.incoterm : 'CIF',
-        notes: [x.mode === 'land' && 'الشحن: بري · ' + n + ' شاحنة · ' + (LAND_TERMS.includes(x.incoterm) ? x.incoterm : 'DAP'), pay && 'الدفع: ' + pay, clean(x.note, 1000)].filter(Boolean).join(' · ') || undefined,
+        quantity: x.mode === 'land' ? n + (n === 1 ? ' truck' : ' trucks') : n + ' FCL', packing: clean(x.description, 120) || undefined,
+        incoterm: x.mode === 'land' ? landTerm(x) : INCOTERMS.includes(x.incoterm) ? x.incoterm : 'CIF',
+        notes: [x.mode === 'land' && landNote(x, n), pay && 'الدفع: ' + pay, clean(x.note, 1000), langNote(extra)].filter(Boolean).join(' · ') || undefined,
       });
     }
     const q = parseQuantity(x.quantity) || (extra.amount ? { amount: Number(digits(extra.amount)), unit: extra.unit } : null);
@@ -164,42 +175,70 @@
     return Object.assign(base, {
       product, country, quantity: clean(x.quantity, 120) || (q.amount + ' ' + q.unit),
       incoterm: INCOTERMS.includes(extra.incoterm) ? extra.incoterm : undefined,
-      notes: [pay && 'الدفع: ' + pay, clean(x.terms, 1000)].filter(Boolean).join(' · ') || undefined,
+      notes: [pay && 'الدفع: ' + pay, clean(x.terms, 1000), langNote(extra)].filter(Boolean).join(' · ') || undefined,
     });
   }
 
   /* ------------------------------------------------------------ phone numbers */
-  // [iso, dial code, Arabic name, national length min, max]. Sudan first: most buyers start there.
+  // [iso, dial code, Arabic name, national length min, max]: every country the quote sheet delivers
+  // to, under the same name, then a few where buyers live. Sudan first: most buyers start there.
+  // «بلد آخر» holds any other number whole, with its code.
   const COUNTRIES = [
     ['SD', '249', 'السودان', 9, 9], ['SA', '966', 'السعودية', 9, 9], ['EG', '20', 'مصر', 10, 10],
     ['AE', '971', 'الإمارات', 8, 9], ['QA', '974', 'قطر', 8, 8], ['KW', '965', 'الكويت', 8, 8],
     ['OM', '968', 'عُمان', 8, 8], ['BH', '973', 'البحرين', 8, 8], ['JO', '962', 'الأردن', 8, 9],
-    ['IQ', '964', 'العراق', 10, 10], ['LY', '218', 'ليبيا', 9, 9], ['YE', '967', 'اليمن', 7, 9],
+    ['IQ', '964', 'العراق', 10, 10], ['YE', '967', 'اليمن', 7, 9], ['SY', '963', 'سوريا', 8, 9],
+    ['LB', '961', 'لبنان', 7, 8], ['PS', '970', 'فلسطين', 8, 9], ['TR', '90', 'تركيا', 10, 10],
+    ['LY', '218', 'ليبيا', 9, 9], ['TN', '216', 'تونس', 8, 8], ['DZ', '213', 'الجزائر', 8, 9],
+    ['MA', '212', 'المغرب', 9, 9], ['MR', '222', 'موريتانيا', 8, 8],
     ['TD', '235', 'تشاد', 8, 8], ['SS', '211', 'جنوب السودان', 9, 9], ['ET', '251', 'إثيوبيا', 9, 9],
     ['ER', '291', 'إريتريا', 7, 7], ['DJ', '253', 'جيبوتي', 8, 8], ['SO', '252', 'الصومال', 7, 9],
-    ['KE', '254', 'كينيا', 9, 9], ['NG', '234', 'نيجيريا', 10, 10], ['TR', '90', 'تركيا', 10, 10],
+    ['KE', '254', 'كينيا', 9, 9], ['TZ', '255', 'تنزانيا', 9, 9], ['UG', '256', 'أوغندا', 9, 9],
+    ['RW', '250', 'رواندا', 9, 9], ['BI', '257', 'بوروندي', 8, 8], ['KM', '269', 'جزر القمر', 7, 7],
+    ['SC', '248', 'سيشل', 7, 7], ['MG', '261', 'مدغشقر', 9, 9], ['MU', '230', 'موريشيوس', 7, 8],
+    ['NG', '234', 'نيجيريا', 10, 10], ['GH', '233', 'غانا', 9, 9], ['CI', '225', 'ساحل العاج', 10, 10],
+    ['SN', '221', 'السنغال', 9, 9], ['GN', '224', 'غينيا', 8, 9], ['GW', '245', 'غينيا بيساو', 7, 9],
+    ['GM', '220', 'غامبيا', 7, 7], ['SL', '232', 'سيراليون', 8, 8], ['LR', '231', 'ليبيريا', 7, 9],
+    ['TG', '228', 'توغو', 8, 8], ['BJ', '229', 'بنين', 8, 10], ['ML', '223', 'مالي', 8, 8],
+    ['BF', '226', 'بوركينا فاسو', 8, 8], ['NE', '227', 'النيجر', 8, 8], ['CV', '238', 'الرأس الأخضر', 7, 7],
+    ['CM', '237', 'الكاميرون', 8, 9], ['CF', '236', 'أفريقيا الوسطى', 8, 8], ['GA', '241', 'الغابون', 7, 9],
+    ['GQ', '240', 'غينيا الاستوائية', 9, 9], ['CG', '242', 'الكونغو', 9, 9], ['CD', '243', 'الكونغو الديمقراطية', 9, 9],
+    ['ST', '239', 'ساو تومي وبرينسيب', 7, 7], ['AO', '244', 'أنغولا', 9, 9], ['ZA', '27', 'جنوب أفريقيا', 9, 9],
+    ['NA', '264', 'ناميبيا', 8, 9], ['MZ', '258', 'موزمبيق', 9, 9], ['ZM', '260', 'زامبيا', 9, 9],
+    ['ZW', '263', 'زيمبابوي', 9, 9], ['MW', '265', 'ملاوي', 7, 9], ['BW', '267', 'بوتسوانا', 7, 8],
+    ['LS', '266', 'ليسوتو', 8, 8], ['SZ', '268', 'إسواتيني', 8, 8],
     ['GB', '44', 'بريطانيا', 10, 10], ['US', '1', 'أمريكا وكندا', 10, 10], ['MY', '60', 'ماليزيا', 9, 10],
+    ['FR', '33', 'فرنسا', 9, 9], ['IN', '91', 'الهند', 10, 10], ['CN', '86', 'الصين', 11, 11],
+    ['ZZ', '', 'بلد آخر', 8, 15],
   ];
+  // National numbers that start with 0 also after the country code.
+  const KEEPS_ZERO = ['CI', 'BJ', 'CG'];
+  const local = (iso, d) => KEEPS_ZERO.includes(iso) ? d : d.replace(/^0+/, '');
   const countryOf = iso => COUNTRIES.find(c => c[0] === iso) || COUNTRIES[0];
-  const flagOf = iso => String.fromCodePoint.apply(null, iso.split('').map(ch => 0x1F1E6 + ch.charCodeAt(0) - 65));
+  // Dial codes in the list never start with one another, so the first match is the country.
+  const countryByCode = d => COUNTRIES.find(c => c[1] && d.startsWith(c[1]));
+  /** The dial country of a delivery country («أوغندا»), or '' when it is not in the list. */
+  const isoOf = name => (COUNTRIES.find(c => c[2] === clean(name)) || [''])[0];
+  const flagOf = iso => iso === 'ZZ' ? '🌐' : String.fromCodePoint.apply(null, iso.split('').map(ch => 0x1F1E6 + ch.charCodeAt(0) - 65));
   const onlyDigits = v => digits(v).replace(/\D/g, '');
 
-  /** "+966 50 123 4567" -> {iso:'SA', national:'501234567'}; a number without a code stays in the default country. */
+  /** "+966 50 123 4567" -> {iso:'SA', national:'501234567'}; a number without a code stays in the
+   * default country, and one with a code outside the list stays whole under «بلد آخر». */
   function splitPhone(value, defaultIso) {
     const raw = digits(value).trim();
     let d = onlyDigits(raw);
-    const intl = /^\s*(\+|00)/.test(raw);
-    if (intl && raw.trim().startsWith('00')) d = d.slice(2);
-    if (intl) {
-      const c = COUNTRIES.filter(k => d.startsWith(k[1])).sort((a, b) => b[1].length - a[1].length)[0];
-      if (c) return { iso: c[0], national: d.slice(c[1].length).replace(/^0+/, '') };
+    if (/^(\+|00)/.test(raw)) {
+      if (raw.startsWith('00')) d = d.slice(2);
+      const c = countryByCode(d);
+      if (c) return { iso: c[0], national: local(c[0], d.slice(c[1].length)) };
+      if (d) return { iso: 'ZZ', national: d };
     }
     const def = countryOf(defaultIso);
     // "249912345678" typed without "+": take the code off when what remains fits that country.
-    const c = COUNTRIES.filter(k => d.startsWith(k[1]) && d.length - k[1].length >= k[3] && d.length - k[1].length <= k[4])
-      .sort((a, b) => (b[0] === def[0]) - (a[0] === def[0]) || b[1].length - a[1].length)[0];
-    if (c && d.length > def[4]) return { iso: c[0], national: d.slice(c[1].length) };
-    return { iso: def[0], national: d.replace(/^0+/, '') };
+    const c = COUNTRIES.filter(k => k[1] && d.startsWith(k[1]) && d.length - k[1].length >= k[3] && d.length - k[1].length <= k[4])
+      .sort((a, b) => (b[0] === def[0]) - (a[0] === def[0]))[0];
+    if (c && d.length > def[4] && d[0] !== '0') return { iso: c[0], national: d.slice(c[1].length) };
+    return { iso: def[0], national: local(def[0], d) };
   }
   /** Groups the national digits the way people read them: 912 345 678, 5012 3456, 100 123 4567. */
   function formatNational(national) {
@@ -212,16 +251,17 @@
   }
   /** Empty string when the number is fine, otherwise a short Arabic hint. */
   function checkPhone(iso, national) {
-    const c = countryOf(iso), n = onlyDigits(national).replace(/^0+/, '');
+    const c = countryOf(iso), n = local(c[0], onlyDigits(national));
     if (!n) return 'اكتب رقم واتساب.';
+    if (iso === 'ZZ' && (n.length < c[3] || n.length > c[4])) return 'اكتب الرقم كاملًا مع رمز الدولة.';
     if (n.length < c[3]) return 'الرقم ناقص: ' + (c[3] === c[4] ? c[3] : c[3] + ' إلى ' + c[4]) + ' أرقام بعد +' + c[1] + '.';
     if (n.length > c[4]) return 'الرقم أطول من المعتاد لـ' + c[2] + '. تأكد منه.';
     return '';
   }
   /** "+249 912 345 678" from a country and the digits the customer typed. */
   function joinPhone(iso, national) {
-    const n = onlyDigits(national).replace(/^0+/, '');
-    return n ? '+' + countryOf(iso)[1] + ' ' + formatNational(n) : '';
+    const c = countryOf(iso), n = local(c[0], onlyDigits(national));
+    return !n ? '' : c[1] ? '+' + c[1] + ' ' + formatNational(n) : '+' + n;
   }
 
   /**
@@ -298,9 +338,9 @@
         const seaLand = terms.includes('DAP') && terms.some(x => x !== 'DAP');
         if (val('delivery', 80)) card.push(f('ship', 'التسليم', seaLand ? 'بحر أو بر' : terms.length ? terms.join(' أو ') : val('delivery', 80), 's', 'التسليم', val('delivery', 80)));
         // Full payment before shipping (advance transfer or a letter of credit, as Egypt requires)
-        // shows as "الدفع قبل الشحن"; other short terms show as they are, longer ones when enlarged.
-        const payShort = /قبل الشحن/.test(val('payment', 120)) ? 'قبل الشحن' : val('payment', 120);
-        if (payShort && payShort.length <= 10) card.push(f('cash', 'الدفع', 'الدفع ' + payShort, 's', 'الدفع', val('payment', 120)));
+        // shows as "LC أو تحويل"; other short terms show as they are, longer ones when enlarged.
+        const payFull = /قبل الشحن/.test(val('payment', 120)) ? PAYMENT_TEXT : val('payment', 120), payShort = payFull === PAYMENT_TEXT ? 'LC أو تحويل' : payFull;
+        if (payShort && payShort.length <= 11) card.push(f('cash', 'الدفع', payFull === PAYMENT_TEXT ? payShort : 'الدفع ' + payShort, 's', 'الدفع', payFull));
         if (val('type', 120)) more.push(f('type', 'النوع', val('type', 120), 'q', 'النوع'));
         if (val('gluten')) more.push(f('dot', '', 'جلوتين رطب ' + val('gluten'), 'q', 'الجلوتين الرطب', val('gluten')));
         if (val('ash')) more.push(f('dot', '', 'رماد ' + val('ash'), 'q', 'الرماد', val('ash')));
@@ -311,7 +351,7 @@
         // Shown in the card's minimum-load line already, so listed apart only when enlarged.
         const perItem = val('perContainer', 120) ? f('moq', 'في الحاوية', val('perContainer', 120), 's', 'في الحاوية') : null;
         if (perItem) (wide.length ? wide : more).push(wide.length ? zoomItem(perItem) : perItem);
-        if (val('payment', 120) && !(payShort && payShort.length <= 10)) more.push(f('dot', 'الدفع', val('payment', 120), 's', 'الدفع'));
+        if (val('payment', 120) && !(payShort && payShort.length <= 11)) more.push(f('dot', 'الدفع', payFull, 's', 'الدفع'));
         if (certs && certs !== firstCert) more.push(f('grade', 'الشهادات', certs, 'c', 'الشهادات'));
         if (val('documents', 200)) more.push(f('dot', 'المستندات', val('documents', 200), 'c', 'المستندات'));
         if (val('brand')) more.push(f('brand', 'العلامة', val('brand'), 'c', 'العلامة'));
@@ -333,7 +373,7 @@
     return { version: 'platform', sectors, products };
   }
 
-  const api = { parseQuantity, paymentCode, catalogRef, missing, buildInput, buildIntake, splitPhone, formatNational, checkPhone, joinPhone, COUNTRIES, fromPlatform };
+  const api = { parseQuantity, paymentCode, catalogRef, missing, buildInput, buildIntake, splitPhone, formatNational, checkPhone, joinPhone, isoOf, COUNTRIES, fromPlatform };
   if (typeof document === 'undefined') return api;
 
   /* ------------------------------------------------------------------ browser */
@@ -456,10 +496,10 @@
       const v = mailClean(input.value), at = v.indexOf('@');
       const user = at < 0 ? v : v.slice(0, at), dom = at < 0 ? '' : v.slice(at + 1);
       const list = user && !/\./.test(dom) ? MAIL_DOMAINS.filter(d => d.startsWith(dom) && d !== dom) : [];
-      chips.innerHTML = list.map(d => '<button type="button" data-mail="' + escH(user + '@' + d) + '">@' + escH(d) + '</button>').join('');
+      chips.innerHTML = list.map(d => '<button type="button" data-track="email-domain" data-mail="' + escH(user + '@' + d) + '">@' + escH(d) + '</button>').join('');
       chips.hidden = !list.length;
       const f = mailTypoFix(v);
-      fix.innerHTML = f ? 'هل تقصد <button type="button" data-mail="' + escH(f) + '" dir="ltr">' + escH(f) + '</button>؟' : '';
+      fix.innerHTML = f ? 'هل تقصد <button type="button" data-track="email-fix" data-mail="' + escH(f) + '" dir="ltr">' + escH(f) + '</button>؟' : '';
       fix.hidden = !f;
     }
     function pick(e) { const b = e.target.closest('[data-mail]'); if (!b) return; input.value = b.dataset.mail; sync(); input.focus(); }
@@ -491,16 +531,17 @@
       if (!input.value) g.accounts.id.prompt();
     }).catch(() => { slot.remove(); });
   }
-  function enhancePhone(input) {
+  function enhancePhone(input, destIso) {
     if (!input || input.dataset.sbPhone) return;
     input.dataset.sbPhone = '1'; ensureStyle();
-    const saved = store.get('septlion.bridge.contact', {});
-    const first = splitPhone(input.value || '', saved.countryIso || 'SD');
+    // The buyer's own choice first, then the country the goods go to.
+    const home = () => store.get('septlion.bridge.contact', {}).countryIso || destIso || 'SD';
+    const first = splitPhone(input.value || '', home());
     const id = input.id + 'Num';
     const box = document.createElement('div'); box.className = 'sb-phone';
     box.innerHTML = '<label class="sb-cc" title="رمز الدولة"><span class="sb-flag" aria-hidden="true"></span><span class="sb-code-txt"></span><span class="sb-chev" aria-hidden="true">▾</span>' +
-      '<select aria-label="الدولة">' + COUNTRIES.map(c => '<option value="' + c[0] + '"' + (c[0] === 'SD' ? ' selected' : '') + '>' + flagOf(c[0]) + ' ' + escH(c[2]) + '  +' + c[1] + '</option>').join('') + '</select></label>' +
-      '<span class="sb-numwrap"><input class="input sb-num" id="' + id + '" type="tel" inputmode="numeric" autocomplete="tel-national" dir="ltr" maxlength="18"><span class="sb-phone-ok" aria-hidden="true">✓</span></span>';
+      '<select aria-label="الدولة">' + COUNTRIES.map(c => '<option value="' + c[0] + '"' + (c[0] === first.iso ? ' selected' : '') + '>' + flagOf(c[0]) + ' ' + escH(c[2]) + (c[1] ? '  +' + c[1] : '') + '</option>').join('') + '</select></label>' +
+      '<span class="sb-numwrap"><input class="input sb-num" id="' + id + '" type="tel" inputmode="numeric" autocomplete="tel-national" dir="ltr" maxlength="22"><span class="sb-phone-ok" aria-hidden="true">✓</span></span>';
     const hint = document.createElement('p'); hint.className = 'sb-phone-hint'; hint.setAttribute('aria-live', 'polite');
     input.insertAdjacentElement('afterend', box); box.insertAdjacentElement('afterend', hint);
     input.type = 'hidden';
@@ -514,20 +555,24 @@
       const c = countryOf(sel.value);
       box.querySelector('.sb-flag').textContent = flagOf(c[0]);
       box.querySelector('.sb-code-txt').textContent = '+' + c[1];
-      num.placeholder = formatNational('912345678123'.slice(0, c[3]));
+      num.placeholder = c[1] ? formatNational((KEEPS_ZERO.includes(c[0]) ? '0712345678' : '912345678123').slice(0, c[3])) : '';
       if (fromTyping) {
         // A pasted "+966 …" or "00966 …" picks the country by itself.
         const typed = digits(num.value);
-        if (/^\s*(\+|00)/.test(typed)) {
-          const code = typed.trim().startsWith('00') ? onlyDigits(typed).slice(2) : onlyDigits(typed);
-          const hit = COUNTRIES.find(k => code.startsWith(k[1])); // dial codes in the list are prefix-free
-          if (!hit) { input.value = ''; wrap.classList.remove('ok'); return; } // still typing the code
-          sel.value = hit[0]; num.value = formatNational(code.slice(hit[1].length).replace(/^0+/, '')); return sync(false);
+        const d = onlyDigits(typed), plus = /^\s*(\+|00)/.test(typed);
+        // … and so does one written with its code but without "+": no local number is that long.
+        const whole = plus ? null : splitPhone(typed, c[0]);
+        if (plus || whole.iso !== c[0]) {
+          const code = typed.trim().startsWith('00') ? d.slice(2) : d, hit = countryByCode(code);
+          if (!hit && code.length < 4) { input.value = ''; wrap.classList.remove('ok'); return; } // still typing the code
+          sel.value = hit ? hit[0] : 'ZZ'; num.value = hit ? formatNational(local(hit[0], code.slice(hit[1].length))) : code;
+          return sync(false);
         }
-        const f = formatNational(onlyDigits(typed).replace(/^0+/, ''));
+        // A first 0 waits for the next digit: "00" starts a country code.
+        const f = c[0] === 'ZZ' || d === '0' ? d : formatNational(whole.national);
         if (num.value !== f) {
           // Keep the caret after the same digit it followed before regrouping.
-          const before = onlyDigits(num.value.slice(0, num.selectionStart == null ? num.value.length : num.selectionStart)).length - (onlyDigits(num.value).length - onlyDigits(num.value).replace(/^0+/, '').length);
+          const before = onlyDigits(num.value.slice(0, num.selectionStart == null ? num.value.length : num.selectionStart)).length - (d.length - onlyDigits(f).length);
           num.value = f;
           let pos = 0, seen = 0; while (pos < f.length && seen < Math.max(0, before)) { if (/\d/.test(f[pos])) seen++; pos++; }
           try { num.setSelectionRange(pos, pos); } catch (e) { /* not focusable yet */ }
@@ -539,7 +584,7 @@
       const show = touched && problem && onlyDigits(num.value);
       num.setAttribute('aria-invalid', show ? 'true' : 'false');
       hint.className = 'sb-phone-hint' + (show ? ' bad' : '');
-      hint.innerHTML = escH(show ? problem : (problem ? 'اختر الدولة ثم اكتب رقمك بدون الصفر الأول.' : 'سنتواصل معك عبر واتساب على ')) + (show || problem ? '' : '<bdi dir="ltr">' + escH(joinPhone(c[0], num.value)) + '</bdi>');
+      hint.innerHTML = escH(show ? problem : (problem ? (KEEPS_ZERO.includes(c[0]) ? 'اكتب رقمك كاملًا مع الصفر الأول.' : c[1] ? 'اختر الدولة ثم اكتب رقمك بدون الصفر الأول.' : 'اكتب الرقم كاملًا مع رمز الدولة.') : 'سنتواصل معك عبر واتساب على ')) + (show || problem ? '' : '<bdi dir="ltr">' + escH(joinPhone(c[0], num.value)) + '</bdi>');
       input.dispatchEvent(new Event('input', { bubbles: true }));
     }
     sel.value = first.iso; num.value = formatNational(first.national); sync(false);
@@ -547,7 +592,7 @@
     num.addEventListener('blur', () => { touched = true; sync(false); });
     sel.addEventListener('change', () => { store.set('septlion.bridge.contact', Object.assign(store.get('septlion.bridge.contact', {}), { countryIso: sel.value })); sync(false); num.focus(); });
     const form = input.form;
-    if (form) form.addEventListener('reset', () => setTimeout(() => { sel.value = store.get('septlion.bridge.contact', {}).countryIso || 'SD'; num.value = ''; touched = false; sync(false); }, 0));
+    if (form) form.addEventListener('reset', () => setTimeout(() => { sel.value = home(); num.value = ''; touched = false; sync(false); }, 0));
   }
 
   /* ---------------------------------------------------------------- the sheet */
@@ -592,11 +637,13 @@
     }
     h += '<button class="sb-alt" type="button" data-sb="wa"' + (message ? '' : ' hidden') + '>أو أرسل الطلب عبر واتساب</button>'; // only after a failure
     f.innerHTML = h;
-    enhancePhone(f.querySelector('#sbWa'));
+    enhancePhone(f.querySelector('#sbWa'), isoOf(x.dest));
     enhanceEmail(f.querySelector('#sbEmail'));
   }
   const val = id => { const el = sheet.querySelector('#' + id); return el ? el.value : ''; };
   const radio = name => { const el = sheet.querySelector('input[name="' + name + '"]:checked'); return el ? el.value : ''; };
+  // A failed connection comes from the browser as English technical text ("Failed to fetch").
+  const errorText = err => err && err.message && /[\u0600-\u06FF]/.test(err.message) ? err.message : 'تعذر الاتصال. بياناتك محفوظة، حاول مرة أخرى.';
   function busy(on) { const b = sheet.querySelector('button[type=submit]'); if (b) { b.disabled = on; b.style.opacity = on ? .6 : 1; } }
   function showErr(m) { const e = sheet.querySelector('#sbErr'); if (e) e.textContent = m; const w = sheet.querySelector('[data-sb="wa"]'); if (w && m) w.hidden = false; }
 
@@ -607,7 +654,7 @@
     try {
       if (step === 'contact') {
         const contact = { name: val('sbName'), company: val('sbCompany'), whatsapp: val('sbWa'), email: mailClean(val('sbEmail')) };
-        const extra = { destination: val('sbDest'), amount: val('sbAmount'), unit: val('sbUnit'), incoterm: radio('sbInco'), payment: radio('sbPay') };
+        const extra = { destination: val('sbDest'), amount: val('sbAmount'), unit: val('sbUnit'), incoterm: radio('sbInco'), payment: radio('sbPay'), lang: String(document.documentElement.lang || 'ar').slice(0, 2) };
         const intake = buildIntake(current, contact, extra); // validates before anything is sent
         store.set('septlion.bridge.contact', { countryIso: (store.get('septlion.bridge.contact', {}) || {}).countryIso, name: contact.name, company: contact.company, whatsapp: contact.whatsapp, email: contact.email.trim().toLowerCase(), incoterm: extra.incoterm, payment: extra.payment });
         api._pending = { contact, extra };
@@ -626,7 +673,7 @@
         const s = await verifyCode(api._pending.contact.email.trim().toLowerCase(), code);
         await finish(s);
       }
-    } catch (err) { track('/e/request-error'); showErr(err && err.message ? err.message : 'حدث خطأ. حاول مجددًا.'); }
+    } catch (err) { track('/e/request-error'); showErr(errorText(err)); }
     finally { busy(false); }
   }
 
@@ -681,7 +728,7 @@
       const input = buildInput(follow.x, contact, follow.extra, await fetchCatalog());
       const res = await createRequirement(s, input);
       follow.rfqId = res && res.rfq && res.rfq.id; follow.state = 'ok'; track('/e/follow-linked'); followSave(); followRender();
-    } catch (err) { followRender(err && err.message ? err.message : 'حدث خطأ. حاول مجددًا.'); }
+    } catch (err) { followRender(errorText(err)); }
     finally { if (follow) follow.busy = false; }
   }
 
@@ -771,7 +818,7 @@
           const el = e.target && e.target.closest && e.target.closest('a,button,[role=button],[data-track]');
           if (!el || el.closest('input,textarea,[contenteditable]')) return;
           const t = (el.getAttribute('data-track') || el.getAttribute('aria-label') || el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60);
-          if (t) { clicks++; track('/e/click', { t }); }
+          if (t && !/@.+\./.test(t)) { clicks++; track('/e/click', { t }); }
         } catch (err) { /* never break the page */ }
       }, true);
     } catch (e) { /* never break the page */ }
