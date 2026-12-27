@@ -38,6 +38,7 @@ test('sitemap and llms.txt list every public demand page and no team screens',()
  assert.ok(!/\/(ops|rfq|maritime-rfq|workbench)\//.test(xml));
  assert.ok(!xml.includes('demand-intelligence')&&!seo.llmsTxt(products,demand).includes('demand-intelligence'));
  const txt=seo.llmsTxt(products,demand);
+ assert.ok(txt.includes('Milled in: Egypt')&&txt.includes('Letter of credit for the full value'),'AI assistants read the real terms');
  assert.ok(txt.includes('https://www.septlion.com/demand/wheat-flour-oman/'));
 });
 

@@ -24,6 +24,7 @@ import {allProductPages, PHOTO_DIR} from './product-pages.mjs';
 import {allCompanyPages, notFoundPage} from './company-pages.mjs';
 import {LOADS} from './product-copy.mjs';
 import {homeIn, MORE_CSS} from './home-languages.mjs';
+import {TRADE} from './market-briefs.mjs';
 import {homeMenu, siteMenu} from './site-menu.mjs';
 
 export const SITE = 'https://www.septlion.com';
@@ -242,6 +243,10 @@ export function llmsTxt(products, demand = [], markets = [], goods = []) {
     '1. Send the requirement on the site, on WhatsApp or by email: product, quantity (containers), packing, destination port.',
     '2. Receive one SEPTLION quotation (specification, quantity, destination, Incoterm, payment).',
     '3. After acceptance, follow execution: production, inspection, documents, shipment, delivery.', '',
+    '## Terms',
+    '- Milled in: Egypt. Company: SEPTLION LLC, registered in the United States.',
+    `- Payment: ${TRADE.en.items[3][1]}`, `- Documents: ${TRADE.en.items[0][1]}`, `- Inspection: ${TRADE.en.items[1][1]}`,
+    '- Delivery: by sea under FOB, CFR or CIF. Where trucks are used, delivery is at the border (DAP) unless the quotation says otherwise.', '',
     ...(demand.length ? ['## Demand intelligence', '- SEPTLION collects public tenders, RFQs and B2B buy requests every six hours, clusters them by product and market, and publishes market pages without exposing buyer identities.', ''] : []),
     ...(goods.length ? ['## Product pages, buying guides and company pages', ...goods.map(g => `- ${g.label} (${g.lang}): ${g.url}`), ''] : []),
     ...(markets.length ? ['## Target markets (Africa and the Middle East)', ...markets.filter(m => m.market).map(m => `- ${m.market} (${m.lang}): ${m.url}`), ''] : []),
