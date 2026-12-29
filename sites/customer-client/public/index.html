@@ -866,18 +866,19 @@ a.btn{text-decoration:none}
 .fields li.wide{line-height:1.5!important;padding-block:6px!important}
 .fields li.wide .v{white-space:pre-line!important;font-size:13px}
 .fields li.wide .v::first-line{font-size:14px;font-weight:700;color:#fff}
-.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;border:1px solid rgba(255,255,255,.12);border-radius:11px;overflow:hidden;background:rgba(255,255,255,.035)}
-.facts div{min-width:0;padding:5px 8px;text-align:start}.facts div:not(:nth-child(3n+1)){border-inline-start:1px solid rgba(255,255,255,.1)}.facts div:nth-child(n+4){border-top:1px solid rgba(255,255,255,.1)}
-.facts dt{margin:0;font-size:10.5px;font-weight:500;line-height:1.45;color:#a9bce3}.facts dd{margin:0;font-size:12.5px;font-weight:700;line-height:1.5;color:#fff}.facts dd.lat{font-size:11.5px;white-space:nowrap;letter-spacing:-.02em;word-spacing:-.08em}
 /* The product card in the site's own shape: the home card's peaked outline, and the quotation sheet's cut boxes, colours and type. */
 #discover{--line2:#4a639a;--panel2:#0d2859;--low:polygon(0 0,100% 0,100% calc(100% - 9px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 9px));--hept:polygon(50% 0%,89% 19%,99% 61%,72% 95%,28% 95%,1% 61%,11% 19%)}
 #discover .pc{isolation:isolate;padding:18px 12px 12px;border:0;border-radius:0;box-shadow:none;background:var(--line2);clip-path:polygon(50% 0,100% 12px,100% calc(100% - 12px),calc(100% - 16px) 100%,16px 100%,0 calc(100% - 12px),0 12px);font-family:Readex,var(--font)}
 #discover .pc::before{content:"";position:absolute;inset:1px;z-index:-1;background:linear-gradient(180deg,#0b2250,#071a42);clip-path:inherit}
 #discover .pc-head{padding:0}#discover .pc-title h2{font-weight:600}
 #discover .pc-price{padding:0;border:0;border-radius:0;background:none}#discover .pc-price small{font-size:12px;font-weight:400;color:#9db0d8}#discover .pc-price b{font-size:13.5px;font-weight:600;color:#c9d4ec}
-#discover .facts{position:relative;isolation:isolate;border:0;border-radius:0;background:var(--line2);clip-path:var(--low);padding:1px}
-#discover .facts::before{content:"";position:absolute;inset:1px;z-index:-1;background:var(--panel2);clip-path:inherit}
-#discover .facts div{border-color:#2f4a83}#discover .facts dt{font-weight:400;color:#9db0d8}#discover .facts dd{font-weight:600}
+#discover .fields.w3{position:relative;isolation:isolate;margin:0;padding:1px!important;gap:0;border:0;border-radius:0;background:var(--line2);clip-path:var(--low)}
+#discover .fields.w3::before{content:"";position:absolute;inset:1px;z-index:-1;background:var(--panel2);clip-path:inherit}
+#discover .fields.w3 li:not(.wide){min-width:max-content;padding:5px 6px;gap:4px;font-size:11.5px;font-weight:500;color:#fff;border-color:#2f4a83}#discover .fields.w3 li:not(.wide) .v{white-space:nowrap!important}#discover .fields.w3 .v.lat{font:500 11px Readex,var(--latin);letter-spacing:0;line-height:1.5}
+#discover .fields li.wide{margin:0;padding:5px 8px!important;border-top:1px solid #2f4a83;background:#1c418666}#discover .fields li.wide .v,#discover .fields li.wide .v::first-line{font-size:12px;font-weight:600;color:#fff}
+html:not([lang=ar]) #discover .fields.w3 li:not(.wide){min-width:0}html:not([lang=ar]) #discover .fields.w3 li:not(.wide) .v:not(.lat){white-space:normal!important}
+@media(max-width:410px){#discover .fields.w3 li:not(.wide){padding-inline:5px;gap:3px;font-size:11px}}
+@media(max-width:375px){#discover .fields.w3 li:not(.wide){padding-inline:4px;gap:3px;font-size:10.5px}#discover .fields.w3 .v.lat{font-size:10px}#discover .fields.w3 svg{width:11px;height:11px}#discover .fields li.wide .v,#discover .fields li.wide .v::first-line{font-size:11px}}
 #discover .visual{border:0;border-radius:0;background:#fff;clip-path:var(--low)}#discover .gallery{border-radius:0}
 #discover .gcount,#discover .vdots{border:0;border-radius:0;background:#0d2859cc}#discover .vdots i{border-radius:0}
 #discover .vzoom{width:38px;height:38px;border:0;border-radius:0;background:#0d2859;clip-path:var(--hept)}
@@ -888,7 +889,7 @@ a.btn{text-decoration:none}
 #discover .pc{padding:16px 1px 1px;gap:0}#discover .pc-head{padding:0 12px 9px;gap:7px}#discover .visual{clip-path:none}
 #discover .gslide:has(.gimg){padding:0;background:#fff}#discover .gimg{width:auto;height:100%;aspect-ratio:1;max-width:none;object-fit:contain}
 #discover .pc .btn{margin:9px 12px 11px;width:auto}
-@media(max-height:780px){#discover .pc{padding-top:13px}#discover .pc-head{gap:4px;padding-bottom:7px}#discover .facts div{padding:2px 7px}#discover .facts dt{font-size:10.5px}#discover .facts dd{font-size:12px;line-height:1.4}#discover .pc .btn{margin:7px 10px 10px}}
+@media(max-height:780px){#discover .pc{padding-top:13px}#discover .pc-head{gap:4px;padding-bottom:7px}#discover .fields.w3 li:not(.wide){padding-block:3px}#discover .fields li.wide{padding-block:3px!important}#discover .pc .btn{margin:7px 10px 10px}}
 #home.active .way,#home .way{margin-top:16px!important;padding-top:16px!important}
 #home.active .contact,#home .contact{margin-top:20px!important}
 .tm-head-end{display:flex;align-items:center;gap:8px}
@@ -1329,8 +1330,8 @@ function fieldsOf(p){
   f.push({ic:'brand',l:'العلامة',v:p.brand===NO_BRAND?'علامة غير محددة':p.brand});
   return f;
 }
-// The card keeps the three facts that tell products apart, so the photo gets the room. The enlarged view lists every fact.
-const fieldsHTML=p=>{const a=fieldsOf(p).filter(x=>x.card!==false),w=a.find(x=>x.wide),bare=x=>{const l=x.zl||x.l||'',s=l.replace(/^ال/,'');return x.v.replace(new RegExp('^('+[l,s].filter(Boolean).map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')\\s*:?\\s+'),'')},m=a.filter(x=>!x.wide),pick=[m[0],m.find(x=>x.zl==='التعبئة')||m[1]].filter((x,k,r)=>x&&r.indexOf(x)===k),c=pick.map(x=>[x.zl||x.l||'',bare(x)]);if(w)c.push(['أقل طلب',w.v.replace(/^أقل طلب:\s*/,'').split(/\s*·\s*|\n/)[0]]);else{const x=m.find(x=>!pick.includes(x));if(x)c.push([x.zl||x.l||'',bare(x)])}return `<dl class="facts">${c.map(([l,v])=>`<div><dt>${esc(l)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`};
+// The approved card: six facts with icons, then the minimum order on its own line. Text follows the page's direction, so «LC أو تحويل» reads in order.
+const fieldsHTML=p=>{const a=fieldsOf(p).filter(x=>x.card!==false),w=a.filter(x=>x.wide).slice(0,1),f=a.filter(x=>!x.wide).slice(0,6).concat(w),cols=Math.max(1,Math.ceil((f.length-w.length)/2));return `<ul class="fields${w.length?' w3':''}" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${f.map(x=>`<li${x.wide?' class="wide"':''} title="${esc(x.l||'')}">${ico(x.ic)}<span class="sr-only">${esc(x.l||'')}: </span><span class="v${/^[A-Za-z0-9 .\-\/]+$/.test(x.v)?' lat':''}" >${esc(x.v.replace(/\n/g,' · ').replace(/ \([^)]*\)$/,''))}</span></li>`).join('')}</ul>`};
 function views(p){
   if(p.imgs&&p.imgs.length) return p.imgs.map((u,i)=>({k:'img',h:`<img class="gimg" src="${esc(u)}" alt="${esc(p.name)} — صورة ${i+1}" loading="${i?'lazy':'eager'}" decoding="async" draggable="false">`}));
   return [{k:'front',h:art(p)},{k:'angle',h:art(p)},{k:'detail',h:art(p)}];
