@@ -152,7 +152,7 @@ const HOME_COPY = {
     title: 'Wholesale Wheat Flour Supply to Africa and the Middle East | SEPTLION',
     desc: 'ZOLLANA wheat flour by the container for importers, bakeries and wholesalers in Africa and the Middle East. Send your requirement and receive one clear quotation.',
     h: ['From your requirement to delivery', 'ZOLLANA flour range', 'Questions', 'Where we supply'],
-    lead: 'ZOLLANA wheat flour for importers, mills, bakeries and wholesalers across the Middle East and Africa. Tell us what you need and SEPTLION returns one clear quotation, then coordinates supply, manufacturing and logistics to your port.',
+    lead: 'ZOLLANA wheat flour for importers, bakeries and wholesalers in Africa and the Middle East. Tell us what you need and receive one clear quotation. We then coordinate production, documents and shipping.',
     range: 'Minimum order is one 20 ft container. Prices are given in the quotation for your destination, volume and terms.', moq: 'Minimum order: ', privacy: ['/privacy/en/', 'Privacy'],
     faq: [
       ['What does SEPTLION sell?', 'ZOLLANA wheat flour: all-purpose, bakery and whole wheat flour, in 50 kg, 25 kg and 10 kg sacks and 1 kg packs.'],
@@ -166,7 +166,7 @@ const HOME_COPY = {
     title: 'SEPTLION — Farine de blé en gros pour l’Afrique et le Moyen-Orient',
     desc: 'SEPTLION est une société de négoce B2B enregistrée aux États-Unis. Envoyez votre besoin et recevez une cotation claire pour la farine de blé ZOLLANA, avec approvisionnement et transport coordonnés vers l’Afrique et le Moyen-Orient.',
     h: ['De votre besoin à la livraison', 'La gamme de farines ZOLLANA', 'Questions fréquentes', 'Pays desservis'],
-    lead: 'Farine de blé ZOLLANA pour importateurs, moulins, boulangeries et grossistes en Afrique et au Moyen-Orient. Dites-nous ce qu’il vous faut : SEPTLION vous envoie une cotation claire, puis coordonne l’approvisionnement, la fabrication et le transport jusqu’à votre port.',
+    lead: 'Farine de blé ZOLLANA pour importateurs, boulangeries et grossistes en Afrique et au Moyen-Orient. Dites-nous ce qu’il vous faut : vous recevez une cotation claire, puis nous coordonnons la production, les documents et le transport.',
     range: 'La commande minimale est d’un conteneur de 20 pieds. Le prix est donné dans la cotation selon la destination, le volume et les conditions.', moq: 'Commande minimale : ', privacy: ['/privacy/fr/', 'Confidentialité'],
     faq: [
       ['Que vend SEPTLION ?', 'De la farine de blé ZOLLANA : tout usage, boulangère et complète, en sacs de 50, 25 et 10 kg et en sachets de 1 kg.'],
@@ -236,7 +236,7 @@ export function llmsTxt(products, demand = [], markets = [], goods = []) {
     '## Key pages',
     `- Arabic home and product catalogue: ${SITE}/`, `- English home: ${SITE}/en/`, `- French home: ${SITE}/fr/`,
     ...(demand.length ? [`- Market demand routes: ${SITE}/demand/`, `- Machine-readable demand index: ${SITE}/demand/ai-index.json`] : []),
-    ...(markets.length ? [`- Market pages for Africa and the Middle East: ${SITE}/markets/`] : []), '',
+    ...(markets.length ? [`- Market pages for Africa and the Middle East: ${SITE}/markets/ (Arabic: ${SITE}/markets/ar/, French: ${SITE}/markets/fr/)`] : []), '',
     '## Products (ZOLLANA brand)', ...list,
     '- Prices are not published; each quotation is priced for the destination, volume, Incoterm and payment terms.', '',
     '## How to buy',

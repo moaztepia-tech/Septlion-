@@ -110,6 +110,7 @@ test('a land request keeps its trucks and its land term', () => {
   assert.equal(kw.quantity, '2 trucks'); assert.equal(kw.incoterm, 'FCA');
   assert.match(kw.notes, /2 شاحنة \(حمولة الشاحنة يحددها الفريق\) · FCA/); assert.match(kw.notes, /لغة المشتري: الإنجليزية/);
   const sd = B.buildIntake({ ...x, dest: 'السودان', incoterm: 'DAP' }, who, {});
+  assert.equal(sd.incoterm, 'DAP');
   assert.match(sd.notes, /نحو 125 طن\) · DAP/); assert.doesNotMatch(sd.notes, /لغة/);
   const signed = B.buildInput({ ...x, note: 'عاجل' }, who, {}, null);
   assert.deepEqual(signed.knownFacts.shipping, { mode: 'land', trucks: 2, term: 'FCA', tonsConfirmed: false });
@@ -148,9 +149,9 @@ test('home page cards come from the team panel catalog', () => {
   assert.equal(a.size, '50 كجم');
   assert.equal(a.pack, 'شوال منسوج');
   assert.deepEqual(a.imgs, ['https://www.septlion.com/new-app/uploads/a.webp', 'https://www.septlion.com/new-app/uploads/b.webp']);
-  assert.deepEqual(a.fields.map(f => f.v), ['شوال 50 كجم', 'أقل طلب: حاوية 20 قدماً · 22.5 طن\n450 شوالاً', 'نحو 450 شوالاً', 'شوال منسوج', '50 كجم']);
+  assert.deepEqual(a.fields.map(f => f.v), ['شوال 50 كجم', 'أقل طلب: حاوية 20 قدماً · حتى 22.5 طن\n450 شوالاً', 'نحو 450 شوالاً', 'شوال منسوج', '50 كجم']);
   // On the card: the unit, then the minimum load on its own line; the rest is for the enlarged view.
-  assert.deepEqual(a.fields.filter(f => f.card !== false).map(f => f.v), ['شوال 50 كجم', 'أقل طلب: حاوية 20 قدماً · 22.5 طن\n450 شوالاً']);
+  assert.deepEqual(a.fields.filter(f => f.card !== false).map(f => f.v), ['شوال 50 كجم', 'أقل طلب: حاوية 20 قدماً · حتى 22.5 طن\n450 شوالاً']);
   assert.equal(a.fields[1].wide, true);
   // 450 bags of 50 kg: 22.5 tons per container, for the quote sheet's tonnage.
   assert.equal(a.tpc, 22.5);
@@ -166,7 +167,7 @@ test('quality facts come first on the card', () => {
     specifications: { packing: 'شوال منسوج 50 كجم', protein: '12%', moisture: 'حتى 14%', origin: 'مصر', certificates: 'حلال · FSSC 22000 · ISO 22000', payment: 'كاملاً قبل الشحن بتحويل مقدم أو اعتماد مستندي', gluten: '26 – 28%', ash: '0.60 – 0.65%', extraction: '72%', container: '20 قدماً', delivery: 'FOB مصر أو CIF ميناؤك' } }] }]);
   const fs = d.products[0].fields;
   assert.deepEqual(fs.slice(0, 7).map(f => f.v),
-    ['بروتين 12%', 'منشأ مصر', 'حلال · FSSC', 'شوال 50 كجم', 'FOB أو CIF', 'LC أو تحويل', 'أقل طلب: حاوية 20 قدماً']);
+    ['بروتين 12%', 'منشأ مصر', 'حلال', 'شوال 50 كجم', 'FOB · CIF · CFR', 'LC أو تحويل', 'أقل طلب: حاوية 20 قدماً']);
   assert.equal(fs[4].zv, 'FOB مصر أو CIF ميناؤك');
   assert.equal(fs[5].zv, 'اعتماد مستندي بكامل القيمة، أو تحويل بنكي: مقدّم عند التعاقد والباقي قبل الشحن، حسب العقد', 'the approved payment terms replace the older catalog wording');
   assert.equal(fs[6].wide, true);
@@ -206,5 +207,10 @@ test('tons per container read thousands and the single-pack count', () => {
   const d = B.fromPlatform([{ id: 'p', name: 'زولانا أساسي', sector: { name: 'الأغذية' }, skus: [{ id: 'sku-asasi-1', name: 'زولانا أساسي 1 كجم', unit: 'FCL', minimumOrderQty: 1,
     specifications: { packing: 'كيس ورقي 1 كجم', container: '20 قدماً', perContainer: 'نحو 2,200 شرنك (22,000 عبوة)' } }] }]);
   assert.equal(d.products[0].tpc, 22);
-  assert.match(d.products[0].fields.find(f => f.wide).v, /· 22 طن\n2,200 شرنك \(22,000 عبوة\)$/);
+  assert.match(d.products[0].fields.find(f => f.wide).v, /· حتى 22 طن\n2,200 شرنك \(22,000 عبوة\)$/);
+});
+
+test('a truck request keeps the term the buyer chose', () => {
+  const i = B.buildInput({ id: 'RFQ-1', kind: 'sku', productId: '', title: 'دقيق', dest: 'السودان', port: 'أرقين', qty: 2, mode: 'land', incoterm: 'FCA', payment: 'TT' }, { name: 'أحمد', company: 'شركة', email: 'a@example.com', whatsapp: '+249912345678' }, {}, null, 'k');
+  assert.equal(i.incoterm, 'FCA'); assert.equal(i.quantity, 125); assert.match(i.knownFacts.note, /2 شاحنة/);
 });

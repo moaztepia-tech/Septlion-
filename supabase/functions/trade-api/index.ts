@@ -81,9 +81,9 @@ Deno.serve(async(req)=>{
   if(!operatorMembership)return out({error:"Operator access required"},403);
   const {data:rfq,error}=await db.from("RFQ").select("*").eq("id",String(body.id||"")).eq("supplierOrgId","septlion-operator").maybeSingle();
   if(error)return out({error:error.message},500);if(!rfq)return out({error:"RFQ not found"},404);
-  const {data:q0,error:qe}=await db.from("QualifiedRequirement").select("id,product,market,quantity,unit,containerCount,packing,deliveryPort,deliveryCountry,incoterm,paymentPreference,sourceContext").eq("id",rfq.requirementId).single();
+  const {data:q0,error:qe}=await db.from("QualifiedRequirement").select("id,product,market,quantity,unit,containerCount,packing,deliveryPort,deliveryCountry,incoterm,paymentPreference,sourceContext,knownFacts").eq("id",rfq.requirementId).single();
   if(qe)return out({error:qe.message},500);
-  const b0=(q0 as any).sourceContext&&(q0 as any).sourceContext.buyer||null;const {sourceContext:_sc,...requirement}=q0 as any;requirement.buyer=b0?{name:b0.name||null,company:b0.company||null,email:b0.email||null,whatsapp:b0.whatsapp||null}:null;
+  const b0=(q0 as any).sourceContext&&(q0 as any).sourceContext.buyer||null;const {sourceContext:_sc,knownFacts,...requirement}=q0 as any;requirement.buyerNote=[knownFacts?.note,knownFacts?.terms,knownFacts?.quantityText].filter((x:unknown)=>typeof x==='string'&&x).join(' · ')||null;requirement.buyer=b0?{name:b0.name||null,company:b0.company||null,email:b0.email||null,whatsapp:b0.whatsapp||null}:null;
   const {data:offer,error:oe}=await db.from("SeptlionOffer").select("id,status,currentRevision,currency,validUntil").eq("rfqId",rfq.id).maybeSingle();if(oe)return out({error:oe.message},500);
   return out({rfq,requirement,offer});
  }
@@ -92,7 +92,7 @@ Deno.serve(async(req)=>{
   const rfqId=String(body.rfqId||"");
   const {data:rfq,error:re}=await db.from("RFQ").select("id,requirementId,status").eq("id",rfqId).eq("supplierOrgId","septlion-operator").maybeSingle();
   if(re)return out({error:re.message},500);if(!rfq)return out({error:"RFQ not found"},404);
-  const {data:requirement,error:qe}=await db.from("QualifiedRequirement").select("id,product,market,deliveryPort,deliveryCountry,packing").eq("id",rfq.requirementId).single();if(qe)return out({error:qe.message},500);
+  const {data:requirement,error:qe}=await db.from("QualifiedRequirement").select("id,product,market,quantity,unit,deliveryPort,deliveryCountry,packing,knownFacts").eq("id",rfq.requirementId).single();if(qe)return out({error:qe.message},500);
   let prepared;try{prepared=normalizeOffer(body,requirement)}catch(e){return out({error:e instanceof Error?e.message:"Invalid offer"},400)}
   const existing=async()=>{
    const {data:offer}=await db.from("SeptlionOffer").select("id,currentRevision,currency,validUntil").eq("rfqId",rfqId).maybeSingle();if(!offer)return null;

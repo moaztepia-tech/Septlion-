@@ -125,14 +125,13 @@ test('the market pages wear the home page look: its logo, frame, font and bottom
 
 test('the market form offers the same choices as the client quotation sheet',async()=>{
  const {allMarketPages}=await import('../scripts/market-pages.mjs');
- const {LEVELS}=await import('../scripts/quote-form.mjs');
  const client=await readFile(new URL('../sites/customer-client/public/index.html',import.meta.url),'utf8');
- assert.equal(LEVELS.length,7);
  const land=/const LAND=\{(.*?)\},TRUCK_T/.exec(client)[1].match(/'[^':]+':/g).map(x=>x.slice(1,-2));
  for(const p of allMarketPages(products).slice(3)){
   const form=p.html.slice(p.html.indexOf('id="request"'),p.html.indexOf('</form>'));
   assert.equal(form.split('<option ').length-1,products.length,'one choice per catalog product: '+p.url);
-  assert.ok(form.includes('name="quantity" type="text" inputmode="numeric"'),p.url);
+  assert.ok(form.includes('name="quantity" type="text" inputmode="numeric"')&&form.includes('name="port"'),p.url);
+  assert.ok(!/S-[1-7]\b/.test(p.html),'order levels stay with the team: '+p.url);
  }
  const ar=allMarketPages(products).filter(p=>p.lang==='ar'&&p.html.includes('value="land"')).map(p=>/إلى ([^<]+)<\/h1>/.exec(p.html)[1]);
  assert.deepEqual([...ar].sort(),[...land].sort(),'trucks are offered for the same countries as in the client');
@@ -158,7 +157,7 @@ test('product pages and guides: three languages each, linked, honest and with a 
   for(const m of p.html.matchAll(/href="(\/(?:products|guides)\/[^"]*)"/g))assert.ok(urls.has('https://www.septlion.com'+m[1]),'dead link '+m[1]);
  }
  const ar=allMarketPages(products).find(p=>p.url.endsWith('/markets/sudan/'));
- assert.ok(ar.html.includes('href="/products/bread-flour/"'),'market pages lead to the product pages');
+ assert.ok(ar.html.includes('href="/products/bread-flour/?country=sudan"'),'market pages lead to the product pages');
  const xml=seo.sitemapXml(seo.siteEntries({goods:pages}));
  for(const u of urls)assert.ok(xml.includes(`<loc>${u}</loc>`),u);
 });

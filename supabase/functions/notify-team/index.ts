@@ -11,8 +11,8 @@
 //                       test sender, which delivers only to the Resend account's email
 //                       until septlion.com is verified in Resend)
 //   TELEGRAM_BOT_TOKEN  phone messages through a Telegram bot (from @BotFather)
-//   TELEGRAM_CHAT_ID    optional, comma separated; default: every chat that sent the
-//                       bot a message in the last 24 hours (their ids are logged)
+//   TELEGRAM_CHAT_ID    comma separated chat ids. Without it nothing goes to Telegram: alerts carry
+//                       buyers' names and phones, so they never go to whoever wrote to the bot.
 //   CALLMEBOT_WHATSAPP  optional WhatsApp through callmebot.com: "phone:apikey", comma
 //                       separated for several people, e.g. "+249123456789:123456"
 // The queue's "whatsapp" channel means "a message to the team's phone": it goes to
@@ -39,8 +39,7 @@ Deno.serve(async (req: Request) => {
   const emailFrom = Deno.env.get("ALERT_EMAIL_FROM") || "Septlion <onboarding@resend.dev>";
 
   const telegramToken = Deno.env.get("TELEGRAM_BOT_TOKEN") || "";
-  let telegramChats = parseTelegramChats(Deno.env.get("TELEGRAM_CHAT_ID") || "");
-  if (telegramToken && telegramChats.length === 0) telegramChats = await telegramRecentChats(telegramToken);
+  const telegramChats = parseTelegramChats(Deno.env.get("TELEGRAM_CHAT_ID") || "");
 
   const channels: string[] = [];
   if (resendKey && emailTo.length) channels.push("email");
@@ -118,19 +117,6 @@ async function sendPhone(token: string, chats: string[], whatsapp: { phone: stri
     }
   }
   if (!delivered) throw new Error(errors.join("; ") || "no phone target");
-}
-
-async function telegramRecentChats(token: string): Promise<string[]> {
-  try {
-    const r = await fetch(`https://api.telegram.org/bot${token}/getUpdates?allowed_updates=%5B%22message%22%5D`, { signal: AbortSignal.timeout(10000) });
-    if (!r.ok) return [];
-    const data = await r.json();
-    const ids = [...new Set((data.result || []).map((u: { message?: { chat?: { id?: number } } }) => u.message?.chat?.id).filter((id: unknown) => typeof id === "number").map(String))] as string[];
-    if (ids.length) console.log(JSON.stringify({ event: "notify-team.telegram-chats", chats: ids }));
-    return ids;
-  } catch {
-    return [];
-  }
 }
 
 async function sendCallMeBot(targets: { phone: string; apikey: string }[], alert: Alert) {

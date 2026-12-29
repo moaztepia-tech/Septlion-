@@ -8,7 +8,7 @@ export function normalizeRequirement(input:Record<string,any>) {
   const unit=String(input.unit||match?.[2]||'UNIT').toUpperCase();
   if(!Number.isFinite(quantity)||quantity<=0||quantity>1e9||!['FCL','MT','KG','UNIT'].includes(unit)||(unit==='FCL'&&!Number.isInteger(quantity)))throw new Error('راجع الكمية ووحدتها.');
   if(match&&match[2].toUpperCase()!==unit)throw new Error('وحدة الكمية لا تتطابق مع الطلب.');
-  if(!['CIF','CFR','FOB'].includes(input.incoterm)||!['L/C','T/T','OTHER'].includes(input.paymentPreference||input.payment))throw new Error('اختر شرط التجارة وطريقة الدفع.');
+  if(!['CIF','CFR','FOB','DAP','FCA'].includes(input.incoterm)||!['L/C','T/T','OTHER'].includes(input.paymentPreference||input.payment))throw new Error('اختر شرط التجارة وطريقة الدفع.');
   const key=input.idempotencyKey===undefined?crypto.randomUUID():input.idempotencyKey;
   if(typeof key!=='string'||!/^[a-zA-Z0-9-]{8,100}$/.test(key))throw new Error('تعذر قراءة مرجع المسودة.');
   const facts=input.knownFacts&&typeof input.knownFacts==='object'&&!Array.isArray(input.knownFacts)?input.knownFacts:{};

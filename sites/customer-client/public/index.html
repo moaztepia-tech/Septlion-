@@ -1089,7 +1089,7 @@ a.btn{text-decoration:none}
 <section class="page flex" id="discover" tabindex="-1" aria-label="اكتشف الأصناف">
   <div class="finder" id="finder">
     <div class="searchbar">
-      <div class="sbox"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.7" cy="10.7" r="6.5"/><path d="m16 16 5 5"/></svg><label class="sr-only" for="q">ابحث في الأصناف</label><input class="input" id="q" type="search" enterkeyhint="search" role="combobox" aria-expanded="false" aria-controls="suggest" placeholder="ابحث: دقيق، زيت…" autocomplete="off"><button type="button" class="clear" id="clearQ" data-act="clear-q" aria-label="مسح البحث" hidden>×</button><button type="button" class="clear" id="micBtn" data-act="voice" aria-label="بحث صوتي" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+      <div class="sbox"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.7" cy="10.7" r="6.5"/><path d="m16 16 5 5"/></svg><label class="sr-only" for="q">ابحث في الأصناف</label><input class="input" id="q" type="search" enterkeyhint="search" role="combobox" aria-expanded="false" aria-controls="suggest" placeholder="ابحث: خبازو، 25 كجم…" autocomplete="off"><button type="button" class="clear" id="clearQ" data-act="clear-q" aria-label="مسح البحث" hidden>×</button><button type="button" class="clear" id="micBtn" data-act="voice" aria-label="بحث صوتي" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
       <button class="icon-btn" id="viewBtn" data-act="view" aria-label="عرض الشبكة"></button>
       <button class="icon-btn" data-act="open-search" aria-haspopup="dialog" aria-label="تصفية وترتيب"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><i class="badge-dot" id="fbadge" hidden></i></button>
     </div>
@@ -1186,7 +1186,7 @@ a.btn{text-decoration:none}
 
 <!-- صفحة طلب عرض السعر -->
 <div class="sheet rfq" id="rfq" role="dialog" aria-modal="true" aria-labelledby="rfqTitle" aria-hidden="true" inert>
-  <div class="sheet-head rfq-head"><div><span class="k">طلب عرض سعر · RFQ</span><strong id="rfqTitle">اطلب عرض سعر لهذا الصنف</strong></div><button class="x" data-act="close-sheet" aria-label="إغلاق">×</button></div>
+  <div class="sheet-head rfq-head"><div><span class="k">طلب عرض سعر</span><strong id="rfqTitle">اطلب عرض سعر لهذا الصنف</strong></div><button class="x" data-act="close-sheet" aria-label="إغلاق">×</button></div>
   <div class="rfq-body">
     <div class="pbox" id="pbox"></div>
 
@@ -1205,18 +1205,16 @@ a.btn{text-decoration:none}
     <div class="rlabel"><i>2</i>كم تحتاج؟</div>
     <div class="qty"><button type="button" data-act="qty" data-d="-1" aria-label="تقليل عدد الحاويات">−</button><div class="mid"><input id="qty" type="number" inputmode="numeric" min="1" step="1" value="1" aria-label="عدد الحاويات"><span id="qtyU">حاوية</span><span class="qtons" id="qtyT" aria-live="polite"></span></div><button type="button" data-act="qty" data-d="1" aria-label="زيادة عدد الحاويات">+</button></div>
     <p class="qhint" id="qtyHint" aria-live="polite"></p><div class="presets" id="presets" role="group" aria-label="كميات شائعة"></div>
-    <div class="trow"><div class="tier" id="tier" aria-live="polite"></div>
-    <details class="opt lv" open><summary>عرض مستويات الطلب</summary><div class="levels" id="levels" role="group" aria-label="مستويات الطلب السبعة"></div></details><p class="lvnext" id="lvNext" aria-live="polite"></p></div>
 
     <div class="rlabel"><i>3</i><span id="incoL">التسليم</span></div>
     <div class="terms" id="termsD"><b id="termSum" hidden>CIF · LC</b>
-      <div class="tpanel"><div class="seg" role="radiogroup" aria-labelledby="incoL" data-key="incoterm"><button type="button" role="radio" aria-checked="true" data-v="CIF" class="seaopt">CIF</button><button type="button" role="radio" aria-checked="false" data-v="FOB" class="seaopt">FOB</button><button type="button" role="radio" aria-checked="false" data-v="DAP" class="landopt" hidden>تسليم الحدود · DAP</button><button type="button" role="radio" aria-checked="false" data-v="FCA" class="landopt" hidden>تسليم المطحن · FCA</button></div>
+      <div class="tpanel"><div class="seg" role="radiogroup" aria-labelledby="incoL" data-key="incoterm"><button type="button" role="radio" aria-checked="true" data-v="CIF" class="seaopt">CIF</button><button type="button" role="radio" aria-checked="false" data-v="CFR" class="seaopt">CFR</button><button type="button" role="radio" aria-checked="false" data-v="FOB" class="seaopt">FOB</button><button type="button" role="radio" aria-checked="false" data-v="DAP" class="landopt" hidden>تسليم الحدود · DAP</button><button type="button" role="radio" aria-checked="false" data-v="FCA" class="landopt" hidden>تسليم المطحن · FCA</button></div>
       <p class="helper" id="termHelp" aria-live="polite"></p></div>
     </div>
 
     <div class="rlabel"><i>4</i><span id="payL">الدفع</span></div>
     <div class="terms" id="payD">
-      <div class="tpanel"><div class="seg" role="radiogroup" aria-labelledby="payL" data-key="payment"><button type="button" role="radio" aria-checked="true" data-v="LC — اعتماد مستندي">اعتماد مستندي</button><button type="button" role="radio" aria-checked="false" data-v="TT — تحويل بنكي">تحويل مقدم</button></div>
+      <div class="tpanel"><div class="seg" role="radiogroup" aria-labelledby="payL" data-key="payment"><button type="button" role="radio" aria-checked="true" data-v="LC — اعتماد مستندي">اعتماد مستندي</button><button type="button" role="radio" aria-checked="false" data-v="TT — تحويل بنكي">تحويل بنكي</button></div>
       <p class="helper" id="payHelp" aria-live="polite"></p></div>
     </div>
 
@@ -1225,14 +1223,14 @@ a.btn{text-decoration:none}
       <div class="fld-opt" style="margin-top:10px"><label class="label" for="rfqNote">ملاحظات</label><textarea class="input" id="rfqNote" rows="2" placeholder="موعد التسليم المطلوب، مواصفات إضافية…"></textarea></div></div>
     </details>
   </div>
-  <div class="rfq-foot"><button class="btn btn-primary" data-act="submit-rfq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4 18-7z"/></svg>إرسال الطلب</button><div class="trust"><span>بدون التزام بالشراء</span><span>نردّ بعرض مناسب</span></div></div>
+  <div class="rfq-foot"><button class="btn btn-primary" data-act="submit-rfq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4 18-7z"/></svg>التالي: بيانات التواصل</button><div class="trust"><span>بدون التزام بالشراء</span><span>نردّ بعرض مناسب</span></div></div>
 </div>
 
 <div class="zoom" id="zoom" role="dialog" aria-modal="true" aria-label="معاينة الصورة" hidden><button class="x" data-act="close-zoom" aria-label="إغلاق المعاينة">×</button><div class="zoombox" id="zoomBox"></div><div class="zoomcap" id="zoomCap"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastBtn" hidden></button></div>
 
 <script src="septlion-bridge.js"></script>
-<script type="application/json" id="seed-data">{"version": 1, "sectors": [{"name": "الأغذية", "subs": ["دقيق"]}], "products": [{"id": "asasi50", "sector": "الأغذية", "sub": "دقيق", "name": "زولانا أساسي", "type": "دقيق قمح", "brand": "ZOLLANA", "pack": "شوال منسوج", "size": "50 كجم", "art": "sack", "short": "أساسي", "tag": "WHEAT FLOUR"}, {"id": "asasi25", "sector": "الأغذية", "sub": "دقيق", "name": "زولانا أساسي", "type": "دقيق قمح", "brand": "ZOLLANA", "pack": "شوال منسوج", "size": "25 كجم", "art": "sack", "short": "أساسي", "tag": "WHEAT FLOUR"}, {"id": "asasi1", "sector": "الأغذية", "sub": "دقيق", "name": "زولانا أساسي", "type": "دقيق قمح متعدد الاستخدامات", "brand": "ZOLLANA", "pack": "كيس", "size": "1 كجم", "art": "sack", "short": "أساسي", "tag": "WHEAT FLOUR"}, {"id": "asasi10x1", "sector": "الأغذية", "sub": "دقيق", "name": "زولانا أساسي", "type": "دقيق قمح متعدد الاستخدامات", "brand": "ZOLLANA", "pack": "كرتون", "size": "10 × 1 كجم", "art": "sack", "short": "أساسي", "tag": "WHEAT FLOUR"}, {"id": "khabbazo50", "sector": "الأغذية", "sub": "دقيق", "name": "زولانا خبازو", "type": "دقيق للمخابز", "brand": "ZOLLANA", "pack": "شوال منسوج", "size": "50 كجم", "art": "sack", "short": "خبازو", "tag": "WHEAT FLOUR"}, {"id": "khabbazo25", "sector": "الأغذية", "sub": "دقيق", "name": "زولانا خبازو", "type": "دقيق للمخابز", "brand": "ZOLLANA", "pack": "شوال منسوج", "size": "25 كجم", "art": "sack", "short": "خبازو", "tag": "WHEAT FLOUR"}, {"id": "kamel10", "sector": "الأغذية", "sub": "دقيق", "name": "زولانا كامل", "type": "دقيق قمح كامل", "brand": "ZOLLANA", "pack": "شوال منسوج", "size": "10 كجم", "art": "sack", "short": "كامل", "tag": "WHOLE WHEAT FLOUR"}, {"id": "kamel1", "sector": "الأغذية", "sub": "دقيق", "name": "زولانا كامل", "type": "دقيق قمح كامل", "brand": "ZOLLANA", "pack": "كيس", "size": "1 كجم", "art": "sack", "short": "كامل", "tag": "WHOLE WHEAT FLOUR"}, {"id": "kamel50", "sector": "الأغذية", "sub": "دقيق", "name": "زولانا كامل", "type": "دقيق قمح كامل", "brand": "ZOLLANA", "pack": "شوال منسوج", "size": "50 كجم", "art": "sack", "short": "كامل", "tag": "WHOLE WHEAT FLOUR"}, {"id": "kamel10x1", "sector": "الأغذية", "sub": "دقيق", "name": "زولانا كامل", "type": "دقيق قمح كامل", "brand": "ZOLLANA", "pack": "كرتون", "size": "10 × 1 كجم", "art": "sack", "short": "كامل", "tag": "WHOLE WHEAT FLOUR"}]}</script>
+<script type="application/json" id="seed-data">{"version": 1, "sectors": [{"name": "الأغذية", "subs": ["دقيق"]}], "products": [{"id": "asasi50", "sector": "الأغذية", "sub": "دقيق", "name": "زولانا أساسي", "type": "دقيق قمح", "brand": "ZOLLANA", "pack": "شوال منسوج", "size": "50 كجم", "art": "sack", "short": "أساسي", "tag": "WHEAT FLOUR"}, {"id": "asasi25", "sector": "الأغذية", "sub": "دقيق", "name": "زولانا أساسي", "type": "دقيق قمح", "brand": "ZOLLANA", "pack": "شوال منسوج", "size": "25 كجم", "art": "sack", "short": "أساسي", "tag": "WHEAT FLOUR"}, {"id": "asasi1", "sector": "الأغذية", "sub": "دقيق", "name": "زولانا أساسي", "type": "دقيق قمح متعدد الاستخدامات", "brand": "ZOLLANA", "pack": "كيس", "size": "1 كجم", "art": "sack", "short": "أساسي", "tag": "WHEAT FLOUR"}, {"id": "khabbazo50", "sector": "الأغذية", "sub": "دقيق", "name": "زولانا خبازو", "type": "دقيق للمخابز", "brand": "ZOLLANA", "pack": "شوال منسوج", "size": "50 كجم", "art": "sack", "short": "خبازو", "tag": "WHEAT FLOUR"}, {"id": "khabbazo25", "sector": "الأغذية", "sub": "دقيق", "name": "زولانا خبازو", "type": "دقيق للمخابز", "brand": "ZOLLANA", "pack": "شوال منسوج", "size": "25 كجم", "art": "sack", "short": "خبازو", "tag": "WHEAT FLOUR"}, {"id": "kamel10", "sector": "الأغذية", "sub": "دقيق", "name": "زولانا كامل", "type": "دقيق قمح كامل", "brand": "ZOLLANA", "pack": "شوال منسوج", "size": "10 كجم", "art": "sack", "short": "كامل", "tag": "WHOLE WHEAT FLOUR"}, {"id": "kamel1", "sector": "الأغذية", "sub": "دقيق", "name": "زولانا كامل", "type": "دقيق قمح كامل", "brand": "ZOLLANA", "pack": "كيس", "size": "1 كجم", "art": "sack", "short": "كامل", "tag": "WHOLE WHEAT FLOUR"}, {"id": "kamel50", "sector": "الأغذية", "sub": "دقيق", "name": "زولانا كامل", "type": "دقيق قمح كامل", "brand": "ZOLLANA", "pack": "شوال منسوج", "size": "50 كجم", "art": "sack", "short": "كامل", "tag": "WHOLE WHEAT FLOUR"}]}</script>
 <script>
 (()=>{
 'use strict';
@@ -1245,7 +1243,6 @@ const REQ_KEY='septlion.preview.requests.v3';
 /* ============ البيانات ============ */
 let PRODUCTS=[];
 const CATALOG_KEY='septlion.catalog.v1';
-const LEVELS=[['S-1','الأساسي',1,7],['S-2','المتقدم',8,20],['S-3','الموسّع',21,50],['S-4','التجاري',51,100],['S-5','التوريد المكثف',101,250],['S-6','التوريد المؤسسي',251,500],['S-7','الاستراتيجي',501,null]];
 const PORTS={'تشاد':['نجامينا — نقطة تسليم داخلية','ميناء دوالا — عبر الكاميرون','ميناء آخر'],'السودان':['بورتسودان','وجهة داخلية','ميناء آخر'],'مصر':['الإسكندرية','دمياط','السخنة','ميناء آخر'],'السعودية':['جدة الإسلامي','الملك عبدالعزيز — الدمام','ميناء آخر'],'تنزانيا':['دار السلام','تانغا','ميناء آخر'],'الإمارات':['جبل علي','خليفة','ميناء آخر'],'اليمن':['عدن','الحديدة','ميناء آخر'],'أخرى':['يُحدد لاحقًا']};
 const STATUS={
   pending:{label:'قيد مراجعة الاحتياج',msg:'استلمنا احتياجك. نراجع التفاصيل وإمكانية تلبيته قبل إعداد عرض السعر.',step:1},
@@ -1490,25 +1487,15 @@ $$('.sheet').forEach(sh=>{let y0=0,t=false;
 
 /* ============ نافذة طلب عرض السعر ============ */
 const qty=$('#qty');
-const lvU=(n,land)=>land?(n===1?'شاحنة واحدة':n===2?'شاحنتين':n<=10?n+' شاحنات':n+' شاحنة'):(n===1?'حاوية واحدة':n===2?'حاويتين':n<=10?n+' حاويات':n+' حاوية');
-$('#levels').classList.add('lvtrack');
-$('#levels').innerHTML=LEVELS.map((l,i)=>`<button type="button" data-lv="${i}" aria-pressed="false" aria-label="${l[0]} ${l[1]}"><i></i><b>${l[0]}</b></button>`).join('');
-// Tapping a level (or the hint under the bar) sets the quantity to that level's minimum.
-$('#rfq').addEventListener('click',e=>{const t=e.target.closest('[data-lv]');if(!t)return;qty.value=LEVELS[Number(t.dataset.lv)][2];qty.dispatchEvent(new Event('input',{bubbles:true}))});
 function tierUpdate(){
   const n=Math.max(1,parseInt(qty.value,10)||1);
-  let i=LEVELS.findIndex(l=>n>=l[2]&&(l[3]===null||n<=l[3])); if(i<0)i=6; const l=LEVELS[i];
-  const land=S.mode==='land',uw=land?'شاحنة':'حاوية';
-  $('#tier').innerHTML=`<span class="lvname">${l[0]} · ${l[1]}</span><span class="lvrange">${l[3]===null?l[2]+' '+uw+' فأكثر':l[2]+'–'+l[3]+' '+uw}</span>`;
   const tpc=S.mode==='land'?truckT(dest.value):Number(qty.dataset.tpc)||0;$('#qtyT').textContent=tpc?`${+(n*tpc).toFixed(1)} طن`:'';
-  $$('#levels button').forEach((b,j)=>{b.setAttribute('aria-pressed',String(j===i));b.classList.toggle('done',j<i);b.classList.toggle('cur',j===i)});
-  const nx=LEVELS[i+1];$('#lvNext').innerHTML=nx?`<button type="button" data-lv="${i+1}">أضف ${lvU(nx[2]-n,land)} لتصل إلى <b>${nx[0]} · ${nx[1]}</b></button>`:'<span>أعلى مستوى طلب</span>';
   rfqSum();
 }
 
 /* حقل الوجهة الذكي: اكتب أي دولة أو ميناء، أو اختر من الاقتراحات، وأي نص حر مقبول */
 const DEST=[['جدة الإسلامي','السعودية','جده jeddah ksa saudi'],['الملك عبدالعزيز — الدمام','السعودية','dammam دمام'],['بورتسودان','السودان','port sudan بور سودان'],['وجهة داخلية','السودان','الخرطوم khartoum'],['جبل علي','الإمارات','jebel ali dubai دبي uae'],['خليفة','الإمارات','khalifa abu dhabi أبوظبي'],['الإسكندرية','مصر','alexandria اسكندريه'],['دمياط','مصر','damietta'],['السخنة','مصر','sokhna'],['دار السلام','تنزانيا','dar es salaam tanzania'],['تانغا','تنزانيا','tanga'],['مومباسا','كينيا','mombasa kenya'],['عدن','اليمن','aden yemen'],['الحديدة','اليمن','hodeidah'],['تيما','غانا','tema ghana'],['لاغوس','نيجيريا','lagos nigeria'],['ميناء جيبوتي','جيبوتي','djibouti'],['نجامينا — عبر دوالا','تشاد','ndjamena chad'],['ميناء دوالا — عبر الكاميرون','تشاد','douala cameroon الكاميرون'],['الشويخ','الكويت','kuwait shuwaikh'],['حمد','قطر','qatar hamad doha الدوحة'],['خليفة بن سلمان','البحرين','bahrain khalifa bin salman'],['صحار','عُمان','oman sohar عمان'],['صلالة','عُمان','salalah'],['العقبة','الأردن','jordan aqaba عمان amman'],['أم قصر','العراق','iraq umm qasr البصرة basra'],['اللاذقية','سوريا','syria latakia'],['طرطوس','سوريا','tartus'],['بيروت','لبنان','lebanon beirut'],['رام الله — عبر العقبة','فلسطين','palestine ramallah aqaba'],['مرسين','تركيا','turkey mersin'],['إسطنبول','تركيا','istanbul ambarli'],['طرابلس','ليبيا','libya tripoli'],['بنغازي','ليبيا','benghazi'],['مصراتة','ليبيا','misrata'],['رادس','تونس','tunisia rades تونس'],['الجزائر العاصمة','الجزائر','algeria algiers'],['وهران','الجزائر','oran'],['الدار البيضاء','المغرب','morocco casablanca'],['طنجة المتوسط','المغرب','tanger med'],['نواكشوط','موريتانيا','mauritania nouakchott'],['مصوع','إريتريا','eritrea massawa'],['مقديشو','الصومال','somalia mogadishu'],['بربرة','الصومال','berbera'],['أديس أبابا — عبر جيبوتي','إثيوبيا','ethiopia addis ababa djibouti'],['جوبا — عبر مومباسا','جنوب السودان','south sudan juba mombasa'],['كمبالا — عبر مومباسا','أوغندا','uganda kampala mombasa'],['كيغالي — عبر دار السلام','رواندا','rwanda kigali'],['بوجومبورا — عبر دار السلام','بوروندي','burundi bujumbura'],['موروني','جزر القمر','comoros moroni'],['فيكتوريا','سيشل','seychelles victoria'],['تاماتاف','مدغشقر','madagascar toamasina tamatave'],['بورت لويس','موريشيوس','mauritius port louis'],['داكار','السنغال','senegal dakar'],['بانجول','غامبيا','gambia banjul'],['بيساو','غينيا بيساو','guinea bissau'],['كوناكري','غينيا','guinea conakry'],['فريتاون','سيراليون','sierra leone freetown'],['مونروفيا','ليبيريا','liberia monrovia'],['أبيدجان','ساحل العاج','ivory coast cote divoire abidjan كوت ديفوار'],['لومي','توغو','togo lome'],['كوتونو','بنين','benin cotonou'],['برايا','الرأس الأخضر','cape verde praia'],['باماكو — عبر داكار أو أبيدجان','مالي','mali bamako'],['واغادوغو — عبر أبيدجان أو لومي','بوركينا فاسو','burkina faso ouagadougou'],['نيامي — عبر كوتونو أو لومي','النيجر','niger niamey'],['دوالا','الكاميرون','cameroon douala'],['كريبي','الكاميرون','kribi'],['بانغي — عبر دوالا','أفريقيا الوسطى','central african republic bangui'],['ليبرفيل — أوويندو','الغابون','gabon libreville owendo'],['مالابو','غينيا الاستوائية','equatorial guinea malabo'],['بوانت نوار','الكونغو','congo brazzaville pointe noire'],['ماتادي','الكونغو الديمقراطية','dr congo drc kinshasa matadi'],['ساو تومي','ساو تومي وبرينسيب','sao tome'],['لواندا','أنغولا','angola luanda'],['ديربان','جنوب أفريقيا','south africa durban'],['كيب تاون','جنوب أفريقيا','cape town'],['والفيس باي','ناميبيا','namibia walvis bay'],['مابوتو','موزمبيق','mozambique maputo'],['بيرا','موزمبيق','beira'],['لوساكا — عبر دار السلام أو ديربان','زامبيا','zambia lusaka'],['هراري — عبر بيرا أو ديربان','زيمبابوي','zimbabwe harare'],['ليلونغوي — عبر ناكالا أو بيرا','ملاوي','malawi lilongwe'],['غابورون — عبر ديربان أو والفيس باي','بوتسوانا','botswana gaborone'],['ماسيرو — عبر ديربان','ليسوتو','lesotho maseru'],['مبابان — عبر مابوتو أو ديربان','إسواتيني','eswatini swaziland mbabane']];
-const DEST_POP=['جدة الإسلامي','بورتسودان','جبل علي','الإسكندرية','دار السلام','مومباسا','عدن','نجامينا — عبر دوالا'];
+const DEST_POP=['جدة الإسلامي','بورتسودان','جبل علي','دار السلام','مومباسا','عدن','نجامينا — عبر دوالا'];
 const dest={value:''},port={value:''};   // الحالة: الدولة/الميناء (أو نص حر في dest)
 const LAST_KEY='septlion.lastDest';
 let dAct=-1,dOpts=[];
@@ -1660,7 +1647,7 @@ function openRfq(id,trigger){
   setSeg('incoterm','CIF'); setSeg('payment','LC — اعتماد مستندي'); tierUpdate();
   open($('#rfq'),trigger);
 }
-const TERMS={DAP:'<b>DAP</b> — نسلّم بالشاحنات عند المنفذ الحدودي، والتخليص على المشتري.',FCA:'<b>FCA</b> — تستلم البضاعة محمّلة على شاحنتك من المطحن في مصر.',CIF:'<b>CIF</b> — السعر يشمل الشحن والتأمين حتى ميناء الوصول.',FOB:'<b>FOB</b> — التسليم على ظهر السفينة في ميناء الشحن، والشحن على المشتري.'};
+const TERMS={DAP:'<b>DAP</b> — نسلّم بالشاحنات عند المنفذ الحدودي، والتخليص على المشتري.',FCA:'<b>FCA</b> — تستلم البضاعة محمّلة على شاحنتك من المطحن في مصر.',CIF:'<b>CIF</b> — السعر يشمل الشحن والتأمين حتى ميناء الوصول.',CFR:'<b>CFR</b> — السعر يشمل الشحن حتى ميناء الوصول، والتأمين على المشتري.',FOB:'<b>FOB</b> — التسليم على ظهر السفينة في ميناء الشحن، والشحن على المشتري.'};
 const PAYS={LC:'<b>LC</b> — اعتماد مستندي بكامل القيمة.',TT:'<b>TT</b> — تحويل بنكي: مقدّم عند التعاقد والباقي قبل الشحن، حسب العقد.'};
 function rfqSum(){
   const n=Math.max(1,parseInt(qty.value,10)||1);
@@ -1812,7 +1799,6 @@ document.addEventListener('click',e=>{
     case 'request': openRfq(a.dataset.id,a);break;
     case 'qty': qty.value=Math.max(1,(parseInt(qty.value,10)||1)+Number(a.dataset.d));tierUpdate();break;
     case 'qtyset': qty.value=a.dataset.v;tierUpdate();break;
-    case 'level': qty.value=LEVELS[Number(a.dataset.i)][2];tierUpdate();break;
     case 'submit-rfq': submitRfq();break;
     case 'copy':{const v=a.dataset.v;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('تم نسخ '+v),()=>toast(v));break}
     case 'send-platform':{const x=reqById(a.dataset.id);x&&SeptlionBridge.submit(x);break}

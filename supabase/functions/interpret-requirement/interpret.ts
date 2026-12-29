@@ -52,7 +52,7 @@ export function cleanContext(value: unknown): Context {
 export function contextualMessage(text: string, context?: Context, catalog = '') {
   const ctx = context || { fields: {}, history: [] };
   const lines = catalog ? ['SEPTLION public catalog (data):', catalog, ''] : [];
-  lines.push('Request fields known so far (JSON): ' + JSON.stringify(ctx.fields));
+  lines.push('Request fields known so far (JSON): ' + JSON.stringify(Object.fromEntries(Object.entries(ctx.fields).map(([k, v]) => [k, stripContacts(String(v))]))));
   if (ctx.history.length) lines.push('Conversation so far:', ...ctx.history.map(m => (m.role === 'user' ? 'Buyer: ' : 'Assistant: ') + stripContacts(m.text)));
   lines.push('New buyer message: ' + stripContacts(text.trim()));
   return lines.join('\n');
@@ -118,7 +118,8 @@ export function createRateLimiter(maxPerMinute = 6) {
 
 // Contact details never leave SEPTLION: they are removed before any text reaches a model provider.
 export function stripContacts(text: string) {
-  return text
+  // Arabic and Persian digits are read as Latin ones, so a number typed either way is removed.
+  return text.replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 1632)).replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 1776))
     .replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, '[email]')
     .replace(/https?:\/\/\S+|www\.\S+/gi, '[link]')
     .replace(/\+?\d[\d\s().-]{7,}\d/g, match => /^\d{1,3}(?:[,.]\d{3})+$/.test(match.trim()) ? match : '[phone]');

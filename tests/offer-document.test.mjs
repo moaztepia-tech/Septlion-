@@ -19,7 +19,13 @@ test('server derives TEST status and destination from the saved requirement',()=
 });
 test('real offers require supplier evidence and cannot impersonate a TEST offer',()=>{
  const r={...requirement,product:'Wheat flour'};const x=input();x.snapshot.testOnly=true;assert.throws(()=>helpers.normalizeOffer(x,r,now),/مرجع/);
- x.snapshot.supplyEvidence={reference:'SUPPLIER-QUOTE-01'};assert.equal(helpers.normalizeOffer(x,r,now).snapshot.testOnly,false);
+ x.snapshot.supplyEvidence={reference:'SUPPLIER-QUOTE-01'};
+ assert.throws(()=>helpers.normalizeOffer(x,r,now),/مكان التسليم/,'a trade term without its named place is not an offer');
+ Object.assign(x.snapshot.terms,{place:'ميناء الإسكندرية، مصر',specification:'بروتين 12.5%',shipment:'خلال 30 يومًا'});
+ const p=helpers.normalizeOffer(x,r,now);assert.equal(p.snapshot.testOnly,false);
+ const m=documentApi.offerDocumentModel({offer:{id:'offer-9',status:'ISSUED',currency:'USD',validUntil:p.validUntil,currentRevision:1},revision:{revisionNo:1,issuedAt:'2026-10-06T12:00:00Z',snapshot:p.snapshot},rfq:{reference:'RFQ-9'},buyer:{name:'Buyer'}}),rows=Object.fromEntries(m.rows);
+ assert.equal(rows['شرط الشحن'],'FOB ميناء الإسكندرية، مصر (Incoterms® 2020)');assert.equal(rows['الوجهة'],'TEST destination');assert.equal(rows['المواصفات'],'بروتين 12.5%');
+ assert.match(rows['الكمية وسعر الوحدة'],/^1 حاوية · 1\.00 USD$/);assert.match(rows['للأمان'],/بياناتنا البنكية/);assert.match(rows['البائع'],/SEPTLION LLC/);
 });
 test('rejects invalid quantities, prices, currencies, expiry, terms and blank items',()=>{
  for(const change of [x=>x.snapshot.items[0].quantity=-1,x=>x.snapshot.items[0].quantity=1/0,x=>x.snapshot.items[0].unitPrice=NaN,x=>x.snapshot.items[0].description='',x=>x.currency='BTC',x=>x.validUntil='2020-01-01',x=>x.validUntil='2027-01-01',x=>x.snapshot.items=[],x=>x.snapshot.terms.incoterm='INVALID',x=>x.snapshot.terms.payment='UNKNOWN',x=>x.idempotencyKey='bad']){const x=input();change(x);assert.throws(()=>helpers.normalizeOffer(x,requirement,now))}

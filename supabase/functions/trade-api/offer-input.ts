@@ -40,6 +40,16 @@ export function normalizeOffer(body: Row, requirement: Row, now = Date.now()) {
   const testOnly = /^TEST(?:\s|—|-|$)/i.test(String(requirement.product || ''));
   const evidence = typeof input.supplyEvidence?.reference === 'string' ? input.supplyEvidence.reference.trim() : '';
   if (!testOnly && (!evidence || evidence.length > 200)) throw new Error('مرجع عرض المورد مطلوب قبل إصدار عرض تجاري');
+  // What the buyer must be able to read before accepting. A TEST offer may leave them empty.
+  const detail = (key: string, label: string, max = 500, must = false) => {
+    const value = typeof input.terms?.[key] === 'string' ? input.terms[key].trim() : '';
+    if (value.length > max || (must && !testOnly && !value)) throw new Error(`اكتب ${label} في العرض`);
+    return value;
+  };
+  const place = detail('place', 'مكان التسليم المسمى لشرط الشحن', 160, true);
+  const specification = detail('specification', 'مواصفات الصنف', 1000, true);
+  const shipment = detail('shipment', 'موعد الشحن', 200, true);
+  const origin = detail('origin', 'بلد المنشأ', 100), documents = detail('documents', 'المستندات', 500), tolerance = detail('tolerance', 'نسبة السماح في الكمية', 100);
   const notes = typeof input.terms?.notes === 'string' ? input.terms.notes.trim() : '';
   if (notes.length > 1000) throw new Error('الملاحظات تتجاوز 1000 حرف');
   return {
@@ -47,12 +57,12 @@ export function normalizeOffer(body: Row, requirement: Row, now = Date.now()) {
     snapshot: {
       issueKey, testOnly, requirementId: requirement.id, product: String(requirement.product), items,
       terms: {
-        incoterm, payment,
+        incoterm, payment, place, specification, shipment, origin, documents, tolerance,
         ...(requirement.knownFacts?.supplyPlan ? {supplyPlan: plan} : {}),
         destination: String(requirement.deliveryPort || requirement.deliveryCountry || requirement.market || ''),
         packing: typeof requirement.packing === 'string' ? requirement.packing : String(requirement.packing?.display || ''),
         notes,
-        notice: testOnly ? 'TEST — للاختبار التقني فقط. هذا المستند غير ملزم ولا يمثل بيعًا أو شحنة أو التزامًا بالدفع.' : 'العرض صالح حتى التاريخ المحدد، ويخضع لتأكيد التوفر والمواصفات وشروط التسليم المتفق عليها.',
+        notice: testOnly ? 'TEST — للاختبار التقني فقط. هذا المستند غير ملزم ولا يمثل بيعًا أو شحنة أو التزامًا بالدفع.' : 'السعر والشروط ثابتة حتى تاريخ الصلاحية. قبولك أمر شراء، ويصبح ملزمًا للطرفين بعد تأكيد SEPTLION الكتابي ووصول الاعتماد المستندي أو الدفعة المقدمة.',
       },
       supplyEvidence: { reference: testOnly ? 'NON-COMMERCIAL TEST' : evidence },
     },

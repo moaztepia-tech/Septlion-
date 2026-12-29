@@ -1,8 +1,17 @@
 import {SupplyPlan} from './supply-plan';
 export const offerStatusNames:Record<string,string>={DRAFT:'مسودة',ISSUED:'صادر',REVISED:'معدّل',ACCEPTED:'مقبول',EXPIRED:'منتهي الصلاحية',WITHDRAWN:'مسحوب',REJECTED:'مرفوض'};
 // The team stores the short trade code; the buyer reads the name of the payment method.
-const PAYMENT_NAMES:Record<string,string>={LC:'اعتماد مستندي',TT:'تحويل بنكي',OPEN_ACCOUNT:'حساب مفتوح',OTHER:'تُناقش في العرض'};
+const PAYMENT_NAMES:Record<string,string>={LC:'اعتماد مستندي',TT:'تحويل بنكي','L/C':'اعتماد مستندي','T/T':'تحويل بنكي',OPEN_ACCOUNT:'حساب مفتوح',OTHER:'تُناقش في العرض'};
 export const paymentName=(code:unknown)=>PAYMENT_NAMES[String(code||'')]||String(code||'غير محدد');
+/** The payment method with its split, as the founder approved it (26 Dec 2026). */
+export const paymentTerms=(code:unknown)=>({LC:'اعتماد مستندي بكامل القيمة',TT:'تحويل بنكي: مقدّم عند التعاقد والباقي قبل الشحن، حسب العقد'} as Record<string,string>)[String(code||'').replace('/','')]||paymentName(code);
+/** "3 FCL" is trade code; the buyer reads "3 حاويات". */
+export const quantityLabel=(n:number,unit:string)=>n+' '+(unit==='FCL'?(n>2&&n<11?'حاويات':'حاوية'):({MT:'طن',KG:'كجم'} as Record<string,string>)[unit]||unit);
+/** The trade term with its named place; older offers have no place saved. */
+export const tradeTerm=(t:Record<string,unknown>)=>t.incoterm?[t.incoterm,t.place].filter(Boolean).join(' ')+(t.place?' (Incoterms® 2020)':''):'غير محدد';
+/** The rest of what was agreed, only what this offer states. */
+export const offerDetails=(t:Record<string,unknown>)=>([['المواصفات',t.specification],['بلد المنشأ',t.origin],['موعد الشحن',t.shipment],['نسبة السماح في الكمية',t.tolerance],['المستندات',t.documents]] as Array<[string,unknown]>).filter(([,v])=>v).map(([k,v])=>[k,String(v)]);
+export const BANK_NOTE='لا نغيّر بياناتنا البنكية عبر واتساب أو البريد. اتصل بنا للتأكد قبل أي تحويل.';
 export type OfferDocument = {
   offer: {id:string;status:string;currency:string;currentRevision:number;validUntil:string|null};
   revision: {revisionNo:number;issuedAt:string;snapshot:{product?:string;testOnly?:boolean;items?:Array<{description:string;quantity:number;unit:string;unitPrice:number}>;terms?:Record<string,unknown>}};
@@ -15,12 +24,12 @@ export function offerDocumentModel(d:OfferDocument,locale='ar-EG'){
   const money=(n:number)=>n.toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2})+' '+d.offer.currency;
   const date=(v:string|null)=>v?new Date(v).toLocaleDateString(locale,{timeZone:'UTC',year:'numeric',month:'long',day:'numeric'}):'غير محدد';
   const total=items.reduce((sum,x)=>sum+Number(x.quantity)*Number(x.unitPrice),0);
-  const conditions=[['شرط الشحن',String(terms.incoterm||'غير محدد')],['شروط الدفع',paymentName(terms.payment)],['التسليم',String(terms.destination||'غير محدد')],['التعبئة',String(terms.packing||'غير محدد')]];
+  const conditions=[['البائع','SEPTLION LLC · info@septlion.com'],['شرط الشحن',tradeTerm(terms)],['شروط الدفع',paymentTerms(terms.payment)],['الوجهة',String(terms.destination||'غير محدد')],['التعبئة',String(terms.packing||'غير محدد')],...offerDetails(terms)];
   const notice=testOnly?'TEST — للاختبار التقني فقط. هذا المستند غير ملزم ولا يمثل بيعًا أو شحنة أو التزامًا بالدفع.':String(terms.notice||'العرض يخضع للشروط الموضحة وتأكيد المواصفات والتوفر.');
-  const rows=[['مرجع الطلب',d.rfq.reference],['العميل',d.buyer.legalName||d.buyer.name],['تاريخ الإصدار',date(d.revision.issuedAt)],['الصلاحية',date(d.offer.validUntil)],['المنتج',s.product||'حسب بنود العرض'],['الحالة',offerStatusNames[d.offer.status]||d.offer.status],...items.flatMap((x,i)=>[['البند '+(i+1),x.description],['الكمية وسعر الوحدة',x.quantity+' '+x.unit+' · '+money(x.unitPrice)],['إجمالي البند',money(x.quantity*x.unitPrice)]]),['إجمالي العرض',money(total)],...conditions];
+  const rows=[['مرجع الطلب',d.rfq.reference],['العميل',d.buyer.legalName||d.buyer.name],['تاريخ الإصدار',date(d.revision.issuedAt)],['الصلاحية',date(d.offer.validUntil)],['المنتج',s.product||'حسب بنود العرض'],['الحالة',offerStatusNames[d.offer.status]||d.offer.status],...items.flatMap((x,i)=>[['البند '+(i+1),x.description],['الكمية وسعر الوحدة',quantityLabel(x.quantity,x.unit)+' · '+money(x.unitPrice)],['إجمالي البند',money(x.quantity*x.unitPrice)]]),['إجمالي العرض',money(total)],...conditions];
   const plan=terms.supplyPlan as SupplyPlan|undefined;
-  if(plan){for(const b of plan.batches)rows.push(['الدفعة '+b.sequence,b.quantity+' '+b.unit+' · '+b.plannedDate+(b.notes?' · '+b.notes:'')]);if(plan.terms)rows.push(['شروط الدفعات',plan.terms]);}
-  if(terms.notes)rows.push(['ملاحظات',String(terms.notes)]);rows.push(['الشروط العامة',notice]);
+  if(plan){for(const b of plan.batches)rows.push(['الدفعة '+b.sequence,quantityLabel(b.quantity,b.unit)+' · '+b.plannedDate+(b.notes?' · '+b.notes:'')]);if(plan.terms)rows.push(['شروط الدفعات',plan.terms]);}
+  if(terms.notes)rows.push(['ملاحظات',String(terms.notes)]);rows.push(['الشروط العامة',notice]);if(!testOnly)rows.push(['للأمان',BANK_NOTE]);
   return{reference,testOnly,items,total,money,date,conditions,notice,rows,notes:String(terms.notes||'')};
 }
 

@@ -15,7 +15,7 @@ export default function Operations(){
  const[d,setD]=useState<Dashboard|null>(null),[rfqs,setRfqs]=useState<OpsRfq[]|null>(null),[selected,setSelected]=useState(''),[detail,setDetail]=useState<Detail|null>(null);
  const[err,setErr]=useState(''),[formErr,setFormErr]=useState(''),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const[description,setDescription]=useState(''),[quantity,setQuantity]=useState(''),[unit,setUnit]=useState(''),[price,setPrice]=useState('');
- const[currency,setCurrency]=useState('USD'),[incoterm,setIncoterm]=useState(''),[payment,setPayment]=useState(''),[valid,setValid]=useState(''),[evidence,setEvidence]=useState(''),[notes,setNotes]=useState(''),[key,setKey]=useState('');
+ const[currency,setCurrency]=useState('USD'),[incoterm,setIncoterm]=useState(''),[payment,setPayment]=useState(''),[valid,setValid]=useState(''),[evidence,setEvidence]=useState(''),[extra,setExtra]=useState<Record<string,string>>({}),[notes,setNotes]=useState(''),[key,setKey]=useState('');
  const load=useCallback(async()=>{
   if(!hasSession()){setErr('سجّل الدخول بحساب فريق سبتليون لرؤية الطلبات.');return}
   try{const[dashboard,queue]=await Promise.all([edge<Dashboard>('operator.dashboard'),edge<{rfqs:OpsRfq[]}>('operator.queue')]);setD(dashboard);setRfqs(queue.rfqs);setErr('')}
@@ -24,7 +24,7 @@ export default function Operations(){
  useEffect(()=>{void load();const q=new URLSearchParams(window.location.search);const id=q.get('rfq');if(id)setSelected(id);if(q.get('tab')==='deals'||q.get('transactionId'))setTab('deals')},[load]);
  useEffect(()=>{
   if(!selected){setDetail(null);return}let cancelled=false;setDetail(null);setFormErr('');setMessage('');
-  edge<Detail>('operator.rfq',{id:selected}).then(x=>{if(cancelled)return;setDetail(x);setDescription([x.requirement.product,packingOf(x.requirement)].filter(Boolean).join(' — '));setQuantity(String(Number(x.requirement.quantity)||''));setUnit(x.requirement.unit||'');setPrice('');setIncoterm(x.requirement.incoterm||x.rfq.incoterm||'');setPayment((x.requirement.paymentPreference||'').replace('L/C','LC'));setValid(new Date(Date.now()+7*86400000).toISOString().slice(0,10));setEvidence('');setNotes('');setKey(crypto.randomUUID())}).catch(e=>{if(!cancelled)setFormErr(e.message)});
+  edge<Detail>('operator.rfq',{id:selected}).then(x=>{if(cancelled)return;setDetail(x);setDescription([x.requirement.product,packingOf(x.requirement)].filter(Boolean).join(' — '));setQuantity(String(Number(x.requirement.quantity)||''));setUnit(x.requirement.unit||'');setPrice('');setIncoterm(x.requirement.incoterm||x.rfq.incoterm||'');setPayment((x.requirement.paymentPreference||'').replace('L/C','LC'));setValid(new Date(Date.now()+7*86400000).toISOString().slice(0,10));setEvidence('');setExtra({origin:'مصر',documents:'فاتورة تجارية · قائمة تعبئة · شهادة منشأ · شهادة صحية',place:['CIF','CFR','DAP'].includes(x.requirement.incoterm||'')?x.requirement.deliveryPort||x.requirement.deliveryCountry||'':''});setNotes('');setKey(crypto.randomUUID())}).catch(e=>{if(!cancelled)setFormErr(e.message)});
   return()=>{cancelled=true};
  },[selected]);
  const open=(id:string)=>{setSelected(id);try{const u=new URL(window.location.href);if(id)u.searchParams.set('rfq',id);else u.searchParams.delete('rfq');history.replaceState(null,'',u)}catch{};if(id&&window.innerWidth<900)window.scrollTo({top:0})};
@@ -37,7 +37,7 @@ export default function Operations(){
  const test=/^TEST(?:\s|—|-|$)/i.test(detail?.requirement.product||'');const total=Number(quantity)*Number(price);
  async function issue(e:FormEvent<HTMLFormElement>){
   e.preventDefault();if(!detail||detail.offer||busy)return;setBusy(true);setFormErr('');setMessage('');
-  try{await edge('offers.issue',{rfqId:detail.rfq.id,currency,validUntil:new Date(valid+'T23:59:59Z').toISOString(),idempotencyKey:key,snapshot:{items:[{description,quantity:Number(quantity),unit,unitPrice:Number(price)}],terms:{incoterm,payment,notes},supplyEvidence:{reference:evidence}}});
+  try{await edge('offers.issue',{rfqId:detail.rfq.id,currency,validUntil:new Date(valid+'T23:59:59Z').toISOString(),idempotencyKey:key,snapshot:{items:[{description,quantity:Number(quantity),unit,unitPrice:Number(price)}],terms:{incoterm,payment,notes,...extra},supplyEvidence:{reference:evidence}}});
    setDetail(await edge<Detail>('operator.rfq',{id:detail.rfq.id}));setMessage('تم إصدار العرض وحفظه. يمكنك فتح مستند العرض ومشاركته مع العميل.');await load()
   }catch(x){setFormErr(x instanceof Error?x.message:'تعذر إصدار العرض')}finally{setBusy(false)}
  }
@@ -83,6 +83,7 @@ export default function Operations(){
         <div><dt>الوجهة</dt><dd>{p.flag&&<span className="ops-flag" aria-hidden>{p.flag} </span>}{p.label}</dd></div>
         <div><dt>شرط التسليم</dt><dd>{q.incoterm||detail.rfq.incoterm||'—'}</dd></div>
         <div><dt>الدفع المفضّل</dt><dd>{PAY[q.paymentPreference||'']||q.paymentPreference||'—'}</dd></div>
+        {q.buyerNote&&<div style={{gridColumn:'1/-1'}}><dt>ملاحظة العميل والشحن</dt><dd>{q.buyerNote}</dd></div>}
         <div><dt>وصل</dt><dd>{ago((detail.rfq as any).createdAt)||'—'}</dd></div>
        </dl>
       </div>
@@ -98,15 +99,21 @@ export default function Operations(){
       <form className="ops-card" onSubmit={issue}>
        <h2 className="ops-h2" style={{marginBottom:12}}>إصدار عرض سعر</h2>
        <div className="ops-form">
-        <label className="wide">وصف البند<input disabled={busy} required maxLength={500} value={description} onChange={e=>setDescription(e.target.value)}/></label>
+        <label className="wide">وصف البند (يراه العميل)<input disabled={busy} required maxLength={500} value={description} onChange={e=>setDescription(e.target.value)}/></label>
         <label>الكمية<input disabled={busy} required type="number" inputMode="decimal" min="0.001" max="1000000000" step="0.001" value={quantity} onChange={e=>setQuantity(e.target.value)}/></label>
         <label>الوحدة<input disabled={busy} required maxLength={30} value={unit} onChange={e=>setUnit(e.target.value)}/></label>
         <label>سعر الوحدة<input disabled={busy} required type="number" inputMode="decimal" min="0.01" max="1000000000" step="0.01" value={price} onChange={e=>setPrice(e.target.value)} placeholder="0.00"/></label>
         <label>العملة<select disabled={busy} value={currency} onChange={e=>setCurrency(e.target.value)}>{['USD','EUR','AED','SAR','EGP'].map(x=><option key={x}>{x}</option>)}</select></label>
         <label>شرط التسليم<select disabled={busy} required value={incoterm} onChange={e=>setIncoterm(e.target.value)}><option value="">اختر</option>{['FOB','CIF','CFR','EXW','DAP','FCA'].map(x=><option key={x}>{x}</option>)}</select></label>
+        <label>مكان التسليم المسمى<input disabled={busy} required={!test} maxLength={160} value={extra.place||''} onChange={e=>setExtra({...extra,place:e.target.value})} placeholder={['FOB','FCA','EXW'].includes(incoterm)?'مثال: ميناء الإسكندرية، مصر':'مثال: ميناء مومباسا، كينيا'}/></label>
         <label>الدفع<select disabled={busy} required value={payment} onChange={e=>setPayment(e.target.value)}><option value="">اختر</option><option value="LC">اعتماد مستندي (L/C)</option><option value="TT">تحويل بنكي (TT)</option><option value="OPEN_ACCOUNT">حساب مفتوح</option></select></label>
         <label>العرض صالح حتى<input disabled={busy} required type="date" min={new Date().toISOString().slice(0,10)} value={valid} onChange={e=>setValid(e.target.value)}/></label>
         {!test&&<label>مرجع عرض المورد<input disabled={busy} required maxLength={200} value={evidence} onChange={e=>setEvidence(e.target.value)} placeholder="رقم عرض المصنع أو المورد"/></label>}
+        <label className="wide">مواصفات الصنف (يراها العميل)<textarea disabled={busy} required={!test} maxLength={1000} value={extra.specification||''} onChange={e=>setExtra({...extra,specification:e.target.value})} placeholder="البروتين، الرطوبة، الرماد، الجلوتين…"/></label>
+        <label>موعد الشحن<input disabled={busy} required={!test} maxLength={200} value={extra.shipment||''} onChange={e=>setExtra({...extra,shipment:e.target.value})} placeholder="مثال: خلال 30 يومًا من فتح الاعتماد"/></label>
+        <label>بلد المنشأ<input disabled={busy} maxLength={100} value={extra.origin||''} onChange={e=>setExtra({...extra,origin:e.target.value})}/></label>
+        <label>نسبة السماح في الكمية<input disabled={busy} maxLength={100} value={extra.tolerance||''} onChange={e=>setExtra({...extra,tolerance:e.target.value})} placeholder="مثال: ±5%"/></label>
+        <label className="wide">المستندات<input disabled={busy} maxLength={500} value={extra.documents||''} onChange={e=>setExtra({...extra,documents:e.target.value})}/></label>
         <label className="wide">ملاحظات للعميل<textarea disabled={busy} maxLength={1000} value={notes} onChange={e=>setNotes(e.target.value)}/></label>
         <div className="ops-total wide"><span>الإجمالي</span><b>{Number.isFinite(total)&&total>0?total.toLocaleString('en',{maximumFractionDigits:2})+' '+currency:'—'}</b></div>
         <button className="ops-btn pri wide" disabled={busy}>{busy?'جارٍ الإصدار…':test?'إصدار عرض اختبار':'إصدار العرض'}</button>

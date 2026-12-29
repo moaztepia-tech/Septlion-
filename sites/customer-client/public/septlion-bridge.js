@@ -112,9 +112,9 @@
         packing: clean(x.description, 300) || null,
         knownFacts: { note: clean(x.note, 1000) || undefined, localProductId: x.productId || undefined },
       }, land ? {
-        // By land: the platform takes tons and sea terms only, so the number of trucks and the land
-        // term (DAP border / FCA mill) are written in the note and kept in the facts.
-        quantity: n * TRUCK_TONS, unit: 'MT', containerCount: null, incoterm: 'FOB',
+        // By land: the platform counts tons, so the number of trucks is written in the note and kept
+        // in the facts. The buyer's own term (DAP border / FCA mill) is the one that is saved.
+        quantity: n * TRUCK_TONS, unit: 'MT', containerCount: null, incoterm: landTerm(x),
         knownFacts: { note: [landNote(x, n), clean(x.note, 1000)].filter(Boolean).join(' · '), localProductId: x.productId || undefined,
           shipping: { mode: 'land', trucks: n, term: landTerm(x), tonsConfirmed: TRUCK_LOAD_KNOWN.includes(clean(x.dest)) } },
       } : {});
@@ -298,7 +298,8 @@
         // food-safety certificate, the sack, the trade terms, advance payment (a deal-breaker
         // that must not surprise anyone later), and the minimum load in its own line.
         // Figures every grade shares (extraction, moisture) wait for the enlarged view.
-        const certs = clean(spec.certificates, 160);
+        // Food-safety system certificates belong to the mill. They stay hidden until the team holds valid copies.
+        const certs = clean(spec.certificates, 160).split(/\s*[·،,]\s*/).filter(c => c && !/FSSC|ISO|HACCP/i.test(c)).join(' · ');
         const firstCert = certs.split(/\s*[·،,]\s*/)[0];
         // f(icon, card label, card value, group, label and value in the enlarged list)
         const f = (ic, l, v, g, zl, zv) => ({ ic, l, v, g, zl, zv: zv == null ? v : zv });
@@ -314,9 +315,7 @@
         if (val('grade', 24)) card.push(f('type', 'الدرجة', val('grade', 24), 'q', 'الدرجة'));
         else if (val('protein')) card.push(f('wheat', '', 'بروتين ' + val('protein'), 'q', 'البروتين', val('protein')));
         if (val('origin')) card.push(f('origin', 'المنشأ', 'منشأ ' + val('origin'), 'c', 'المنشأ', val('origin')));
-        // "حلال · FSSC": the certificate import needs and the one food buyers audit for.
-        const certCard = [firstCert, firstCert !== 'FSSC 22000' && /FSSC/i.test(certs) ? 'FSSC' : ''].filter(Boolean).join(' · ');
-        if (firstCert) card.push(Object.assign(f('brand', '', certCard, 'c', 'الشهادات'), { zoom: certs === firstCert }));
+        if (firstCert) card.push(Object.assign(f('brand', '', firstCert, 'c', 'الشهادات'), { zoom: certs === firstCert }));
         const unit = [pack.split(' ')[0], size].filter(Boolean).join(' ');
         if (unit) card.push(Object.assign(f('size', 'التعبئة', unit, 's', 'التعبئة'), { zoom: false }));
         // Tons per container, for the quote sheet's automatic tonnage: set by the team as
@@ -331,12 +330,14 @@
         // It gets its own full line under the six facts, so it is never cut short.
         const UNIT_AR = { MT: 'طن', KG: 'كجم', FCL: 'حاوية' };
         const moq = Number(sku.minimumOrderQty) > 0 && UNIT_AR[sku.unit] ? sku.minimumOrderQty + ' ' + UNIT_AR[sku.unit] : '';
-        const wide = !val('container') && moq ? [Object.assign(f('box', 'أقل طلب', 'أقل طلب: ' + moq, 's', 'أقل طلب', moq), { wide: true })] : val('container') ? [Object.assign(f('box', 'أقل طلب', 'أقل طلب: ' + ['حاوية ' + val('container'), tpc ? +tpc.toFixed(1) + ' طن' : ''].filter(Boolean).join(' · ') + (perBox ? '\n' + perBox : ''), 's', 'أقل طلب', 'حاوية ' + val('container')), { wide: true })] : [];
+        const wide = !val('container') && moq ? [Object.assign(f('box', 'أقل طلب', 'أقل طلب: ' + moq, 's', 'أقل طلب', moq), { wide: true })] : val('container') ? [Object.assign(f('box', 'أقل طلب', 'أقل طلب: ' + ['حاوية ' + val('container'), tpc ? 'حتى ' + +tpc.toFixed(1) + ' طن' : ''].filter(Boolean).join(' · ') + (perBox ? '\n' + perBox : ''), 's', 'أقل طلب', 'حاوية ' + val('container')), { wide: true })] : [];
         // The card shows only the trade terms ("FOB أو CIF"); the enlarged view shows them in full.
         const terms = [...new Set(val('delivery', 80).toUpperCase().match(/\b(EXW|FCA|FOB|CFR|CIF|CPT|CIP|DAP|DPU|DDP)\b/g) || [])];
+        // The same three sea terms as the quotation sheet and the country pages.
+        if (terms.includes('FOB') && terms.includes('CIF') && !terms.includes('CFR')) terms.push('CFR');
         // Sea and land terms together read "بحر أو بر" on the card.
         const seaLand = terms.includes('DAP') && terms.some(x => x !== 'DAP');
-        if (val('delivery', 80)) card.push(f('ship', 'التسليم', seaLand ? 'بحر أو بر' : terms.length ? terms.join(' أو ') : val('delivery', 80), 's', 'التسليم', val('delivery', 80)));
+        if (val('delivery', 80)) card.push(f('ship', 'التسليم', seaLand ? 'بحر أو بر' : terms.length > 2 ? terms.join(' · ') : terms.length ? terms.join(' أو ') : val('delivery', 80), 's', 'التسليم', val('delivery', 80)));
         // Full payment before shipping (advance transfer or a letter of credit, as Egypt requires)
         // shows as "LC أو تحويل"; other short terms show as they are, longer ones when enlarged.
         const payFull = /قبل الشحن/.test(val('payment', 120)) ? PAYMENT_TEXT : val('payment', 120), payShort = payFull === PAYMENT_TEXT ? 'LC أو تحويل' : payFull;
@@ -628,6 +629,7 @@
       if (need.includes('payment')) h += seg('sbPay', 'الدفع', [['LC', 'اعتماد مستندي'], ['TT', 'تحويل بنكي'], ['OTHER', 'نتفق لاحقًا']], saved.payment || 'OTHER');
       h += '<p class="err" id="sbErr" role="alert">' + escH(message || '') + '</p>';
       h += '<button class="btn btn-primary" type="submit" style="margin-top:14px">أرسل الطلب <span class="arrow">←</span></button>';
+      h += '<p class="hint" style="margin-top:10px;text-align:center"><a href="/privacy/" target="_blank" rel="noopener">كيف نستخدم بياناتك؟</a></p>';
     } else {
       h += '<p class="hint">أرسلنا رمزًا إلى <b dir="ltr">' + escH(api._pending.contact.email) + '</b>. اكتبه هنا. قد يصل إلى مجلد الرسائل غير المرغوبة.</p>';
       h += field('sbCode', 'رمز التحقق', 'class="input sb-code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required', '');

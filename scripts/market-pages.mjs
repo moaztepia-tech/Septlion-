@@ -145,8 +145,8 @@ const T = {
     dir: 'rtl', locale: 'ar_AR', home: '/', homeLabel: 'الرئيسية', all: 'كل الأسواق',
     title: m => `توريد دقيق القمح إلى ${m} بالجملة | زولانا من SEPTLION`,
     desc: (m, to) => `دقيق قمح زولانا بالجملة للمستوردين والمخابز وتجار الجملة في ${m}. أقل طلب حاوية 20 قدماً، ${to}. اطلب عرض سعر.`,
-    to: (port, road) => road ? `والشحن عبر ${port} ثم بالشاحنات` : `والتسليم إلى ${port} أو الميناء الذي تختاره`,
-    kicker: r => `${r} · توريد تجاري بين الشركات`,
+    to: (port, road) => road ? `والشحن عبر ${port} ثم بالشاحنات` : `والشحن إلى ${port} أو الميناء الذي تختاره`,
+    kicker: r => `${r} · توريد بالجملة`,
     h1: m => `توريد دقيق القمح إلى ${m}`,
     lead: (m, port) => `دقيق قمح زولانا للمستوردين والمخابز وتجار الجملة في ${m}. أرسل الصنف والكمية والتعبئة وميناء الوصول (مثل ${port})، ويصلك عرض سعر واحد واضح يشمل المواصفات وشروط الشحن والدفع.`,
     wa: 'اطلب عرض سعر على واتساب', waText: m => `مرحباً، أريد عرض سعر لدقيق قمح زولانا إلى ${m}.`, mail: 'راسلنا بالبريد',
@@ -155,7 +155,7 @@ const T = {
     howH: 'كيف يتم الطلب', steps: [['أرسل احتياجك', 'الصنف، والكمية بالحاويات، والتعبئة، وميناء الوصول.'], ['استلم عرضاً واحداً', 'المواصفات والكمية والميناء وشرط الشحن (FOB أو CFR أو CIF) وشروط الدفع في عرض واحد.'], ['تابع طلبك', 'بعد الاتفاق تنسّق SEPTLION التوريد والتصنيع والمستندات والشحن حتى نقطة التسليم المتفق عليها.']],
     sendH: 'ماذا ترسل لنا؟', send: ['الصنف ووزن العبوة (50 أو 25 أو 10 أو 1 كجم)', 'الكمية بعدد الحاويات وتكرار الطلب', 'ميناء الوصول أو مدينة التسليم', 'شرط الشحن المفضل: FOB أو CFR أو CIF', 'أي مواصفات أو شهادات مطلوبة في بلدك'],
     faqH: 'أسئلة شائعة',
-    faq: (m, to, min) => [[`هل تورّدون دقيق القمح إلى ${m}؟`, `نعم، نجهّز عرض سعر لأي مشترٍ تجاري في ${m}، ${to}.`], ['ما أقل كمية؟', min + '.'], ['ما التعبئة المتاحة؟', 'أكياس 50 و25 كجم، وأكياس 10 كجم، وعبوات 1 كجم في ربطة من 10.'], ['هل السعر ثابت؟', 'لا. السعر يُبنى على الكمية والتعبئة والوجهة وشرط الشحن، ويصلك في عرض السعر.'], ['من هي SEPTLION؟', 'شركة تجارة بين الشركات مسجلة في الولايات المتحدة، تحوّل طلب المشتري إلى عرض سعر واحد وتنسّق التوريد والشحن حتى التسليم.']],
+    faq: (m, to, min) => [[`هل تورّدون دقيق القمح إلى ${m}؟`, `نعم، نجهّز عرض سعر لأي مشترٍ تجاري في ${m}، ${to}.`], ['ما أقل كمية؟', min + '.'], ['ما التعبئة المتاحة؟', 'أكياس 50 و25 كجم، وأكياس 10 كجم، وعبوات 1 كجم في ربطة من 10.'], ['هل السعر ثابت؟', 'لا. السعر يُبنى على الكمية والتعبئة والوجهة وشرط الشحن، ويصلك في عرض السعر.'], ['من هي SEPTLION؟', 'شركة تجارة بالجملة مسجلة في الولايات المتحدة، تحوّل طلب المشتري إلى عرض سعر واحد وتنسّق التوريد والشحن حتى التسليم.']],
     others: 'أسواق أخرى', footer: 'SEPTLION LLC · مسجلة في الولايات المتحدة',
     idxTitle: 'توريد دقيق القمح إلى أفريقيا والشرق الأوسط | SEPTLION', idxH1: 'أسواقنا في أفريقيا والشرق الأوسط', idxLead: 'اختر بلدك لترى أصناف زولانا وطريقة طلب عرض السعر والتسليم إلى أقرب ميناء.',
   },
@@ -163,7 +163,7 @@ const T = {
     dir: 'ltr', locale: 'fr_FR', home: '/fr/', homeLabel: 'Accueil', all: 'Tous les marchés',
     title: m => `Farine de blé en gros ${m} | ZOLLANA par SEPTLION`,
     desc: (m, to) => `Farine de blé ZOLLANA en gros ${m} pour importateurs et boulangeries. Dès un conteneur de 20 pieds, ${to}.`,
-    to: (port, road) => road ? `acheminement par ${port}, puis par camion` : `livraison à ${port} ou au port de votre choix`,
+    to: (port, road) => road ? `acheminement par ${port}, puis par camion` : `expédition vers ${port} ou le port de votre choix`,
     kicker: r => `${r} · Fourniture B2B`,
     h1: m => `Farine de blé en gros ${m}`,
     lead: (m, port) => `Farine de blé ZOLLANA pour importateurs, boulangeries et grossistes ${m}. Indiquez le produit, la quantité, l'emballage et le port de destination (par exemple ${port}) : vous recevez une seule cotation claire avec spécifications, Incoterm et conditions de paiement.`,
@@ -181,7 +181,7 @@ const T = {
     dir: 'ltr', locale: 'en_US', home: '/en/', homeLabel: 'Home', all: 'All markets',
     title: m => `Wholesale Wheat Flour Supply to ${m} | ZOLLANA by SEPTLION`,
     desc: (m, to) => `ZOLLANA wheat flour in bulk for importers and bakeries in ${m}. From one 20 ft container, ${to}. Request a quotation.`,
-    to: (port, road) => road ? `shipped through ${port}, then by truck` : `delivered to ${port} or your chosen port`,
+    to: (port, road) => road ? `shipped through ${port}, then by truck` : `shipped to ${port} or your chosen port`,
     kicker: r => `${r} · B2B supply`,
     h1: m => `Wheat flour supply to ${m}`,
     lead: (m, port) => `ZOLLANA wheat flour for importers, bakeries and wholesalers in ${m}. Send the product, quantity, packing and destination port (for example ${port}) and receive one clear quotation with specification, Incoterm and payment terms.`,
@@ -193,13 +193,13 @@ const T = {
     faqH: 'Frequently asked questions',
     faq: (m, to, min) => [[`Do you supply wheat flour to ${m}?`, `Yes. We prepare a quotation for any commercial buyer in ${m}, ${to}.`], ['What is the minimum order?', min + '.'], ['Which packing is available?', '50 kg and 25 kg sacks, 10 kg bags and 1 kg packs, shrink-wrapped.'], ['Is the price fixed?', 'No. The price depends on volume, packing, destination and Incoterm, and is given in the quotation.'], ['Who is SEPTLION?', 'A US-registered B2B trading company that turns a buyer requirement into one quotation and coordinates supply and shipping through to delivery.']],
     others: 'Other markets', footer: 'SEPTLION LLC · Registered in the United States',
-    idxTitle: 'Wholesale Wheat Flour Supply to Africa and the Middle East | SEPTLION', idxH1: 'Our markets in Africa and the Middle East', idxLead: 'Choose your country to see the ZOLLANA range, how to request a quotation and delivery to your nearest port.',
+    idxTitle: 'Wheat Flour Supply by Country: Africa and the Middle East | SEPTLION', idxH1: 'Our markets in Africa and the Middle East', idxLead: 'Choose your country to see the ZOLLANA range, how to request a quotation and delivery to your nearest port.',
   },
   pt: {
     dir: 'ltr', locale: 'pt_PT', home: '/en/', homeLabel: 'Início', all: 'Todos os mercados',
     title: m => `Farinha de trigo por grosso ${m} | ZOLLANA da SEPTLION`,
     desc: (m, to) => `Farinha de trigo ZOLLANA por grosso para importadores e padarias ${m}. Mínimo: um contentor de 20 pés, ${to}.`,
-    to: port => `entregue em ${port} ou no porto da sua escolha`,
+    to: port => `enviada para ${port} ou para o porto da sua escolha`,
     kicker: r => `${r} · Fornecimento B2B`,
     h1: m => `Farinha de trigo por grosso ${m}`,
     lead: (m, port) => `Farinha de trigo ZOLLANA para importadores, padarias e grossistas ${m}. Indique o produto, a quantidade, a embalagem e o porto de destino (por exemplo ${port}) e receba uma única cotação clara, com especificação, Incoterm e condições de pagamento.`,
@@ -351,9 +351,9 @@ export function dock(lang, wa) {
 <nav class="dock" aria-label="${u.menu}"><div class="dock-in">${items.map(([href, icon, text]) => `<a href="${href}">${icon}${esc(text)}</a>`).join('')}</div></nav>`;
 }
 
-export function productGrid(products, lang) {
+export function productGrid(products, lang, from = '') {
   const t = T[lang];
-  return `<div class="products">${products.map(p => ({...productIn(p, lang), href: productPath(p.id.replace(/\d+$/, ''), lang)})).map(e => `<article class="pcard">${productVisual({image: e.image && esc(e.image), alt: esc(`${e.name} ${e.size} — ${e.brand}`), name: esc(e.name), size: esc(e.size)})}
+  return `<div class="products">${products.map(p => ({...productIn(p, lang), href: productPath(p.id.replace(/\d+$/, ''), lang) + (from ? `?country=${from}` : '')})).map(e => `<article class="pcard">${productVisual({image: e.image && esc(e.image), alt: esc(`${e.name} ${e.size} — ${e.brand}`), name: esc(e.name), size: esc(e.size)})}
 <div class="pbody"><span class="ptype">${esc(e.brand)} · ${esc(e.type)}</span><h3 class="pname">${e.href ? `<a href="${e.href}">${esc(e.name)}</a>` : esc(e.name)}</h3><dl class="pfacts"><div><dt>${t.labels[0]}</dt><dd>${esc(e.pack)}</dd></div><div><dt>${t.labels[1]}</dt><dd>${esc(e.moq)}</dd></div><div><dt>${t.labels[2]}</dt><dd>${esc(e.perContainer)}</dd></div>${e.use ? `<div><dt>${t.labels[3]}</dt><dd>${esc(e.use)}</dd></div>` : ''}</dl></div></article>`).join('')}</div>`;
 }
 
@@ -361,6 +361,8 @@ export const stepsList = (lang, mode) => `<ol class="steps">${T[lang].steps.map(
 export const tradeBlock = (lang, slug) => `<div class="tgrid">${tradeFor(lang, slug).map(([k, v]) => `<div class="panel"><h3>${esc(k)}</h3><p>${esc(v)}</p></div>`).join('')}</div>`;
 export const faqList = items => `<div class="faq">${items.map(([q, a], i) => `<details${i === 0 ? ' open' : ''}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>`;
 
+// These pages exist in English only; the Portuguese label says so.
+const PT_LINKS = {'How the price per ton is built': 'Como se calcula o preço por tonelada (em inglês)', 'How many bags fit in a container': 'Quantos sacos cabem num contentor (em inglês)', 'About us': 'Quem somos (em inglês)', Privacy: 'Privacidade (em inglês)'};
 export function marketPage(m, lang, products, demand = []) {
   const t = T[lang], u = U[lang], name = nameIn(m, lang), say = phraseIn(m, lang), port = portIn(m, lang), url = marketUrl(m, lang);
   const alternates = m.langs.length > 1 ? [...m.langs.map(l => ({lang: l, href: marketUrl(m, l)})), {lang: 'x-default', href: marketUrl(m, m.langs[0])}] : [];
@@ -387,16 +389,16 @@ export function marketPage(m, lang, products, demand = []) {
   return pageHead({lang, title, desc, url, alternates, jsonld}) + topBar(lang, {home: t.home, alt, wa, request: true}) + `
 <main>
 <section class="hero market wrap"><div class="hx-top"><span>${esc(REGIONS[m.region][lang])}</span><span dir="ltr">SEPTLION LLC · USA</span></div><h1>${esc(t.h1(say))}</h1>
-${quoteForm(m, lang, wa, products, ship?.mode === 'both')}
+${quoteForm(m, lang, wa, products, ship?.mode === 'both', {port: seaport})}
 <p class="lead">${esc(t.lead(say, seaport))}</p>${landNote}
 <div class="facts">${factNames.map((f, i) => `<div><span>${esc(f)}</span><b>${esc(factVals[i])}</b></div>`).join('')}</div></section>
 ${(BRIEFS[m.slug]?.[lang] || []).length ? `<section class="block wrap" aria-labelledby="bH"><div class="brief"><div><span class="eyebrow">${esc(REGIONS[m.region][lang])}</span><h2 id="bH">${esc(BRIEF_TITLE[lang](lang === 'fr' ? phraseIn(m, 'fr').replace(/^(au|en|à|pour) /, (x) => ({'au ': 'au ', 'en ': 'en ', 'à ': 'à ', 'pour ': 'vers '})[x]) : name))}</h2></div><ol class="points">${BRIEFS[m.slug][lang].map(b => `<li>${esc(b)}</li>`).join('')}</ol></div></section>` : ''}
-<section class="block wrap" id="products" aria-labelledby="pH"><div class="head"><div><h2 id="pH">${esc(t.prodH)}</h2><p class="sub">${esc(t.prodSub)}</p></div></div>${productGrid(products, lang)}</section>
+<section class="block wrap" id="products" aria-labelledby="pH"><div class="head"><div><h2 id="pH">${esc(t.prodH)}</h2><p class="sub">${esc(t.prodSub)}</p></div></div>${productGrid(products, lang, m.slug)}</section>
 <section class="block wrap" id="how" aria-labelledby="hH"><div class="head"><div><h2 id="hH">${esc(t.howH)}</h2></div></div>${stepsList(lang, mode)}</section>
 <section class="block wrap" aria-labelledby="tH"><div class="head"><div><h2 id="tH">${esc(TRADE[lang].h)}</h2></div></div>${tradeBlock(lang, m.slug)}</section>
 <section class="block wrap" aria-labelledby="sH"><div class="split"><div class="panel"><h2 id="sH" style="font-size:26px;margin:0 0 18px">${esc(t.sendH)}</h2><ul class="checks">${t.send.map(s => `<li>${esc(withTerms(s, mode))}</li>`).join('')}</ul></div>
 <div class="panel"><p class="sub" style="margin:0 0 12px">${esc(u.msgLabel)}</p><p class="msg">${esc(msg)}</p><a class="btn pri" style="width:100%" href="${esc(wa)}">${ICON_WA}${esc(t.wa)}</a></div></div></section>
-<section class="block wrap" aria-labelledby="fH"><div class="head"><h2 id="fH">${esc(t.faqH)}</h2></div>${faqList(faq)}<ul class="chips" style="margin-top:18px">${[...footLinks(lang), ...companyLinks(lang)].map(([h, l]) => `<li><a href="${h}">${esc(l)}</a></li>`).join('')}</ul></section>
+<section class="block wrap" aria-labelledby="fH"><div class="head"><h2 id="fH">${esc(t.faqH)}</h2></div>${faqList(faq)}<ul class="chips" style="margin-top:18px">${[...footLinks(lang), ...companyLinks(lang)].map(([h, l]) => `<li><a href="${h}">${esc(lang === 'pt' && PT_LINKS[l] || l)}</a></li>`).join('')}</ul></section>
 <section class="wrap"><div class="band"><div><h2>${esc(u.bandH)}</h2><p>${esc(u.bandP)}</p></div><div class="cta"><a class="btn pri" href="${esc(wa)}">${ICON_WA}${esc(t.wa)}</a><a class="btn" href="mailto:${EMAIL}">${esc(u.email)}</a></div></div></section>
 ${demandRoutes(m, lang, demand)}
 ${same ? `<section class="block wrap" aria-labelledby="oH"><div class="head"><h2 id="oH" style="font-size:24px">${esc(t.others)}</h2></div><ul class="chips">${same}</ul></section>` : ''}

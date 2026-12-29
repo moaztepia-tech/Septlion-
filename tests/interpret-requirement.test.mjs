@@ -107,3 +107,8 @@ test('the prompt keeps catalog names and forbids unprompted welcomes',()=>{
  assert.ok(m.SYSTEM_PROMPT.includes('never use the word «واصل»'));
  assert.ok(m.SYSTEM_PROMPT.includes('Never mention artificial intelligence'));
 });
+
+test('phone numbers in any digits, and in the known fields, never reach the AI provider',()=>{
+ assert.equal(m.stripContacts('رقمي +٢٤٩٩١٢٣٤٥٦٧٨'),'رقمي [phone]');assert.equal(m.stripContacts('۰۹۱۲۳۴۵۶۷۸'),'[phone]');
+ assert.doesNotMatch(m.contextualMessage('x',{fields:{destination:'جدة +966501234567'},history:[]}),/501234567/);
+});

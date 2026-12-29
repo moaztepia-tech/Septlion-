@@ -13,7 +13,7 @@ export function BuyerShell({children,title,eyebrow='SEPTLION',context}:{children
  return <main ref={root} className="buyer-app v3-app" lang={lang} dir={lang==='ar'?'rtl':'ltr'}>
   <BuyerTopBar lang={lang}/>
   {title&&<div className="v3-context"><div><small>{eyebrow}</small><span>{title}</span></div></div>}
-  {inTrade&&p!=='/requests'&&<nav className="trade-subnav" aria-label="مراحل الطلب المحدد">{tradeNavigation(context).map(link=>link.href?<a key={link.path} className={p===link.path?'active':''} aria-current={p===link.path?'page':undefined} href={link.href}>{link.label}</a>:<span key={link.path} aria-disabled="true">{link.label}</span>)}</nav>}
+  {inTrade&&p!=='/requests'&&<nav className="trade-subnav" aria-label="مراحل الطلب المحدد">{tradeNavigation(context).filter(link=>link.href).map(link=><a key={link.path} className={p===link.path?'active':''} aria-current={p===link.path?'page':undefined} href={link.href!}>{link.label}</a>)}</nav>}
   <div className="buyer-body v3-body">{children}</div>
   <BuyerContact lang={lang}/><BuyerDock lang={lang}/>
  </main>

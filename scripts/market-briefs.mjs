@@ -181,7 +181,7 @@ export const BRIEFS = {
   },
 };
 
-export const BRIEF_TITLE = {ar: m => `ما يهم المستورد في ${m}`, fr: m => `Ce qui compte pour importer ${m}`, en: m => `What matters when importing into ${m}`, pt: m => `O que conta para importar ${m}`};
+export const BRIEF_TITLE = {ar: m => `ما يهم المستورد في ${m}`, fr: m => `Ce qui compte pour importer ${m}`, en: m => `What matters when importing into ${m}`, pt: m => `O que conta ao importar ${m}`};
 
 // Documents and terms an importer can expect, in every market.
 export const TRADE = {
@@ -206,7 +206,7 @@ export const TRADE = {
   pt: {h: 'Documentos e condições', items: [
     ['Documentos', 'Fatura comercial, lista de embalagem, conhecimento de embarque, certificado de origem e certificado sanitário. Certificado halal e certificado de análise a pedido.'],
     ['Inspeção', 'Inspeção independente antes do embarque (SGS, Bureau Veritas…) a pedido, com o custo acordado na cotação.'],
-    ['Especificação', 'Indique o que precisa: proteína, humidade, cinzas, glúten húmido, falling number e fortificação. Ficam fixados na cotação e no contrato.'],
+    ['Especificação', 'Indique o que precisa: proteína, humidade, cinzas, glúten húmido, índice de queda e fortificação. Ficam fixados na cotação e no contrato.'],
     ['Pagamento', 'Carta de crédito pelo valor total, ou transferência bancária: sinal na assinatura e saldo antes do embarque, conforme o contrato.'],
   ]},
 };

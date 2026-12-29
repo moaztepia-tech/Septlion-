@@ -7,7 +7,7 @@ import {PlatformIcon} from './platform-header';
 import '../app/ops-console.css';
 
 export type OpsBuyer={name:string|null;company:string|null;email:string|null;whatsapp:string|null}|null;
-export type OpsRequirement={product:string;quantity:number|string|null;unit:string|null;containerCount?:number|null;packing?:string|{display?:string}|null;deliveryPort:string|null;deliveryCountry:string|null;incoterm?:string|null;paymentPreference?:string|null;market?:string;buyer?:OpsBuyer};
+export type OpsRequirement={product:string;quantity:number|string|null;unit:string|null;containerCount?:number|null;packing?:string|{display?:string}|null;deliveryPort:string|null;deliveryCountry:string|null;incoterm?:string|null;paymentPreference?:string|null;market?:string;buyer?:OpsBuyer;buyerNote?:string|null};
 export type OpsRfq={id:string;reference:string;status:string;createdAt?:string;incoterm?:string|null;deliveryCountry?:string|null;deliveryPort?:string|null;requirement?:OpsRequirement|null};
 
 const FLAG_ISO:Record<string,string>={'السعودية':'SA','السودان':'SD','الإمارات':'AE','مصر':'EG','تنزانيا':'TZ','كينيا':'KE','اليمن':'YE','غانا':'GH','نيجيريا':'NG','جيبوتي':'DJ','تشاد':'TD','قطر':'QA','الكويت':'KW','عمان':'OM','الأردن':'JO','ليبيا':'LY','إثيوبيا':'ET','الصومال':'SO','إريتريا':'ER'};

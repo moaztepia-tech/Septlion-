@@ -74,7 +74,7 @@ const css = `<style>.pp h1{text-align:center;max-width:none;margin:18px 0 12px}.
 .pp #how .steps,.pp #docs .tgrid{gap:0}.pp #how .steps li{display:grid;grid-template-columns:44px 1fr}.pp #how .steps li:before{grid-row:1/3;font-size:24px;margin:4px 0 0}
 #compare thead{display:none}#compare tr{display:grid;grid-template-columns:1fr auto;padding:10px 0;border-bottom:1px solid #2c4670}#compare tr:last-child{border:0}#compare tr>*{border:0;padding:2px 0;align-self:center}#compare td:nth-child(2){grid-row:2;grid-column:1/-1}#compare td:nth-child(3){grid-row:1;grid-column:2}}</style>`;
 
-const countriesIn = lang => MARKETS.map(m => [m.slug, countryName(m, lang), m.names.en]).sort((a, b) => a[1].localeCompare(b[1], lang));
+const countriesIn = lang => MARKETS.filter(m => m.slug !== 'egypt').map(m => [m.slug, countryName(m, lang), m.names.en]).sort((a, b) => a[1].localeCompare(b[1], lang));
 const waLink = text => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
 const WA_TEXT = {
   ar: s => `مرحباً SEPTLION،\nأحتاج عرض سعر: ${s}.\nالعبوة: …\nالكمية (عدد الحاويات): …\nميناء الوصول: …`,
