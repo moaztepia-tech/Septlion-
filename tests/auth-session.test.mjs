@@ -93,7 +93,7 @@ test('a second 401 stops retrying and clears the rejected session', async t => {
 test('temporary refresh failure preserves the session for a later retry', async t => {
   const { api } = await setup(t); const old = session(now() - 1); api.saveSession(old); let failed = false;
   globalThis.fetch = async url => { if (refreshURL(url) && !failed) { failed = true; return reply(503, { message: 'Temporary Auth outage' }); } if (refreshURL(url)) return reply(200, session()); return reply(200, { ok: true }); };
-  await assert.rejects(api.edge('me'), /Temporary Auth outage/); assert.equal(api.accessToken(), old.access_token);
+  await assert.rejects(api.edge('me'), /تعذر تجديد جلسة الدخول مؤقتًا/); assert.equal(api.accessToken(), old.access_token);
   assert.deepEqual(await api.edge('me'), { ok: true });
 });
 
@@ -125,7 +125,7 @@ test('switching account during refresh neither overwrites nor submits under the 
 
 test('business failures and rate limits do not replay a mutation', async t => {
   const { api } = await setup(t); api.saveSession(session());
-  for (const status of [400, 403, 429, 500]) { let calls = 0; globalThis.fetch = async () => { calls++; return reply(status, { error: 'Fixture failure' }); }; await assert.rejects(api.edge('requirements.create'), /Fixture failure/); assert.equal(calls, 1); assert.equal(api.hasSession(), true); }
+  for (const status of [400, 403, 429, 500]) { let calls = 0; globalThis.fetch = async () => { calls++; return reply(status, { error: 'Fixture failure' }); }; await assert.rejects(api.edge('requirements.create'), /تعذر تنفيذ الطلب/); assert.equal(calls, 1); assert.equal(api.hasSession(), true); }
 });
 
 test('legacy access/refresh storage upgrades during refresh', async t => {

@@ -88,6 +88,35 @@ test('phone numbers are split into country and local number', () => {
   assert.deepEqual(B.splitPhone('', 'SA'), { iso: 'SA', national: '' });
 });
 
+test('every country the quote sheet serves has its code, and other numbers stay whole', () => {
+  const page = require('node:fs').readFileSync(__dirname + '/public/index.html', 'utf8');
+  const served = [...new Set([...page.match(/const DEST=\[(.*?)\]\];/s)[1].matchAll(/\['[^']*','([^']*)'/g)].map(m => m[1]))];
+  assert.ok(served.length > 60);
+  assert.deepEqual(served.filter(c => !B.isoOf(c)), []);
+  const codes = B.COUNTRIES.map(c => c[1]).filter(Boolean);
+  assert.deepEqual(codes.filter(c => codes.some(o => o !== c && o.startsWith(c))), [], 'no code starts another');
+  assert.deepEqual(B.splitPhone('+256 772 123 456', 'SD'), { iso: 'UG', national: '772123456' });
+  assert.deepEqual(B.splitPhone('254712345678', 'SD'), { iso: 'KE', national: '712345678' });
+  assert.deepEqual(B.splitPhone('0701020304', 'CI'), { iso: 'CI', national: '0701020304' });
+  assert.equal(B.joinPhone('CI', '0701020304'), '+225 070 102 0304');
+  assert.deepEqual(B.splitPhone('+49 151 23456789', 'SD'), { iso: 'ZZ', national: '4915123456789' });
+  assert.equal(B.joinPhone('ZZ', '4915123456789'), '+4915123456789');
+  assert.equal(B.checkPhone('ZZ', '4915123456789'), '');
+});
+
+test('a land request keeps its trucks and its land term', () => {
+  const x = { id: 'RFQ-9', kind: 'sku', title: 'دقيق', dest: 'الكويت', qty: 2, mode: 'land', incoterm: 'FCA' }, who = { ...contact, whatsapp: '+965 5512 3456' };
+  const kw = B.buildIntake(x, who, { lang: 'en' });
+  assert.equal(kw.quantity, '2 trucks'); assert.equal(kw.incoterm, 'FCA');
+  assert.match(kw.notes, /2 شاحنة \(حمولة الشاحنة يحددها الفريق\) · FCA/); assert.match(kw.notes, /لغة المشتري: الإنجليزية/);
+  const sd = B.buildIntake({ ...x, dest: 'السودان', incoterm: 'DAP' }, who, {});
+  assert.equal(sd.incoterm, 'DAP');
+  assert.match(sd.notes, /نحو 80 طن\) · DAP/); assert.doesNotMatch(sd.notes, /لغة/);
+  const signed = B.buildInput({ ...x, note: 'عاجل' }, who, {}, null);
+  assert.deepEqual(signed.knownFacts.shipping, { mode: 'land', trucks: 2, term: 'FCA', delivery: undefined, place: undefined, tonsConfirmed: false });
+  assert.match(signed.knownFacts.note, /FCA · عاجل/);
+});
+
 test('phone numbers are grouped, checked and joined', () => {
   assert.equal(B.formatNational('912345678'), '912 345 678');
   assert.equal(B.formatNational('55123456'), '5512 3456');
@@ -120,9 +149,9 @@ test('home page cards come from the team panel catalog', () => {
   assert.equal(a.size, '50 كجم');
   assert.equal(a.pack, 'شوال منسوج');
   assert.deepEqual(a.imgs, ['https://www.septlion.com/new-app/uploads/a.webp', 'https://www.septlion.com/new-app/uploads/b.webp']);
-  assert.deepEqual(a.fields.map(f => f.v), ['شوال 50 كجم', 'أقل طلب: حاوية 20 قدماً · 22.5 طن\n450 شوالاً', 'نحو 450 شوالاً', 'شوال منسوج', '50 كجم']);
+  assert.deepEqual(a.fields.map(f => f.v), ['شوال 50 كجم', 'أقل طلب: حاوية 20 قدماً · حتى 22.5 طن\n450 شوالاً', 'نحو 450 شوالاً', 'شوال منسوج', '50 كجم']);
   // On the card: the unit, then the minimum load on its own line; the rest is for the enlarged view.
-  assert.deepEqual(a.fields.filter(f => f.card !== false).map(f => f.v), ['شوال 50 كجم', 'أقل طلب: حاوية 20 قدماً · 22.5 طن\n450 شوالاً']);
+  assert.deepEqual(a.fields.filter(f => f.card !== false).map(f => f.v), ['شوال 50 كجم', 'أقل طلب: حاوية 20 قدماً · حتى 22.5 طن\n450 شوالاً']);
   assert.equal(a.fields[1].wide, true);
   // 450 bags of 50 kg: 22.5 tons per container, for the quote sheet's tonnage.
   assert.equal(a.tpc, 22.5);
@@ -138,9 +167,9 @@ test('quality facts come first on the card', () => {
     specifications: { packing: 'شوال منسوج 50 كجم', protein: '12%', moisture: 'حتى 14%', origin: 'مصر', certificates: 'حلال · FSSC 22000 · ISO 22000', payment: 'كاملاً قبل الشحن بتحويل مقدم أو اعتماد مستندي', gluten: '26 – 28%', ash: '0.60 – 0.65%', extraction: '72%', container: '20 قدماً', delivery: 'FOB مصر أو CIF ميناؤك' } }] }]);
   const fs = d.products[0].fields;
   assert.deepEqual(fs.slice(0, 7).map(f => f.v),
-    ['بروتين 12%', 'منشأ مصر', 'حلال · FSSC', 'شوال 50 كجم', 'FOB أو CIF', 'الدفع قبل الشحن', 'أقل طلب: حاوية 20 قدماً']);
+    ['بروتين 12%', 'منشأ مصر', 'حلال', 'شوال 50 كجم', 'FOB · CIF · CFR', 'LC أو تحويل', 'أقل طلب: حاوية 20 قدماً']);
   assert.equal(fs[4].zv, 'FOB مصر أو CIF ميناؤك');
-  assert.equal(fs[5].zv, 'كاملاً قبل الشحن بتحويل مقدم أو اعتماد مستندي');
+  assert.equal(fs[5].zv, 'اعتماد مستندي بكامل القيمة، أو تحويل بنكي: مقدّم عند التعاقد والباقي قبل الشحن، حسب العقد', 'the approved payment terms replace the older catalog wording');
   assert.equal(fs[6].wide, true);
   // In the enlarged view the packing and size are listed apart, and the short unit is hidden.
   assert.equal(fs[3].zoom, false);
@@ -178,5 +207,26 @@ test('tons per container read thousands and the single-pack count', () => {
   const d = B.fromPlatform([{ id: 'p', name: 'زولانا أساسي', sector: { name: 'الأغذية' }, skus: [{ id: 'sku-asasi-1', name: 'زولانا أساسي 1 كجم', unit: 'FCL', minimumOrderQty: 1,
     specifications: { packing: 'كيس ورقي 1 كجم', container: '20 قدماً', perContainer: 'نحو 2,200 شرنك (22,000 عبوة)' } }] }]);
   assert.equal(d.products[0].tpc, 22);
-  assert.match(d.products[0].fields.find(f => f.wide).v, /· 22 طن\n2,200 شرنك \(22,000 عبوة\)$/);
+  assert.match(d.products[0].fields.find(f => f.wide).v, /· حتى 22 طن\n2,200 شرنك \(22,000 عبوة\)$/);
+});
+
+test('a truck request keeps the term the buyer chose', () => {
+  const i = B.buildInput({ id: 'RFQ-1', kind: 'sku', productId: '', title: 'دقيق', dest: 'السودان', port: 'أرقين', qty: 2, mode: 'land', incoterm: 'FCA', payment: 'TT' }, { name: 'أحمد', company: 'شركة', email: 'a@example.com', whatsapp: '+249912345678' }, {}, null, 'k');
+  assert.equal(i.incoterm, 'FCA'); assert.equal(i.quantity, 80); assert.match(i.knownFacts.note, /2 شاحنة/);
+});
+
+test('the team reads which delivery a truck buyer chose: the crossing or the city, and its name', () => {
+  const x = { id: 'RFQ-2', kind: 'sku', title: 'دقيق', dest: 'السودان', qty: 6, mode: 'land', incoterm: 'DAP', payment: 'TT' }, who = { name: 'أحمد', company: 'شركة', email: 'a@example.com', whatsapp: '+249912345678' };
+  assert.match(B.buildIntake({ ...x, delivery: 'border', place: 'أوسيف' }, who, {}).notes, /نحو 240 طن\) · DAP حتى المعبر: أوسيف · الدفع: تحويل بنكي/);
+  const city = B.buildInput({ ...x, delivery: 'city', place: 'الخرطوم' }, who, {}, null);
+  assert.match(city.knownFacts.note, /DAP حتى مدينة المشتري: الخرطوم/); assert.equal(city.knownFacts.shipping.place, 'الخرطوم'); assert.equal(city.quantity, 240);
+  assert.doesNotMatch(B.buildIntake({ ...x, incoterm: 'FCA', delivery: '', place: '' }, who, {}).notes, /حتى/);
+  assert.match(B.buildIntake({ ...x, mode: 'sea', incoterm: 'CFR' }, who, {}).notes, /^الشحن: بحري/);
+});
+
+test('a product says where it leaves from, and Egypt and the factory are the defaults', () => {
+  const item = specifications => B.fromPlatform([{ id: 'p', name: 'زيت', skus: [{ id: 'sku-oil-1', name: 'زيت 1 لتر', specifications }] }]).products[0];
+  assert.deepEqual([item({}).from, item({}).loadAt], ['مصر', 'المصنع']);
+  const tr = item({ origin: 'أوكرانيا', exportCountry: 'تركيا', loadingPlace: 'المخزن' });
+  assert.deepEqual([tr.from, tr.loadAt], ['تركيا', 'المخزن']);
 });

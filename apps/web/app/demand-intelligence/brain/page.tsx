@@ -24,7 +24,7 @@ const reasonAr:Record<string,string>={
 const eventAr:Record<string,string>={TASK_QUEUED:'مهمة جديدة',DECISION_REQUESTED:'طلب قرار',DECISION_MADE:'قرار المؤسس',FACT_ASSERTED:'معلومة في الذاكرة',BRAIN_RUN:'دورة المنسّق'};
 const choices:Record<string,[string,string][]>={
  APPROVE_OFFER:[['APPROVE','أعتمد'],['REJECT','أرفض']],
- PROVIDE_COST:[['WILL_PROVIDE','سأدخل التكلفة'],['SKIP','تجاهل هذه الفرصة']],
+ PROVIDE_COST:[['SKIP','تجاهل هذه الفرصة']],
  CONFIRM_FACT:[['CONFIRM','صحيحة'],['REJECT','غير صحيحة']],
  CHOOSE_PATH:[['A','الخيار الأول'],['B','الخيار الثاني']],
 };

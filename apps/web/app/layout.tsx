@@ -4,21 +4,21 @@ import './customer-v3.css';
 import './prepare-v3.css';
 import './composer-v3.css';
 import './buyer-v4.css';
+import './buyer-home-look.css';
 import {ApplicationFrame} from '../components/application-frame';
 import {VisitBeacon} from '../components/visit-beacon';
 
 export const metadata = {
   metadataBase: new URL('https://www.septlion.com'),
   title: {
-    default: 'SEPTLION — Demand-Led Global Trade',
+    default: 'SEPTLION | طلباتك وعروضك',
     template: '%s | SEPTLION',
   },
-  description: 'SEPTLION is the operating system for demand-led global trade — turning real demand into executable trade from discovery to execution.',
-  keywords: ['B2B trade', 'global trade', 'demand intelligence', 'managed supply', 'trade execution', 'MENA', 'Africa'],
+  description: 'تابع طلباتك وعروض الأسعار ومستندات الشحن مع سبتليون.',
   alternates: { canonical: '/' },
   openGraph: {
-    title: 'SEPTLION — Demand-Led Global Trade',
-    description: 'From real demand to executed trade.',
+    title: 'SEPTLION | طلباتك وعروضك',
+    description: 'تابع طلباتك وعروض الأسعار ومستندات الشحن مع سبتليون.',
     url: 'https://www.septlion.com',
     siteName: 'SEPTLION',
     type: 'website',

@@ -81,7 +81,8 @@ jobs:
             exit 1
           fi
           node scripts/hostinger-production.mjs
-          node scripts/generate-demand-pages.mjs
+          # The public /demand/ pages are retired: old addresses lead to the country pages.
+          node scripts/retire-demand-pages.mjs deploy
 
       - name: Keep the customer client in front of the platform
         if: inputs.mode != 'rollback' && inputs.site == 'platform'
@@ -93,7 +94,7 @@ jobs:
           rm -f deploy/404.html deploy/robots.txt
           cp customer-package/index.html customer-package/septlion-bridge.js customer-package/.htaccess customer-package/sw.js deploy/
           # Search and AI-assistant files: readable products and structured data on the home page,
-          # the English home at /en/, and a sitemap and llms.txt that list every public demand page.
+          # the English home at /en/, and the French one at /fr/, and a sitemap and llms.txt that list every public page.
           node scripts/customer-seo.mjs deploy
           node scripts/indexnow.mjs key deploy
 

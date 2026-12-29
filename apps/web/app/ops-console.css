@@ -195,7 +195,8 @@ body:has(.ops){margin:0;background:#071a30}
 .ops-home{display:flex;flex-direction:column;gap:12px}
 .ops-home-head .ops-sub{margin:0}
 .ops-home-latest{display:flex;flex-direction:column;gap:6px;padding:12px 14px}
-.ops-mini{list-style:none;margin:0;padding:0;display:grid}
+.ops-mini{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr)}
+.ops-claim{display:block;padding:12px 14px;border-radius:12px;border:1px solid #e36a6a;background:rgba(227,106,106,.14);color:#ffd6d6;font-weight:700;text-decoration:none}
 .ops-mini a{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);text-decoration:none;min-height:48px}
 .ops-mini li:last-child a{border-bottom:0}
 .ops-mini .ops-flag{width:22px;text-align:center;flex:none}

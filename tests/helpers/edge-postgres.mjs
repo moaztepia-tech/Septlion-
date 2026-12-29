@@ -23,9 +23,11 @@ function projection(table,alias,fields){
 }
 class Query{
  constructor(db,table){this.db=db;this.table=table;this.fields='*';this.filters=[];this.orders=[];this.maximum=1000}
- select(fields='*'){this.fields=fields;return this}eq(k,v){this.filters.push({k,values:[v],op:'eq'});return this}in(k,v){this.filters.push({k,values:v,op:'in'});return this}order(k,{ascending=true}={}){this.orders.push([k,ascending]);return this}limit(n){this.maximum=Math.min(1000,n);return this}
+ select(fields='*'){this.fields=fields;return this}eq(k,v){this.filters.push({k,values:[v],op:'eq'});return this}neq(k,v){this.filters.push({k,values:[v],op:'neq'});return this}not(k,op,v){this.filters.push({k,values:[v],op:'notlike'});return this}
+ async insert(row){try{const keys=Object.keys(row);await this.db.query(`insert into core.${q(this.table)}(${keys.map(q).join(',')}) values(${keys.map((_,i)=>'$'+(i+1)).join(',')})`,Object.values(row));return{data:null,error:null}}catch(e){return{data:null,error:{message:e.message,code:e.code}}}}
+ in(k,v){this.filters.push({k,values:v,op:'in'});return this}order(k,{ascending=true}={}){this.orders.push([k,ascending]);return this}limit(n){this.maximum=Math.min(1000,n);return this}
  async run(){
-  try{const values=[],where=this.filters.map(({k,values:items,op})=>{if(!items.length)return'false';const refs=items.map(v=>{values.push(v);return'$'+values.length});return`t.${q(k)} ${op==='in'?'in ('+refs.join(',')+')':'='+refs[0]}`});
+  try{const values=[],where=this.filters.map(({k,values:items,op})=>{if(!items.length)return'false';const refs=items.map(v=>{values.push(v);return'$'+values.length});return`t.${q(k)} ${op==='in'?'in ('+refs.join(',')+')':({neq:'<>',notlike:'not like '}[op]||'=')+refs[0]}`});
    const sql=`select ${projection(this.table,'t',this.fields)} as row from core.${q(this.table)} t${where.length?' where '+where.join(' and '):''}${this.orders.length?' order by '+this.orders.map(([k,a])=>'t.'+q(k)+(a?' asc':' desc')).join(','):''} limit ${Math.max(0,this.maximum)}`;
    const result=await this.db.query(sql,values);return{data:result.rows.map(r=>r.row),error:null};
   }catch(e){return{data:null,error:{message:e.message,code:e.code}}}
@@ -55,6 +57,10 @@ export async function createEdgePostgres(authGetUser){
  await pg.exec(await file('supabase/migrations/20261026172856_preserve_catalog_and_rfq_history.sql'));
  await pg.exec(await file('supabase/migrations/20261026190036_grant_buyer_profile_runtime_reads.sql'));
  await pg.exec(await file('supabase/migrations/20261026190919_grant_trade_invoker_runtime.sql'));
+ // Revising, withdrawing and cancelling, and the private offer link, exactly as the migration defines them.
+ const flow=await file('supabase/migrations/20261229010000_platform_offer_flow.sql');
+ await pg.exec('create schema if not exists auth;create table if not exists auth.users(id uuid primary key,email_confirmed_at timestamptz,phone_confirmed_at timestamptz);');
+ await pg.exec(flow.slice(flow.indexOf('-- 2. Revise'),flow.indexOf('-- 4. Alerts')));
  await pg.exec(`insert into core."Organization"(id,name,"organizationType",status,"updatedAt") values('septlion-operator','TEST Septlion','BOTH','ACTIVE',now());insert into core."User"(id,email,"passwordHash","updatedAt") values('actor-admin','admin@fixture.invalid','TEST',now());insert into core."Membership"(id,"userId","organizationId",role) values('member-admin','actor-admin','septlion-operator','ADMIN');insert into core."Sector"(id,code,name,"updatedAt") values('food','FOOD','الأغذية',now()),('sector-general-trade','GENERAL','General trade',now());`);
  await pg.exec('set role service_role');
  const client={schema:()=>client,auth:{getUser:async token=>({data:{user:authGetUser(token)},error:null})},from:table=>new Query(pg,table),rpc:async(name,args={})=>{

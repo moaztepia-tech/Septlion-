@@ -36,7 +36,7 @@ export const UI = {
     specs: {protein: 'البروتين', gluten: 'الجلوتين الرطب', ash: 'الرماد', moisture: 'الرطوبة', absorption: 'امتصاص الماء', falling: 'رقم السقوط', extraction: 'نسبة الاستخراج', fibre: 'الألياف', fineness: 'النعومة', colour: 'اللون', uses: 'الاستخدامات', storage: 'التخزين', shelf: 'الصلاحية'},
     months: n => n === 12 ? '12 شهراً من تاريخ الإنتاج' : `${n} أشهر من تاريخ الإنتاج`,
     specH: 'المواصفات', specNote: 'قيم إرشادية، والملزم هو ما يُكتب في العقد. تُحسب الصلاحية مع التخزين في مكان بارد وجاف. ونذكر أساس التحليل والحدود النهائية في عرض السعر. إذا احتجت أرقاماً أخرى أو تدعيماً، راسلنا على واتساب.',
-    refNote: 'هذه قيم مرجعية لدقيق القمح الكامل. ونؤكد لك المطحن والمواصفات والتوفر كتابةً في عرض السعر.',
+    refNote: 'هذه قيم مرجعية لدقيق القمح الكامل. ونؤكد لك المواصفات وبلد الطحن والتوفر كتابةً في عرض السعر.',
     packH: 'العبوات وحمولة الحاوية', packSub: 'أقصى حمولة لحاوية 20 قدماً مع الرص على الأرض بدون طبليات. المعتاد من 22 إلى 24 طناً، ويقل مع الطبليات أو حد الوزن في بلدك. العدد النهائي يُثبَّت في عرض السعر.', atQuote: 'يُحدَّد في عرض السعر', cols: ['العبوة', 'العدد في الحاوية', 'الوزن الصافي'],
     sack: 'كيس', shrink: 'ربطة (10 × 1 كجم)', ton: 'طن', kg: 'كجم', compareH: 'أي دقيق يناسبك؟', compareCols: ['الصنف', 'الأنسب له', 'العبوات'],
     docsH: 'المستندات وشروط التعامل', faqH: 'أسئلة شائعة', moreH: 'اقرأ قبل أن تطلب', marketsH: 'التوريد حسب البلد', marketsSub: 'اختر بلدك لترى ميناء الوصول وطريق الشحن.',
@@ -50,7 +50,7 @@ export const UI = {
     specs: {protein: 'Protein', gluten: 'Wet gluten', ash: 'Ash', moisture: 'Moisture', absorption: 'Water absorption', falling: 'Falling number', extraction: 'Extraction rate', fibre: 'Fibre', fineness: 'Fineness', colour: 'Colour', uses: 'Uses', storage: 'Storage', shelf: 'Shelf life'},
     months: n => `${n} months from production`,
     specH: 'Specification', specNote: 'Indicative values; the signed contract is what binds. Shelf life assumes cool, dry storage. The test basis and final limits are stated in the quotation. For other figures or fortification, write to us on WhatsApp.',
-    refNote: 'These are reference values for whole wheat flour. The mill, its specification and availability are confirmed in writing in the quotation.',
+    refNote: 'These are reference values for whole wheat flour. The specification, country of milling and availability are confirmed in writing in the quotation.',
     packH: 'Packs and container load', packSub: 'Maximum for a 20 ft container, floor-loaded without pallets. Typical loads are 22–24 t; pallets or your road weight limit reduce them. The final count is fixed in the quotation.', atQuote: 'confirmed in the quotation', cols: ['Pack', 'Per container', 'Net weight'],
     sack: 'sacks', shrink: 'shrink packs of 10 × 1 kg', ton: 't', kg: 'kg', compareH: 'Which flour do you need?', compareCols: ['Flour', 'Best for', 'Packs'],
     docsH: 'Documents and terms', faqH: 'Frequently asked questions', moreH: 'Read before you order', marketsH: 'Supply by country', marketsSub: 'Choose your country to see the port and the shipping route.',
@@ -64,11 +64,11 @@ export const UI = {
     specs: {protein: 'Protéines', gluten: 'Gluten humide', ash: 'Cendres', moisture: 'Humidité', absorption: "Absorption d'eau", falling: 'Indice de chute', extraction: "Taux d'extraction", fibre: 'Fibres', fineness: 'Finesse', colour: 'Couleur', uses: 'Utilisations', storage: 'Stockage', shelf: 'Conservation'},
     months: n => `${n} mois après production`,
     specH: 'Spécifications', specNote: 'Valeurs indicatives ; seul le contrat signé engage. Conservation au frais et au sec. La base d’analyse et les limites finales sont précisées dans la cotation. Pour d’autres valeurs ou un enrichissement, écrivez-nous sur WhatsApp.',
-    refNote: 'Valeurs de référence pour une farine complète. Le moulin, ses spécifications et la disponibilité sont confirmés par écrit dans la cotation.',
+    refNote: 'Valeurs de référence pour une farine complète. Les spécifications, le pays de mouture et la disponibilité sont confirmés par écrit dans la cotation.',
     packH: 'Emballages et chargement', packSub: 'Maximum pour un conteneur de 20 pieds, chargé au sol sans palettes. Un chargement courant fait 22 à 24 t ; les palettes ou la limite de poids routière le réduisent. Le nombre final est fixé dans la cotation.', atQuote: 'précisé dans la cotation', cols: ['Emballage', 'Par conteneur', 'Poids net'],
     sack: 'sacs', shrink: 'packs de 10 × 1 kg', ton: 't', kg: 'kg', compareH: 'Quelle farine vous faut-il ?', compareCols: ['Farine', 'Idéale pour', 'Emballages'],
     docsH: 'Documents et conditions', faqH: 'Questions fréquentes', moreH: 'À lire avant de commander', marketsH: 'Approvisionnement par pays', marketsSub: 'Choisissez votre pays pour voir le port et l’acheminement.',
-    pick: "Choisir l'emballage", facts: [['Commande minimum', '1 conteneur de 20 pieds'], ['Incoterms', 'FOB · CFR · CIF'], ['Pays de mouture', 'Égypte']], top: "Vente en gros à l'export", guide: "Guide de l'importateur",
+    pick: "Choisir l'emballage", facts: [['Commande minimale', '1 conteneur de 20 pieds'], ['Incoterms', 'FOB · CFR · CIF'], ['Pays de mouture', 'Égypte']], top: "Vente en gros à l'export", guide: "Guide de l'importateur",
     calc: 'Faites le calcul', pack: 'Produit et emballage', result: 'Résultat',
   },
 };
@@ -114,7 +114,7 @@ export const PRODUCT_COPY = {
     fr: {name: 'Zollana Kamel', best: 'Pain complet', title: "Farine complète d'Égypte en gros, 50, 10 et 1 kg | Zollana Kamel", h1: 'Farine complète en gros : Zollana Kamel',
       desc: 'Farine complète de blé en gros : sacs de 50 et 10 kg, sachets de 1 kg pour les magasins. Minimum : un conteneur de 20 pieds. Demandez une cotation.',
       lead: 'Une farine issue du grain entier, avec le son et le germe, pour le pain complet. Sacs de 50 et 10 kg pour les boulangeries, sachets de 1 kg pour les magasins.',
-      faq: [['Pourquoi se conserve-t-elle moins longtemps ?', 'La farine complète garde le germe et son huile. La durée court dès la production : comptez le transport et le dédouanement.'], ['Quels emballages ?', 'Sacs de 50 kg, sacs de 10 kg et sachets papier de 1 kg en packs filmés de dix.'], ['Quelle est la commande minimum ?', 'Un conteneur de 20 pieds.'], ['Combien par conteneur ?', 'Jusqu’à 480 sacs de 50 kg, 2 400 sacs de 10 kg ou 2 200 packs de 10 × 1 kg, nombre confirmé dans la cotation.']]},
+      faq: [['Pourquoi se conserve-t-elle moins longtemps ?', 'La farine complète garde le germe et son huile. La durée court dès la production : comptez le transport et le dédouanement.'], ['Quels emballages ?', 'Sacs de 50 kg, sacs de 10 kg et sachets papier de 1 kg en packs filmés de dix.'], ['Quelle est la commande minimale ?', 'Un conteneur de 20 pieds.'], ['Combien par conteneur ?', 'Jusqu’à 480 sacs de 50 kg, 2 400 sacs de 10 kg ou 2 200 packs de 10 × 1 kg, nombre confirmé dans la cotation.']]},
   },
 };
 
@@ -144,7 +144,7 @@ export const GUIDE_COPY = {
       partsH: 'Ce qui détermine le prix', parts: [['Produit et spécifications', "Protéines, taux d'extraction et enrichissement modifient le coût de mouture."], ['Emballage', "À poids égal, les sachets de 1 kg demandent plus d'emballage qu'un sac de 50 kg."], ['Quantité', 'Le nombre de conteneurs et la fréquence influencent le prix et le fret.'], ['Port', "Le fret change d'un port à l'autre et d'une semaine à l'autre."], ['Marché du blé', 'Le prix du blé évolue : chaque offre a une date de validité.'], ['Paiement', "Le mode et le délai de paiement font partie de l'accord."]],
       termsH: 'Comparez avec le même Incoterm', termsSub: 'Une offre FOB moins chère peut coûter plus une fois le fret ajouté. Demandez le même Incoterm à chaque fournisseur. L’assurance CIF est minimale sauf accord contraire. Dans les trois cas, le risque vous est transféré dès la mise à bord au port d’export.', termsCols: ['Compris dans le prix', 'FOB', 'CFR', 'CIF'],
       terms: ['Farine et emballage', "Chargement au port d'export", "Fret maritime jusqu'à votre port", 'Assurance de la marchandise', 'Douane et taxes dans votre pays'],
-      faq: [["Quel est le prix de la tonne de farine aujourd'hui ?", "Nous ne publions pas de chiffre général : il ne serait pas juste pour votre port et votre volume. Envoyez votre demande pour recevoir un prix adapté."], ['Comment passer du prix à la tonne au prix du sac ?', 'Divisez par 20 pour un sac de 50 kg, par 40 pour 25 kg et par 100 pour 10 kg.'], ['Le prix CIF comprend-il la douane ?', "Non. En FOB, CFR et CIF, l'acheteur paie les droits, taxes et le dédouanement dans son pays."], ['Quelle est la quantité minimum pour une cotation ?', 'Un conteneur de 20 pieds.']]},
+      faq: [["Quel est le prix de la tonne de farine aujourd'hui ?", "Nous ne publions pas de chiffre général : il ne serait pas juste pour votre port et votre volume. Envoyez votre demande pour recevoir un prix adapté."], ['Comment passer du prix à la tonne au prix du sac ?', 'Divisez par 20 pour un sac de 50 kg, par 40 pour 25 kg et par 100 pour 10 kg.'], ['Le prix CIF comprend-il la douane ?', "Non. En FOB, CFR et CIF, l'acheteur paie les droits, taxes et le dédouanement dans son pays."], ['Quelle est la quantité minimale pour une cotation ?', 'Un conteneur de 20 pieds.']]},
   },
   container: {
     slug: 'flour-bags-in-20ft-container',
@@ -170,6 +170,7 @@ export const GUIDE_COPY = {
 };
 
 const NB = '\u00a0';
-const french = v => typeof v === 'string' ? v.replace(/ ([?:;%])/g, NB + '$1') : Array.isArray(v) ? v.map(french) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, french(x)])) : v;
+/** French spacing (« Prix : 5 % ») through a whole set of texts, including the ones written as functions. */
+export const french = v => typeof v === 'string' ? v.replace(/ ([?!:;%»])/g, NB + '$1').replace(/« /g, '«' + NB) : typeof v === 'function' ? (...a) => french(v(...a)) : Array.isArray(v) ? v.map(french) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, french(x)])) : v;
 UI.fr = french(UI.fr);
 for (const c of [...Object.values(PRODUCT_COPY), ...Object.values(GUIDE_COPY)]) c.fr = french(c.fr);

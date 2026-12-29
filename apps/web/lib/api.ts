@@ -1,3 +1,6 @@
+/** A failed connection reaches the buyer in plain words, not as the browser's «Failed to fetch». */
+export const OFFLINE = 'تعذر الاتصال. تحقق من الإنترنت وحاول مرة أخرى.';
+const net = (url: string, init?: RequestInit) => fetch(url, init).catch(e => {throw e instanceof TypeError ? new Error(OFFLINE) : e;});
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
 const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || '';
 const SESSION_KEY = 'septlion_session';
@@ -70,7 +73,8 @@ function unchanged(s: StoredSession) {
 }
 function clearRejected(s: StoredSession) { if (unchanged(s)) clearSession(); }
 async function responseBody(r: Response): Promise<any> { return r.json().catch(() => null); }
-function message(b: any, fallback: string) { return b?.error_description || b?.msg || b?.message || b?.error || fallback; }
+// The Auth server answers in English; a visitor reads our own words instead.
+function message(b: any, fallback: string) { const text = b?.error_description || b?.msg || b?.message || b?.error; return typeof text === 'string' && /[\u0600-\u06FF]/.test(text) ? text : fallback; }
 
 async function refreshSession(expected: StoredSession, rejectedToken?: string): Promise<string> {
   if (refreshing?.key === expected.session_key) return refreshing.promise;
@@ -78,7 +82,7 @@ async function refreshSession(expected: StoredSession, rejectedToken?: string): 
     const current = currentSession(expected.session_key);
     if (!needsRefresh(current) && (!rejectedToken || current.access_token !== rejectedToken)) return current.access_token;
     if (!current.refresh_token) { clearRejected(current); throw new Error(SIGN_IN_REQUIRED); }
-    const r = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+    const r = await net(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
       method: 'POST', headers: headers(), body: JSON.stringify({ refresh_token: current.refresh_token }),
     });
     const b = await responseBody(r);
@@ -104,16 +108,16 @@ async function refreshSession(expected: StoredSession, rejectedToken?: string): 
 
 export async function signIn(email: string, password: string): Promise<Session> {
   configured();
-  const r = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+  const r = await net(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
     method: 'POST', headers: headers(), body: JSON.stringify({ email, password }),
   });
   const b = await responseBody(r);
-  if (!r.ok) throw new Error(message(b, 'تعذر تسجيل الدخول'));
+  if (!r.ok) throw new Error(message(b, r.status === 400 ? 'البريد أو كلمة المرور غير صحيحة. يمكنك الدخول برمز على بريدك دون كلمة مرور.' : 'تعذر تسجيل الدخول'));
   saveSession(b); return b;
 }
 export async function signUp(email: string, password: string): Promise<any> {
   configured();
-  const r = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
+  const r = await net(`${SUPABASE_URL}/auth/v1/signup`, {
     method: 'POST', headers: headers(), body: JSON.stringify({ email, password, data: { source: 'septlion-platform' } }),
   });
   const b = await responseBody(r);
@@ -127,7 +131,7 @@ export async function edge<T>(action: string, payload: Record<string, unknown> =
   let token = needsRefresh(initial) ? await refreshSession(initial) : initial.access_token;
   const request = () => {
     currentSession(initial.session_key);
-    return fetch(`${SUPABASE_URL}/functions/v1/trade-api`, {
+    return net(`${SUPABASE_URL}/functions/v1/trade-api`, {
       method: 'POST', headers: headers(token), body: JSON.stringify({ ...payload, action }),
     });
   };
@@ -154,7 +158,7 @@ export async function rpc<T>(fn: string, args: Record<string, unknown>): Promise
   const initial = readSession();
   if (!initial) throw new Error('يلزم تسجيل الدخول');
   let token = needsRefresh(initial) ? await refreshSession(initial) : initial.access_token;
-  const request = () => fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {method: 'POST', headers: headers(token), body: JSON.stringify(args)});
+  const request = () => net(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {method: 'POST', headers: headers(token), body: JSON.stringify(args)});
   let r = await request();
   if (r.status === 401) { token = await refreshSession(initial, token); r = await request(); }
   const b = await responseBody(r);
@@ -165,7 +169,7 @@ export async function rpc<T>(fn: string, args: Record<string, unknown>): Promise
 // Public Edge Function call without a session (e.g. optional composer guidance).
 export function publicFunction(name: string, body: Record<string, unknown>, signal?: AbortSignal): Promise<Response> {
   if (!SUPABASE_URL || !SUPABASE_KEY) return Promise.reject(new Error('Supabase is not configured'));
-  return fetch(`${SUPABASE_URL}/functions/v1/${name}`, {
+  return net(`${SUPABASE_URL}/functions/v1/${name}`, {
     method: 'POST', mode: 'cors', cache: 'no-store', signal,
     headers: {'Content-Type': 'application/json', apikey: SUPABASE_KEY},
     body: JSON.stringify(body),
@@ -190,7 +194,7 @@ function phoneNumber(value:string) {
 async function authUserRequest(method:'GET'|'PUT', body?:Record<string,unknown>) {
  configured();const initial=readSession();if(!initial)throw new Error(SIGN_IN_REQUIRED);
  let token=needsRefresh(initial)?await refreshSession(initial):initial.access_token;
- const send=()=>fetch(`${SUPABASE_URL}/auth/v1/user`,{method,headers:headers(token),...(body?{body:JSON.stringify(body)}:{})});
+ const send=()=>net(`${SUPABASE_URL}/auth/v1/user`,{method,headers:headers(token),...(body?{body:JSON.stringify(body)}:{})});
  let r=await send();let b=await responseBody(r);
  currentSession(initial.session_key);
  if(r.status===401){token=await refreshSession(initial,token);r=await send();b=await responseBody(r);currentSession(initial.session_key);}
@@ -207,7 +211,7 @@ export async function requestPhoneVerification(value:string):Promise<PhoneChalle
  window.localStorage.setItem(PHONE_CHALLENGE_KEY,nonce);
  const currentChallenge=()=>{if(window.localStorage.getItem(PHONE_CHALLENGE_KEY)!==nonce)throw new Error(SESSION_CHANGED)};
  if(initial){await authUserRequest('PUT',{phone,channel:'whatsapp'});currentChallenge();return{phone,type:'phone_change',sessionKey:initial.session_key,nonce};}
- const r=await fetch(`${SUPABASE_URL}/auth/v1/otp`,{method:'POST',headers:headers(),body:JSON.stringify({phone,channel:'whatsapp',create_user:true})});
+ const r=await net(`${SUPABASE_URL}/auth/v1/otp`,{method:'POST',headers:headers(),body:JSON.stringify({phone,channel:'whatsapp',create_user:true})});
  const b=await responseBody(r);
  currentChallenge();if(readSession())throw new Error(SESSION_CHANGED);
  if(!r.ok)throw new Error(message(b,'تعذر إرسال رمز واتساب. احتفظ بمسودتك وحاول لاحقًا.'));
@@ -219,7 +223,7 @@ export async function confirmPhoneVerification(challenge:PhoneChallenge,code:str
  const before=readSession();
  if(window.localStorage.getItem(PHONE_CHALLENGE_KEY)!==challenge.nonce)throw new Error(SESSION_CHANGED);
  if((before?.session_key||null)!==challenge.sessionKey)throw new Error(SESSION_CHANGED);
- const r=await fetch(`${SUPABASE_URL}/auth/v1/verify`,{method:'POST',headers:headers(before?.access_token),body:JSON.stringify({phone,token:code,type:challenge.type})});
+ const r=await net(`${SUPABASE_URL}/auth/v1/verify`,{method:'POST',headers:headers(before?.access_token),body:JSON.stringify({phone,token:code,type:challenge.type})});
  const b=await responseBody(r);
  const current=readSession();if(window.localStorage.getItem(PHONE_CHALLENGE_KEY)!==challenge.nonce)throw new Error(SESSION_CHANGED);if((current?.session_key||null)!==challenge.sessionKey)throw new Error(SESSION_CHANGED);
  if(!r.ok)throw new Error(message(b,'الرمز غير صحيح أو انتهت صلاحيته.'));
@@ -236,7 +240,7 @@ export async function confirmPhoneVerification(challenge:PhoneChallenge,code:str
 export async function ensureGuestSession():Promise<void> {
  if(hasSession())return;
  configured();
- const r=await fetch(`${SUPABASE_URL}/auth/v1/signup`,{method:'POST',headers:headers(),body:JSON.stringify({data:{}})});
+ const r=await net(`${SUPABASE_URL}/auth/v1/signup`,{method:'POST',headers:headers(),body:JSON.stringify({data:{}})});
  const b=await responseBody(r);
  if(!r.ok||!b?.access_token||!b?.refresh_token||b?.user?.is_anonymous!==true)throw new Error(message(b,'تعذر إرسال الطلب الآن. مسودتك محفوظة؛ حاول بعد قليل.'));
  storeSession(b,crypto.randomUUID());
@@ -249,6 +253,12 @@ function emailAddress(value:string) {
  return email;
 }
 const confirmedEmail=(user:any)=>user?.email_confirmed_at&&typeof user.email==='string'&&Number.isFinite(Date.parse(user.email_confirmed_at))?user.email.toLowerCase():null;
+/** Whether the signed-in person confirmed an email or a phone; null without a session. A guest session is false. */
+export async function contactConfirmed():Promise<boolean|null> {
+ if(!hasSession())return null;
+ const user=await authUserRequest('GET');
+ return Boolean(user?.email_confirmed_at||user?.phone_confirmed_at);
+}
 export async function verifiedEmail():Promise<string|null> {
  if(!hasSession())return null;
  return confirmedEmail(await authUserRequest('GET'));
@@ -260,7 +270,7 @@ export async function requestEmailVerification(value:string):Promise<EmailChalle
  window.localStorage.setItem(PHONE_CHALLENGE_KEY,nonce);
  const currentChallenge=()=>{if(window.localStorage.getItem(PHONE_CHALLENGE_KEY)!==nonce)throw new Error(SESSION_CHANGED)};
  if(initial){await authUserRequest('PUT',{email});currentChallenge();return{email,type:'email_change',sessionKey:initial.session_key,nonce};}
- const r=await fetch(`${SUPABASE_URL}/auth/v1/otp`,{method:'POST',headers:headers(),body:JSON.stringify({email,create_user:true})});
+ const r=await net(`${SUPABASE_URL}/auth/v1/otp`,{method:'POST',headers:headers(),body:JSON.stringify({email,create_user:true})});
  const b=await responseBody(r);
  currentChallenge();if(readSession())throw new Error(SESSION_CHANGED);
  if(!r.ok)throw new Error(message(b,'تعذر إرسال رمز التحقق إلى بريدك. مسودتك محفوظة؛ حاول لاحقًا.'));
@@ -272,7 +282,7 @@ export async function confirmEmailVerification(challenge:EmailChallenge,code:str
  const before=readSession();
  if(window.localStorage.getItem(PHONE_CHALLENGE_KEY)!==challenge.nonce)throw new Error(SESSION_CHANGED);
  if((before?.session_key||null)!==challenge.sessionKey)throw new Error(SESSION_CHANGED);
- const r=await fetch(`${SUPABASE_URL}/auth/v1/verify`,{method:'POST',headers:headers(before?.access_token),body:JSON.stringify({email,token:code,type:challenge.type})});
+ const r=await net(`${SUPABASE_URL}/auth/v1/verify`,{method:'POST',headers:headers(before?.access_token),body:JSON.stringify({email,token:code,type:challenge.type})});
  const b=await responseBody(r);
  const current=readSession();if(window.localStorage.getItem(PHONE_CHALLENGE_KEY)!==challenge.nonce)throw new Error(SESSION_CHANGED);if((current?.session_key||null)!==challenge.sessionKey)throw new Error(SESSION_CHANGED);
  if(!r.ok)throw new Error(message(b,'الرمز غير صحيح أو انتهت صلاحيته.'));

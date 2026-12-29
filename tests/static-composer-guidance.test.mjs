@@ -10,7 +10,7 @@ test('Hostinger static composer calls Supabase Edge guidance with local fallback
   assert.ok(!source.includes('railway.app'));
   assert.ok(!source.includes("fetch('/api/interpret-requirement'"));
   assert.ok(source.includes("clearTimeout(guidanceTimeout)"));
-  assert.ok(source.includes("const answered=answerRequirement(draft,submitted,lang)"));
-  assert.ok(source.includes("applyGuidance(current,body.fields??null,lang,submitted,reply,intent,changedFields,chatNext(before))"));
+  assert.ok(source.includes("const answered=answerRequirement(draft,submitted,inLang)"));
+  assert.ok(source.includes("applyGuidance(current,body.fields??null,inLang,submitted,reply,intent,changedFields,chatNext(before))"));
   assert.ok(source.includes("await createTradeRequirement(input)"));
 });

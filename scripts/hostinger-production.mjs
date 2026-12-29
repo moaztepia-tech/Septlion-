@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const SITE='https://www.septlion.com';
 // Only public marketing pages are indexed; team, account and workflow screens are kept out of search.
-export const INDEXABLE_ROUTES=['/','/intent/wheat-flour'];
+export const INDEXABLE_ROUTES=['/'];
 export function fixSearchTags(html,route){
  const canonical=/<link rel="canonical" href="[^"]*"\s*\/?>/g,robots=/<meta name="robots" content="[^"]*"\s*\/?>/g;
  if(INDEXABLE_ROUTES.includes(route)){
@@ -63,7 +63,7 @@ AddType text/x-component .rsc
 </IfModule>
 ErrorDocument 404 /404.html
 `);
- await writeFile(path.join(dest,'deployment.json'),JSON.stringify({branch:'main',commit:process.env.GITHUB_SHA||'local-validation',basePath:'',buildId,routes,deployedAt:new Date().toISOString()},null,2)+'\n');
+ await writeFile(path.join(dest,'deployment.json'),JSON.stringify({branch:'main',commit:process.env.GITHUB_SHA||'local-validation',basePath:'',buildId,deployedAt:new Date().toISOString()},null,2)+'\n');
  console.log('Verified production package: '+routes.length+' routes with matching navigation payloads.');
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))await packageProduction();

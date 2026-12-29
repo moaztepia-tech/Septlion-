@@ -19,7 +19,13 @@ test('server derives TEST status and destination from the saved requirement',()=
 });
 test('real offers require supplier evidence and cannot impersonate a TEST offer',()=>{
  const r={...requirement,product:'Wheat flour'};const x=input();x.snapshot.testOnly=true;assert.throws(()=>helpers.normalizeOffer(x,r,now),/مرجع/);
- x.snapshot.supplyEvidence={reference:'SUPPLIER-QUOTE-01'};assert.equal(helpers.normalizeOffer(x,r,now).snapshot.testOnly,false);
+ x.snapshot.supplyEvidence={reference:'SUPPLIER-QUOTE-01'};
+ assert.throws(()=>helpers.normalizeOffer(x,r,now),/مكان التسليم/,'a trade term without its named place is not an offer');
+ Object.assign(x.snapshot.terms,{place:'ميناء الإسكندرية، مصر',specification:'بروتين 12.5%',shipment:'خلال 30 يومًا'});
+ const p=helpers.normalizeOffer(x,r,now);assert.equal(p.snapshot.testOnly,false);
+ const m=documentApi.offerDocumentModel({offer:{id:'offer-9',status:'ISSUED',currency:'USD',validUntil:p.validUntil,currentRevision:1},revision:{revisionNo:1,issuedAt:'2026-10-06T12:00:00Z',snapshot:p.snapshot},rfq:{reference:'RFQ-9'},buyer:{name:'Buyer'}}),rows=Object.fromEntries(m.rows);
+ assert.equal(rows['شرط الشحن'],'FOB ميناء الإسكندرية، مصر (Incoterms® 2020)');assert.equal(rows['الوجهة'],'TEST destination');assert.equal(rows['المواصفات'],'بروتين 12.5%');
+ assert.match(rows['الكمية وسعر الوحدة'],/^1 حاوية · 1\.00 USD$/);assert.match(rows['للأمان'],/بياناتنا البنكية/);assert.match(rows['البائع'],/SEPTLION LLC/);
 });
 test('rejects invalid quantities, prices, currencies, expiry, terms and blank items',()=>{
  for(const change of [x=>x.snapshot.items[0].quantity=-1,x=>x.snapshot.items[0].quantity=1/0,x=>x.snapshot.items[0].unitPrice=NaN,x=>x.snapshot.items[0].description='',x=>x.currency='BTC',x=>x.validUntil='2020-01-01',x=>x.validUntil='2027-01-01',x=>x.snapshot.items=[],x=>x.snapshot.terms.incoterm='INVALID',x=>x.snapshot.terms.payment='UNKNOWN',x=>x.idempotencyKey='bad']){const x=input();change(x);assert.throws(()=>helpers.normalizeOffer(x,requirement,now))}
@@ -75,7 +81,10 @@ test('real handler issues once, replays the same request and rejects changed ret
 test('document read is allowed to its buyer/operator and denied to another buyer',async()=>{
  const{db,tables}=fixture();const x=input();x.validUntil=new Date(Date.now()+7*86400000).toISOString();await call(db,'offers.issue',x);assert.equal((await call(db,'offers.document',{id:'offer-1'})).status,200);
  tables.Organization.push({id:'other-buyer',status:'ACTIVE'});tables.Membership=[{id:'other',userId:'user-1',organizationId:'other-buyer',role:'BUYER'}];assert.equal((await call(db,'offers.document',{id:'offer-1'})).status,404);
- tables.Membership=[{id:'own',userId:'user-1',organizationId:'buyer-1',role:'BUYER'}];const r=await call(db,'offers.document',{id:'offer-1'});assert.equal(r.status,200);assert.equal(r.body.revision.snapshot.testOnly,true);assert.equal(r.body.buyer.name,'TEST Buyer');
+ tables.Membership=[{id:'own',userId:'user-1',organizationId:'buyer-1',role:'BUYER'}];const r=await call(db,'offers.document',{id:'offer-1'});assert.equal(r.status,200);assert.equal(r.body.revision.snapshot.testOnly,true);assert.equal(r.body.buyer.name,'TEST Buyer');assert.ok(!('supplyEvidence' in r.body.revision.snapshot),'the supplier reference stays with the team');
+ assert.ok(!('supplyEvidence' in (await call(db,'offers.get',{id:'offer-1'})).body.revision.snapshot));
+ assert.ok(!JSON.stringify([r.body,(await call(db,'offers.get',{id:'offer-1'})).body]).match(/issueKey|snapshotHash|issuedById|operatorOrgId/),'only what the offer says reaches the buyer');
+ tables.SeptlionOffer[0].status='DRAFT';for(const action of ['offers.get','offers.document'])assert.equal((await call(db,action,{id:'offer-1'})).status,404,'an offer still being prepared is not shown');assert.deepEqual((await call(db,'offers.list')).body.items,[]);
 });
 test('restore test globals',()=>{globalThis.Deno=oldDeno;delete globalThis.__offerFixtureDb;delete globalThis.__offerFixtureHelpers});
 

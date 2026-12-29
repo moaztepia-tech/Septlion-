@@ -11,8 +11,8 @@
 //                       test sender, which delivers only to the Resend account's email
 //                       until septlion.com is verified in Resend)
 //   TELEGRAM_BOT_TOKEN  phone messages through a Telegram bot (from @BotFather)
-//   TELEGRAM_CHAT_ID    optional, comma separated; default: every chat that sent the
-//                       bot a message in the last 24 hours (their ids are logged)
+//   TELEGRAM_CHAT_ID    comma separated chat ids. Without it nothing goes to Telegram: alerts carry
+//                       buyers' names and phones, so they never go to whoever wrote to the bot.
 //   CALLMEBOT_WHATSAPP  optional WhatsApp through callmebot.com: "phone:apikey", comma
 //                       separated for several people, e.g. "+249123456789:123456"
 // The queue's "whatsapp" channel means "a message to the team's phone": it goes to
@@ -21,7 +21,8 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { parseTelegramChats, parseWhatsappTargets, splitEmails } from "./targets.ts";
 
-const MAX_ATTEMPTS = 6;
+// The cron retries every 10 minutes for two days; a short outage must not lose an alert.
+const MAX_ATTEMPTS = 300;
 
 type Alert = { id: string; reference: string; channel: "email" | "whatsapp"; subject: string; body: string; attempts: number };
 
@@ -39,18 +40,22 @@ Deno.serve(async (req: Request) => {
   const emailFrom = Deno.env.get("ALERT_EMAIL_FROM") || "Septlion <onboarding@resend.dev>";
 
   const telegramToken = Deno.env.get("TELEGRAM_BOT_TOKEN") || "";
-  let telegramChats = parseTelegramChats(Deno.env.get("TELEGRAM_CHAT_ID") || "");
-  if (telegramToken && telegramChats.length === 0) telegramChats = await telegramRecentChats(telegramToken);
+  const telegramChats = parseTelegramChats(Deno.env.get("TELEGRAM_CHAT_ID") || "");
 
   const channels: string[] = [];
   if (resendKey && emailTo.length) channels.push("email");
   if (whatsapp.length || (telegramToken && telegramChats.length)) channels.push("whatsapp");
 
+  if (!channels.length) return Response.json({ ok: true, waiting: "no channel configured" });
+
   const since = new Date(Date.now() - 2 * 86400000).toISOString();
-  const { data, error } = await db.from("TeamAlert")
+  // Buyer requests first: a busy day of visitors must not hold them back or use up the email allowance.
+  const pending = () => db.from("TeamAlert")
     .select("id,reference,channel,subject,body,attempts")
-    .eq("status", "PENDING").gte("createdAt", since).lt("attempts", MAX_ATTEMPTS)
+    .eq("status", "PENDING").in("channel", channels).gte("createdAt", since).lt("attempts", MAX_ATTEMPTS)
     .order("createdAt", { ascending: true }).limit(20);
+  const [requests, visits] = await Promise.all([pending().not("reference", "like", "visit-%"), pending().like("reference", "visit-%")]);
+  const error = requests.error || visits.error, data = [...(requests.data || []), ...(visits.data || [])].slice(0, 20);
   if (error) return Response.json({ ok: false, error: error.message }, { status: 500 });
 
   const result = { sent: 0, failed: 0, waiting: 0, channels };
@@ -81,7 +86,8 @@ Deno.serve(async (req: Request) => {
 async function sendEmail(key: string, from: string, to: string[], alert: Alert) {
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
-    headers: { "Authorization": `Bearer ${key}`, "Content-Type": "application/json" },
+    // Two runs at once send the same alert only once: Resend keeps the key for a day.
+    headers: { "Authorization": `Bearer ${key}`, "Content-Type": "application/json", "Idempotency-Key": alert.id },
     body: JSON.stringify({ from, to, subject: alert.subject, text: alert.body }),
     signal: AbortSignal.timeout(15000),
   });
@@ -115,19 +121,6 @@ async function sendPhone(token: string, chats: string[], whatsapp: { phone: stri
     }
   }
   if (!delivered) throw new Error(errors.join("; ") || "no phone target");
-}
-
-async function telegramRecentChats(token: string): Promise<string[]> {
-  try {
-    const r = await fetch(`https://api.telegram.org/bot${token}/getUpdates?allowed_updates=%5B%22message%22%5D`, { signal: AbortSignal.timeout(10000) });
-    if (!r.ok) return [];
-    const data = await r.json();
-    const ids = [...new Set((data.result || []).map((u: { message?: { chat?: { id?: number } } }) => u.message?.chat?.id).filter((id: unknown) => typeof id === "number").map(String))] as string[];
-    if (ids.length) console.log(JSON.stringify({ event: "notify-team.telegram-chats", chats: ids }));
-    return ids;
-  } catch {
-    return [];
-  }
 }
 
 async function sendCallMeBot(targets: { phone: string; apikey: string }[], alert: Alert) {
