@@ -9,7 +9,7 @@ export function englishGrammar({re, key}) {
   const RULES = [
     // The product card's narrow cells and its minimum order line, in the trade's short form.
     [/^بروتين ([\d.]+)% فأكثر$/, m => 'Protein ≥' + m[1] + '%'],
-    [/^أقل طلب: حاوية (\d+) قدماً \(حتى ([\d.]+) طن · (.+)\)$/, (m, t) => 'MOQ: ' + m[1] + ' ft container (up to ' + m[2] + ' t · ' + t(m[3]) + ')'],
+    [/^أقل طلب: حاوية (\d+) قدماً \(حتى ([\d.]+) طن · (.+)\)$/, (m, t) => 'MOQ: ' + m[1] + ' ft container (up to ' + m[2] + ' t · ' + t(m[3]).replace('shrink packs', 'packs') + ')'],
     [re('^([\\d,.–]+) UNIT$'), m => unit(m[1], m[2])],
     [re('^([\\d,.–]+) UNIT فأكثر$'), m => unit(m[1], m[2]) + ' or more'],
     [re('^([\\d,.]+) UNIT من تاريخ الإنتاج$'), m => unit(m[1], m[2]) + ' from production'],
@@ -66,7 +66,7 @@ export function frenchGrammar({re, key}) {
     // The product card's narrow cells and its minimum order line, in the trade's short form.
     [/^بروتين ([\d.]+)% فأكثر$/, m => 'Prot. ≥ ' + num(m[1] + '%')],
     [/^منشأ مصر$/, () => 'Orig. Égypte'],
-    [/^أقل طلب: حاوية (\d+) قدماً \(حتى ([\d.]+) طن · (.+)\)$/, (m, t) => 'Min. : conteneur ' + m[1] + ' pieds (max. ' + num(m[2]) + ' t · ' + t(m[3]) + ')'],
+    [/^أقل طلب: حاوية (\d+) قدماً \(حتى ([\d.]+) طن · (.+)\)$/, (m, t) => 'Min. : conteneur ' + m[1] + '\u2032 (max. ' + num(m[2]) + ' t · ' + t(m[3]) + ')'],
     [re('^([\\d,.–]+) UNIT$'), m => unit(m[1], m[2])],
     [re('^([\\d,.–]+) UNIT فأكثر$'), m => unit(m[1], m[2]) + ' ou plus'],
     [re('^([\\d,.]+) UNIT من تاريخ الإنتاج$'), m => unit(m[1], m[2]) + ' à partir de la production'],

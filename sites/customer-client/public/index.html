@@ -893,6 +893,15 @@ a.btn{text-decoration:none}
 #discover .gdots i{background:#6f83ad}#discover .gdots i.on{background:#0d2859}#discover .gcount,#discover .vdots{background:#0d2859}#discover .vdots i{background:#ffffff80}#discover .vdots i.on{background:#fff}#discover .gcount,#discover .count{font-family:Readex,var(--latin)}
 #discover .vzoom{right:6px;bottom:6px}#discover .garr.next{left:32px}#discover .garr.prev{right:32px}
 #discover .pc .btn:focus-visible,#discover .gallery:focus-visible{outline:2px solid #0b1b3a;outline-offset:-4px}#discover .vzoom:focus-visible{outline:2px solid #fff;outline-offset:-7px;border-radius:50%}
+/* After the design review: the pack beside the name tells same-name cards apart, larger facts, cut corners on every small piece, an arrow while more products follow. */
+#discover .pc-size{font-size:.74em;font-weight:600;color:#f2dda0;white-space:nowrap}
+#discover .pc-head{padding-inline:7px}#discover .pc-title{padding-inline:5px}
+#discover .fields.w3 li:not(.wide){font-weight:400;font-size:12px}#discover .fields.w3 .v.lat{font-weight:400}#discover .fields svg{color:#b9c8ea}#discover .fields li.wide .v,#discover .fields li.wide .v::first-line{font-size:12.5px;font-weight:600}
+#discover .gcount,#discover .vdots{clip-path:polygon(0 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,0 calc(100% - 5px))}
+#discover .vdots::after{content:"";justify-self:center;width:5px;height:5px;margin:0 0 3px;border:solid #fff;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}#discover .vdots:has(i:last-child.on)::after{display:none}
+#discover .btn-primary{background:#f2f2f4!important}#discover .gcard,#discover .gcard .btn{clip-path:var(--low)}#discover .gthumb .gphoto{padding:0;transform:scale(1.06)}
+@media(max-width:400px){#discover .fields.w3 li:not(.wide){font-size:11.5px}}
+@media(max-width:375px){#discover .fields.w3 li:not(.wide){font-size:11px}#discover .fields.w3 .v.lat{font-size:10.5px}#discover .fields li.wide .v,#discover .fields li.wide .v::first-line{font-size:11.5px}#discover .pc-title h2{font-size:17px}}
 @media(max-height:780px){#discover .pc{padding-top:13px}#discover .pc-head{gap:4px;padding-bottom:7px}#discover .fields.w3 li:not(.wide){padding-block:3px}#discover .fields li.wide{padding-block:3px!important}#discover .pc .btn{margin:7px 10px 10px}}
 #home.active .way,#home .way{margin-top:16px!important;padding-top:16px!important}
 #home.active .contact,#home .contact{margin-top:20px!important}
@@ -1345,7 +1354,7 @@ function slideHTML(p,i,arr,lazy){const n=arr?arr.length:0,hasB=p.brand!==NO_BRAN
   const dots=n>1&&n<=8?`<span class="vdots" aria-hidden="true">${arr.map((_,k)=>`<i${k===i?' class="on"':''}></i>`).join('')}</span>`:'';
   if(lazy)return `<article class="slide" data-id="${esc(p.id)}" data-i="${i}" data-lazy aria-label="${esc(p.name)} ${esc(p.size)}"></article>`;
   return `<article class="slide" data-id="${esc(p.id)}" aria-label="${esc(p.name)} ${esc(p.size)}"><div class="pc">
-    <header class="pc-head"><div class="pc-title"><h2>${esc(p.name)}</h2><span class="pc-price${p.price?' has':''}"><small>السعر</small><b dir="auto">${esc(p.price||'حسب الطلب')}</b></span></div>
+    <header class="pc-head"><div class="pc-title"><h2>${esc(p.name)}${p.size?` <span class="pc-size">${esc(p.size)}</span>`:''}</h2><span class="pc-price${p.price?' has':''}"><small>السعر</small><b dir="auto">${esc(p.price||'حسب الطلب')}</b></span></div>
     ${fieldsHTML(p)}</header>
     <div class="visual" data-act="zoom" data-id="${esc(p.id)}">${galleryHTML(p)}${dots}${multi?'<button class="garr prev" data-act="gnav" data-d="-1" aria-label="الصورة السابقة">›</button><button class="garr next" data-act="gnav" data-d="1" aria-label="الصورة التالية">‹</button>':''}<button class="vzoom" data-act="zoom" data-id="${esc(p.id)}" aria-label="تكبير صور ${esc(p.name)} ${esc(p.size)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button></div>
     <button class="btn btn-primary" data-act="request" data-id="${esc(p.id)}">اطلب هذا الصنف <span class="arrow">←</span></button></div></article>`}
