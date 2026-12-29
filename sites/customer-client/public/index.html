@@ -866,6 +866,11 @@ a.btn{text-decoration:none}
 .fields li.wide{line-height:1.5!important;padding-block:6px!important}
 .fields li.wide .v{white-space:pre-line!important;font-size:13px}
 .fields li.wide .v::first-line{font-size:14px;font-weight:700;color:#fff}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;border:1px solid rgba(255,255,255,.12);border-radius:11px;overflow:hidden;background:rgba(255,255,255,.035)}
+.facts div{min-width:0;padding:5px 8px;text-align:start}.facts div:not(:nth-child(3n+1)){border-inline-start:1px solid rgba(255,255,255,.1)}.facts div:nth-child(n+4){border-top:1px solid rgba(255,255,255,.1)}
+.facts dt{margin:0;font-size:10.5px;font-weight:500;line-height:1.45;color:#a9bce3}.facts dd{margin:0;font-size:12.5px;font-weight:700;line-height:1.5;color:#fff}.facts dd.lat{font-size:11.5px;white-space:nowrap;letter-spacing:-.02em;word-spacing:-.08em}
+/* Short phone screens: the photo fills its white box, and the card's spacing leaves it room. */
+@media(max-height:780px){.gslide:has(.gimg){padding:0;background:#fff}.gimg{object-fit:contain;transform:scale(1.02)}.pc{gap:6px;padding:7px}.pc-head{gap:5px}.facts div{padding:2px 7px}.facts dt{font-size:10px}.facts dd{font-size:12px;line-height:1.4}.facts dd.lat{font-size:11px;line-height:1.55}}
 #home.active .way,#home .way{margin-top:16px!important;padding-top:16px!important}
 #home.active .contact,#home .contact{margin-top:20px!important}
 .tm-head-end{display:flex;align-items:center;gap:8px}
@@ -1306,7 +1311,8 @@ function fieldsOf(p){
   f.push({ic:'brand',l:'العلامة',v:p.brand===NO_BRAND?'علامة غير محددة':p.brand});
   return f;
 }
-const fieldsHTML=p=>{const a=fieldsOf(p).filter(x=>x.card!==false),w=a.filter(x=>x.wide).slice(0,1),f=a.filter(x=>!x.wide).slice(0,6).concat(w),cols=Math.max(1,Math.ceil((f.length-w.length)/2));return `<ul class="fields${w.length?' w3':''}" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${f.map(x=>`<li${x.wide?' class="wide"':''} title="${esc(x.l||'')}">${ico(x.ic)}<span class="sr-only">${esc(x.l||'')}: </span><span class="v${/^[A-Za-z0-9 .\-\/]+$/.test(x.v)?' lat':''}" dir="auto">${esc(x.v)}</span></li>`).join('')}</ul>`};
+// Every card shows the same table: a small label over its value, three to a row; the minimum order fills the last row.
+const fieldsHTML=p=>{const a=fieldsOf(p).filter(x=>x.card!==false),w=a.find(x=>x.wide),bare=x=>{const l=x.zl||x.l||'',s=l.replace(/^ال/,'');return x.v.replace(new RegExp('^('+[l,s].filter(Boolean).map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')\\s*:?\\s+'),'')},c=a.filter(x=>!x.wide).slice(0,6).map(x=>[x.zl||x.l||'',bare(x)]);if(w){const [q,t,...n]=w.v.replace(/^أقل طلب:\s*/,'').split(/\s*·\s*|\n/).map(v=>v.trim()).filter(Boolean);c.push(['أقل طلب',q]);if(t)c.push(['الوزن',t]);if(n[0])c.push(['العدد',n[0].replace(/\s*\(.*\)$/,'')])}return `<dl class="facts">${c.map(([l,v])=>`<div><dt>${esc(l)}</dt><dd${/^[A-Z ·]+$/.test(v)?' class="lat"':''}>${esc(v)}</dd></div>`).join('')}</dl>`};
 function views(p){
   if(p.imgs&&p.imgs.length) return p.imgs.map((u,i)=>({k:'img',h:`<img class="gimg" src="${esc(u)}" alt="${esc(p.name)} — صورة ${i+1}" loading="${i?'lazy':'eager'}" decoding="async" draggable="false">`}));
   return [{k:'front',h:art(p)},{k:'angle',h:art(p)},{k:'detail',h:art(p)}];
