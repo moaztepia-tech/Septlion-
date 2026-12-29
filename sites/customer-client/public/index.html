@@ -894,6 +894,9 @@ a.btn{text-decoration:none}
 #discover .vzoom{right:6px;bottom:6px}#discover .garr.next{left:32px}#discover .garr.prev{right:32px}
 #discover .pc .btn:focus-visible,#discover .gallery:focus-visible{outline:2px solid #0b1b3a;outline-offset:-4px}#discover .vzoom:focus-visible{outline:2px solid #fff;outline-offset:-7px;border-radius:50%}
 /* After the design review: the pack beside the name tells same-name cards apart, larger facts, cut corners on every small piece, an arrow while more products follow. */
+/* Search bar in the cards' shape, with the two buttons framed as its siblings. */
+#discover .sbox{clip-path:var(--low)}#discover .sbox .input{font-size:16px}#discover .sbox .input::placeholder{color:#b9c8ea;opacity:1}#discover .sbox>svg{color:#b9c8ea}
+#discover .searchbar .icon-btn{isolation:isolate;border:0!important;border-radius:0;background:var(--line2)!important;color:#dfe8fb;clip-path:var(--low)}#discover .searchbar .icon-btn::before{content:"";position:absolute;inset:1px;z-index:-1;background:var(--panel2);clip-path:inherit}#discover .searchbar .icon-btn:focus-visible{outline:2px solid #fff;outline-offset:-4px}#discover .badge-dot{top:2px;inset-inline-start:2px}
 #discover.grid-view .count{direction:inherit;margin-inline:0;margin-left:auto}
 #discover .pc-size{font-size:.74em;font-weight:600;color:#f2dda0;white-space:nowrap}
 #discover .pc-head{padding-inline:7px}#discover .pc-title{padding-inline:5px}
@@ -1070,7 +1073,7 @@ a.btn{text-decoration:none}
 <section class="page flex" id="discover" tabindex="-1" aria-label="اكتشف الأصناف">
   <div class="finder" id="finder">
     <div class="searchbar">
-      <div class="sbox"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.7" cy="10.7" r="6.5"/><path d="m16 16 5 5"/></svg><label class="sr-only" for="q">ابحث في الأصناف</label><input class="input" id="q" type="search" enterkeyhint="search" role="combobox" aria-expanded="false" aria-controls="suggest" placeholder="ابحث: خبازو، 25 كجم…" autocomplete="off"><button type="button" class="clear" id="clearQ" data-act="clear-q" aria-label="مسح البحث" hidden>×</button><button type="button" class="clear" id="micBtn" data-act="voice" aria-label="بحث صوتي" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+      <div class="sbox"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.7" cy="10.7" r="6.5"/><path d="m16 16 5 5"/></svg><label class="sr-only" for="q">ابحث في الأصناف</label><input class="input" id="q" type="search" enterkeyhint="search" role="combobox" aria-expanded="false" aria-controls="suggest" placeholder="ابحث عن صنف أو وزن" autocomplete="off"><button type="button" class="clear" id="clearQ" data-act="clear-q" aria-label="مسح البحث" hidden>×</button><button type="button" class="clear" id="micBtn" data-act="voice" aria-label="بحث صوتي" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
       <button class="icon-btn" id="viewBtn" data-act="view" aria-label="عرض الشبكة"></button>
       <button class="icon-btn" data-act="open-search" aria-haspopup="dialog" aria-label="تصفية وترتيب"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><i class="badge-dot" id="fbadge" hidden></i></button>
     </div>
