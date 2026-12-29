@@ -84,7 +84,7 @@ export function homeIn(lang, {title, desc, head, feed, more}, client = CLIENT) {
   once('function dHl(t,q){', `function dHl(t,q){t=${TR}(t);`);
   once('function hl(text,ts){text=String(text??\'\');', `function hl(text,ts){text=${TR}(text);`);
   once("kw:str(r.kw),", `kw:[r.kw,...[str(r.kw).split(' من ')[0],r.name,r.type,r.sub,r.size,r.pack].map(v=>${TR}(str(v)))].map(str).join(' '),`);
-  once("return u([...u(PRODUCTS.map(p=>p.sub)).slice(0,3),...u(PRODUCTS.map(p=>p.brand===NO_BRAND?'':p.brand)).slice(0,2),...u(PRODUCTS.map(p=>p.size)).slice(0,2)]).slice(0,6)", `return u([...u(PRODUCTS.map(p=>p.sub)).slice(0,3),...u(PRODUCTS.map(p=>p.brand===NO_BRAND?'':p.brand)).slice(0,2),...u(PRODUCTS.map(p=>p.size)).slice(0,2)]).slice(0,6).map(${TR})`);
+  once("slice(0,2)]).slice(0,6)}", `slice(0,2)]).slice(0,6).map(${TR})}`);
   once("return L.join('\\n');", `return ${TR}(L.join('\\n'));`);
   once("encodeURIComponent('طلب عرض سعر '+x.id)", `encodeURIComponent('${L.subject}'+x.id)`);
   once("t+'\\n(سأرفق ملفًا أو صورة)':'مرحبًا، أريد إرفاق ملف أو صورة لطلبي'", `t+'\\n${L.attach[0]}':'${L.attach[1]}'`);

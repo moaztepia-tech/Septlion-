@@ -897,7 +897,7 @@ a.btn{text-decoration:none}
 /* Search bar in the cards' shape, with the two buttons framed as its siblings. */
 #discover .sbox{clip-path:var(--low)}#discover .sbox .input{font-size:16px}#discover .sbox .input::placeholder{color:#b9c8ea;opacity:1}#discover .sbox>svg{color:#b9c8ea}
 #discover .searchbar .icon-btn{isolation:isolate;border:0!important;border-radius:0;background:var(--line2)!important;color:#dfe8fb;clip-path:var(--low)}#discover .searchbar .icon-btn::before{content:"";position:absolute;inset:1px;z-index:-1;background:var(--panel2);clip-path:inherit}#discover .searchbar .icon-btn:focus-visible{outline:2px solid #fff;outline-offset:-4px}#discover .badge-dot{top:2px;inset-inline-start:2px}
-#discover .suggest{border-radius:0;border-color:var(--line2);background:#071a42}#discover .res{border-radius:0;border-color:#2f4a83;background:var(--panel2);clip-path:var(--low)}#discover .res-t,#discover .res-t small{display:block}#discover .res-t{line-height:1.6;color:#fff}#discover .res mark{padding:0;border-radius:0}#discover .res .pthumb{border-radius:0}
+#discover .suggest{border-radius:0;border-color:var(--line2);background:#071a42}#discover .res{border-radius:0;border-color:#2f4a83;background:var(--panel2);clip-path:var(--low)}#discover .res-t,#discover .res-t small{display:block}#discover .res-t{line-height:1.6;color:#fff}#discover .res .pc-size{font-size:.92em}#discover .res mark{padding:0;border-radius:0}#discover .res .pthumb{border-radius:0}
 @media(max-width:400px){#discover .sbox .input{padding-inline:38px 36px;font-size:16px;letter-spacing:-.01em}#discover .sbox .input::placeholder{font-size:14px}}
 /* Clear of the frame's inner line above, and the tab underline clear of the letters. */
 #discover .finder{padding-top:12px}#discover .railrow .subrail{min-height:21px}#discover .railrow{margin-block:0}
@@ -1290,18 +1290,30 @@ let hyd,io=null;
 const SORTS=[['rel','الأنسب'],['name','الاسم'],['size-asc','التعبئة: الأصغر'],['size-desc','التعبئة: الأكبر']];
 function sortCmp(a,b){const wa=parseFloat(a.size),wb=parseFloat(b.size);if(S.sort==='name')return a.name.localeCompare(b.name,'ar')||wa-wb;if(S.sort==='size-asc')return wa-wb;if(S.sort==='size-desc')return wb-wa;return 0}
 const NO_BRAND='العلامة غير محددة',RECENT_KEY='septlion.preview.recent.v1';
-function suggestList(){const u=a=>[...new Set(a.filter(Boolean))];return u([...u(PRODUCTS.map(p=>p.sub)).slice(0,3),...u(PRODUCTS.map(p=>p.brand===NO_BRAND?'':p.brand)).slice(0,2),...u(PRODUCTS.map(p=>p.size)).slice(0,2)]).slice(0,6)}
-function norm(s){return String(s||'').normalize('NFKD').toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[إأآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\s+/g,' ').trim()}
-const SYN_RAW=[['دقيق','طحين','قمح','flour','wheat'],['زيت','زيوت','oil','sunflower','عباد','شمس'],['شوال','كيس','عبوة','تعبئة','sack','bag'],['خبز','مخابز','مخبز','خباز','خبازو','bakery'],['كامل','whole'],['زولانا','zollana'],['أساسي','asasi','basic'],['لتر','liter','litre']];const SYN=SYN_RAW.map(g=>g.map(norm));
-const qTerms=q=>norm(q).split(' ').filter(Boolean).map(t=>t.length>3?t.replace(/^ال/,''):t);
+function suggestList(){const u=a=>[...new Set(a.filter(Boolean))];const sizes=u(PRODUCTS.map(p=>p.size)),n=z=>PRODUCTS.filter(p=>p.size===z).length;return u([...u(PRODUCTS.map(p=>p.use||p.sub)).slice(0,4),...sizes.sort((a,b)=>n(b)-n(a)).slice(0,2)]).slice(0,6)}
+function norm(s){return String(s||'').normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f\u064B-\u065F\u0670\u0640]/g,'').replace(/[إأآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\s+/g,' ').trim()}
+// Buyers search by what they need, not by our brand names: every group holds the words for one need.
+const SYN_RAW=[['دقيق','طحين','قمح','flour','wheat','farine','blé'],['زيت','زيوت','oil','sunflower','عباد الشمس'],['شوال','كيس','عبوة','تعبئة','جوال','شكارة','sack','bag','sac'],['خبز','مخابز','مخبز','خباز','خبازو','عيش','فينو','رغيف','توست','أفران','فرن','bakery','bread','baker','pain','boulangerie','boulangère','baguette'],['متعدد','طهي','بيتزا','كيك','حلويات','معجنات','بسكويت','فطائر','pizza','cake','pastry','biscuit','cookies','pâtisserie','gâteau'],['كامل','أسمر','نخالة','whole','wholemeal','brown','bran','complet','complète','intégrale'],['زولانا','zollana'],['أساسي','asasi','basic'],['كجم','كيلو','كغ','kg','kilo','kilos'],['لتر','liter','litre']];
+// Words of one language are not offered as completions in another.
+const FR_ONLY=new Set(['farine','blé','sac','pain','boulangerie','boulangère','baguette','pâtisserie','gâteau','complet','complète','intégrale']),EN_ONLY=new Set(['flour','wheat','sack','bag','bakery','bread','baker','cake','pastry','cookies','whole','wholemeal','brown','bran','oil','basic','liter']);
+// Praise, price and small words say nothing about which product is meant.
+const STOP=new Set('افضل احسن احتاج شراء اشتري buy need acheter فاخر ممتاز ابيض جيد نوعيه عاليه سعر اسعار اريد ابحث عن من في او strong white good premium best quality price for of the and a prix de du des la le les pour blanche blanc qualite superieure a et'.split(' ')),QTY=/^(طن|اطنان|حاوي|شاحن|t$|ton|container|conteneur|truck|camion)/;
+const SYN=SYN_RAW.map(g=>g.map(norm));
+const qTerms=q=>{
+  let ts=norm(q).replace(/(\d)(?=[^\d\s.,%×x])/g,'$1 ').split(' ').filter(Boolean).map(t=>t.length>4?t.replace(/^(وال|بال|لل|ال)/,''):t.length>3?t.replace(/^ال/,''):t);
+  // "10 tonnes" is a quantity to order, not a pack size.
+  const kept=ts.filter((t,i)=>!(/^\d+$/.test(t)&&QTY.test(ts[i+1]||''))&&!(i&&/^\d+$/.test(ts[i-1])&&QTY.test(t))&&!STOP.has(t));
+  return kept.length?kept:ts;
+};
+const isSize=t=>/^\d+$/.test(t)&&PRODUCTS.some(p=>parseFloat(p.size)===+t);
 function alts(t){const g=SYN.filter(g=>g.some(w=>w===t||(t.length>=3&&w.startsWith(t))));return g.length?[...new Set([t,...g.flat()])]:[t]}
 const hayCache=new Map();
 function hay(p){if(!hayCache.has(p.id)){const all=norm([p.name,p.desc,p.cat,p.sub,p.type,p.brand,p.sku,p.size,...fieldsOf(p).map(f=>f.v),p.kw||''].join(' '));hayCache.set(p.id,{name:norm(p.name),type:norm(p.type),all,words:[...new Set(all.split(' '))]})}return hayCache.get(p.id)}
 function lev(a,b){if(a===b)return 0;if(Math.abs(a.length-b.length)>2)return 9;let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]}
-function score(p,ts){if(!ts.length)return 1;const h=hay(p);let s=0;for(const t of ts){const a=alts(t);let m=0;if(a.some(x=>h.name.includes(x)))m=3;else if(a.some(x=>h.type.includes(x)))m=2;else if(a.some(x=>h.all.includes(x)))m=1;else if(!/\d/.test(t)){const L=t.length>=7?2:t.length>=4?1:0;if(L&&a.some(x=>x.length>=4&&h.words.some(w=>lev(w,x)<=L)))m=.5}if(!m)return 0;s+=m}return s}
+function score(p,ts){if(!ts.length)return 1;const h=hay(p);let s=0;for(const t of ts){if(isSize(t)){if(parseFloat(p.size)!==+t)return 0;s+=2;continue}const a=alts(t);let m=0;if(a.some(x=>h.name.includes(x)))m=3;else if(a.some(x=>h.type.includes(x)))m=2;else if(a.some(x=>h.all.includes(x)))m=1;else if(!/\d/.test(t)){const L=x=>x.length>=7?2:x.length>=4?1:0;if(L(t)&&a.some(x=>L(x)&&h.words.some(w=>lev(w,x)<=L(x))))m=.5}if(!m)return 0;s+=m}return s}
 function filtered(o={}){const f={cat:S.cat,sub:S.sub,brand:S.brand,size:S.size,...o},ts=qTerms(S.q);return PRODUCTS.map(p=>({p,s:score(p,ts)})).filter(x=>x.s>0&&(f.cat==='الكل'||x.p.cat===f.cat)&&(f.sub==='الكل'||x.p.sub===f.sub)&&(f.brand==='الكل'||x.p.brand===f.brand)&&(f.size==='الكل'||x.p.size===f.size)).sort((a,b)=>S.sort==='rel'?b.s-a.s:(sortCmp(a.p,b.p)||b.s-a.s)).map(x=>x.p)}
 const VOCAB=new Map();
-function buildVocab(){VOCAB.clear();[...PRODUCTS.flatMap(p=>[p.name,p.type,p.sub,p.cat,p.kw||'',p.brand===NO_BRAND?'':p.brand].join(' ').split(' ')),...SYN_RAW.flat()].forEach(w=>{const k=norm(w);if(k.length>=3&&!/^\d/.test(k)&&!VOCAB.has(k))VOCAB.set(k,w)})}
+function buildVocab(){VOCAB.clear();[...PRODUCTS.flatMap(p=>[p.name,p.type,p.sub,p.cat,p.kw||'',p.brand===NO_BRAND?'':p.brand].join(' ').split(' ')),...SYN_RAW.flat().filter(w=>!(document.documentElement.lang==='fr'?EN_ONLY:FR_ONLY).has(w))].forEach(w=>{const k=norm(w);if(k.length>=3&&!/^\d/.test(k)&&!VOCAB.has(k))VOCAB.set(k,w)})}
 function didYouMean(q){const ts=qTerms(q);if(!ts.length)return'';let changed=false;const out=ts.map(t=>{if(VOCAB.has(t)||/\d/.test(t))return VOCAB.get(t)||t;let best='',bd=9;for(const [k,w] of VOCAB){const d=lev(k,t);if(d<bd){bd=d;best=w}}if(bd<=(t.length>=7?2:t.length>=4?1:0)&&best){changed=true;return best}return t});if(!changed)return'';const cand=out.join(' '),old=S.q;S.q=cand;const ok=filtered({cat:'الكل',sub:'الكل',brand:'الكل',size:'الكل'}).length;S.q=old;return ok?cand:''}
 function compHTML(){const parts=S.q.trim().split(/\s+/),last=norm(parts.at(-1));if(last.length<2)return'';const out=[];for(const [k,w] of VOCAB){if(k.startsWith(last)&&k!==last&&!out.includes(w))out.push(w);if(out.length>=5)break}return out.length?`<div class="sec">إكمال</div><div class="chips">${out.map(w=>{const full=parts.slice(0,-1).concat(w).join(' ');return `<button class="chip" data-act="recent" data-v="${esc(full)}">${esc(full)}</button>`}).join('')}</div>`:''}
 function hl(text,ts){text=String(text??'');if(!ts.length)return esc(text);let n='';const map=[];[...text].forEach((ch,i)=>{const c=ch===' '?' ':norm(ch);for(const x of c){n+=x;map.push(i)}});const on=new Set();for(const t of ts)for(const a of alts(t)){if(a.length<2)continue;let i=n.indexOf(a);while(i>-1){for(let k=i;k<i+a.length;k++)on.add(map[k]);i=n.indexOf(a,i+1)}}let out='',open=false;[...text].forEach((ch,i)=>{const m=on.has(i);if(m&&!open){out+='<mark>';open=true}if(!m&&open){out+='</mark>';open=false}out+=esc(ch)});return out+(open?'</mark>':'')}
@@ -1427,11 +1439,11 @@ function renderSuggest(){
     if(rec.length) h+=`<div class="sec">عمليات بحث سابقة <button class="btn-link" data-act="clear-recent">مسح</button></div><div class="chips">${rec.map(r=>`<button class="chip" data-act="recent" data-v="${esc(r)}">↺ ${esc(r)}</button>`).join('')}</div>`;
     h+=`<div class="sec">اقتراحات</div><div class="chips">${suggestList().map(r=>`<button class="chip" data-act="recent" data-v="${esc(r)}">${esc(r)}</button>`).join('')}</div>`;
     const subs=[...new Set(PRODUCTS.map(p=>p.sub))];
-    h+=`<div class="sec">تصفّح حسب الفئة</div><div class="chips">${subs.map(v=>`<button class="chip" data-act="sub" data-v="${esc(v)}">${esc(v)}<span class="n">${PRODUCTS.filter(p=>p.sub===v).length}</span></button>`).join('')}</div>`;
+    if(subs.length>1)h+=`<div class="sec">تصفّح حسب الفئة</div><div class="chips">${subs.map(v=>`<button class="chip" data-act="sub" data-v="${esc(v)}">${esc(v)}<span class="n">${PRODUCTS.filter(p=>p.sub===v).length}</span></button>`).join('')}</div>`;
   }else{
     h+=compHTML();
     h+=`<div class="sec">النتائج <span>${list.length}</span></div>`;
-    h+=list.length?list.slice(0,5).map(p=>`<button class="res" role="option" data-act="jump" data-id="${esc(p.id)}"><span class="pthumb" aria-hidden="true">${art(p)}</span><span class="res-t">${hl(p.name,ts)}<small>${[p.type,p.size].filter(Boolean).map(x=>hl(x,ts)).join(' · ')}</small></span><span class="res-a">←</span></button>`).join('')+(list.length>5?`<button class="btn btn-ghost more" data-act="close-suggest">عرض كل النتائج (${list.length})</button>`:''):emptyHTML().replace('class="empty"','class="res-empty"');
+    h+=list.length?list.slice(0,5).map(p=>`<button class="res" role="option" data-act="jump" data-id="${esc(p.id)}"><span class="pthumb" aria-hidden="true">${art(p)}</span><span class="res-t">${hl(p.name,ts)}${p.size?` <span class="pc-size">${hl(p.size,ts)}</span>`:''}<small>${hl(p.use||p.type,ts)}</small></span><span class="res-a">←</span></button>`).join('')+(list.length>5?`<button class="btn btn-ghost more" data-act="close-suggest">عرض كل النتائج (${list.length})</button>`:''):emptyHTML().replace('class="empty"','class="res-empty"');
   }
   box.innerHTML=h;
 }
@@ -1885,6 +1897,8 @@ function normalize(d){
       imgs:(Array.isArray(r.imgs)?r.imgs:[]).map(str).filter(Boolean).map(u=>/^(https?:|\/|data:)/.test(u)?u:'/new-app/'+u),
       tpc:Number(r.tpc)>0?Number(r.tpc):0,from:str(r.from)||'مصر',loadAt:str(r.loadAt)||'المصنع',fields:(Array.isArray(r.fields)?r.fields:[]).map(f=>({ic:str(f&&f.ic)||'dot',l:str(f&&f.l),v:str(f&&f.v),g:str(f&&f.g),zl:str(f&&f.zl),zv:str(f&&f.zv)||str(f&&f.v),zoom:!(f&&f.zoom===false),card:!(f&&f.card===false),wide:!!(f&&f.wide)})).filter(f=>f.v)};
     p.desc=[type,[pack,size].filter(Boolean).join(' ')].filter(Boolean).join(' · ');
+    // What the product is, in the buyer's words: the start of its description ("دقيق القمح للمخابز من ...").
+    const use=str(r.kw).split(' من ');p.use=use.length>1&&use[0].length<=48?use[0]:'';
     p.sku=str(r.sku)||id.toUpperCase();
     return p}).filter(Boolean);
   const so=n=>{const i=sOrd.indexOf(n);return i<0?999:i},bo=(c,n)=>{const i=(subOrd[c]||[]).indexOf(n);return i<0?999:i};
