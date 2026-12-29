@@ -121,7 +121,7 @@ export function homepageSeo(html, products) {
 
 export function englishHome(products, demand = []) {
   const url = SITE + '/en/';
-  const wa = `https://wa.me/${WHATSAPP.slice(1)}?text=${encodeURIComponent('Hello SEPTLION,\nI need a quotation for ZOLLANA wheat flour.\nProduct and bag size: …\nQuantity (containers): …\nDestination port: …')}`;
+  const wa = `https://wa.me/${WHATSAPP.slice(1)}?text=${encodeURIComponent('Hello SEPTLION, I would like a quotation for ZOLLANA wheat flour.')}`;
   const alternates = [{lang: 'ar', href: SITE + '/'}, {lang: 'en', href: url}, {lang: 'x-default', href: SITE + '/'}];
   const routes = demand.slice(0, 12).map(p => `<li><a href="/demand/${esc(p.slug)}/">${esc(p.title || (p.product + ' — ' + p.market))}</a></li>`).join('');
   const markets = MARKETS.map(m => `<li><a href="${marketUrl(m, m.langs[0])}">${esc(m.names.en)}</a></li>`).join('');

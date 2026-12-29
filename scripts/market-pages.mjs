@@ -209,19 +209,19 @@ const T = {
 const U = {
   ar: {menu: 'القائمة', products: 'المنتجات', how: 'طريقة الطلب', markets: 'الأسواق', quote: 'اطلب عرض سعر', facts: ['أقل طلب', 'شروط الشحن', 'ميناء الوصول', 'التعبئة'],
     factVals: ['حاوية 20 قدماً', 'FOB · CFR · CIF', null, 'من 1 إلى 50 كجم'], msgLabel: 'رسالة جاهزة يمكنك إرسالها كما هي:',
-    msg: m => `مرحباً SEPTLION،\nأحتاج عرض سعر لدقيق قمح زولانا إلى ${m}.\nالصنف والوزن: …\nالكمية (عدد الحاويات): …\nميناء الوصول: …\nشرط الشحن: CFR / CIF / FOB`,
+    msg: m => `مرحباً SEPTLION، أريد عرض سعر لدقيق قمح زولانا إلى ${m}.`,
     bandH: 'جاهز لطلب عرض السعر؟', bandP: 'أرسل احتياجك على واتساب، ويصلك عرض واحد واضح.', email: 'البريد الإلكتروني', foot: ['الرئيسية', 'كل الأسواق', 'الطلب حسب السوق'], allH: 'كل الأسواق'},
   fr: {menu: 'Menu', products: 'Produits', how: 'Commander', markets: 'Marchés', quote: 'Demander une cotation', facts: ['Commande minimum', 'Incoterms', 'Port de destination', 'Emballage'],
     factVals: ['1 conteneur de 20 pieds', 'FOB · CFR · CIF', null, 'De 1 à 50 kg'], msgLabel: 'Message prêt à envoyer :',
-    msg: m => `Bonjour SEPTLION,\nJe souhaite une cotation pour la farine de blé ZOLLANA ${m}.\nProduit et poids : …\nQuantité (conteneurs) : …\nPort de destination : …\nIncoterm : CFR / CIF / FOB`,
+    msg: m => `Bonjour SEPTLION, je souhaite une cotation pour la farine de blé ZOLLANA ${m}.`,
     bandH: 'Prêt à demander une cotation ?', bandP: 'Envoyez votre besoin sur WhatsApp et recevez une offre claire.', email: 'E-mail', foot: ['Accueil', 'Tous les marchés', 'Demande par marché'], allH: 'Tous les marchés'},
   en: {menu: 'Menu', products: 'Products', how: 'How to order', markets: 'Markets', quote: 'Request a quotation', facts: ['Minimum order', 'Incoterms', 'Destination port', 'Packing'],
     factVals: ['One 20 ft container', 'FOB · CFR · CIF', null, '1 kg to 50 kg'], msgLabel: 'A ready message you can send as it is:',
-    msg: m => `Hello SEPTLION,\nI need a quotation for ZOLLANA wheat flour to ${m}.\nProduct and bag size: …\nQuantity (containers): …\nDestination port: …\nIncoterm: CFR / CIF / FOB`,
+    msg: m => `Hello SEPTLION, I would like a quotation for ZOLLANA wheat flour to ${m}.`,
     bandH: 'Ready for a quotation?', bandP: 'Send your requirement on WhatsApp and receive one clear offer.', email: 'Email', foot: ['Home', 'All markets', 'Demand by market'], allH: 'All markets'},
   pt: {menu: 'Menu', products: 'Produtos', how: 'Encomendar', markets: 'Mercados', quote: 'Pedir cotação', facts: ['Encomenda mínima', 'Incoterms', 'Porto de destino', 'Embalagem'],
     factVals: ['1 contentor de 20 pés', 'FOB · CFR · CIF', null, 'De 1 a 50 kg'], msgLabel: 'Mensagem pronta a enviar:',
-    msg: m => `Olá SEPTLION,\nPreciso de uma cotação de farinha de trigo ZOLLANA ${m}.\nProduto e peso: …\nQuantidade (contentores): …\nPorto de destino: …\nIncoterm: CFR / CIF / FOB`,
+    msg: m => `Olá SEPTLION, gostaria de uma cotação de farinha de trigo ZOLLANA ${m}.`,
     bandH: 'Pronto para pedir uma cotação?', bandP: 'Envie a sua necessidade no WhatsApp e receba uma oferta clara.', email: 'E-mail', foot: ['Início', 'Todos os mercados', 'Rotas de procura'], allH: 'Todos os mercados'},
 };
 
@@ -385,7 +385,7 @@ ${footer(lang, t.home)}${dock(lang, wa)}
 
 export function marketsIndex() {
   const lang = 'en', t = T.en, url = SITE + '/markets/';
-  const wa = waLink(U.en.msg('my country'));
+  const wa = waLink('Hello SEPTLION, I would like a quotation for ZOLLANA wheat flour.');
   const groups = Object.entries(REGIONS).map(([r, label]) => {
     const items = MARKETS.filter(m => m.region === r).map(m => `<li><a href="${marketUrl(m, m.langs[0])}" lang="${m.langs[0]}">${esc(nameIn(m, m.langs[0]))}${nameIn(m, m.langs[0]) !== m.names.en ? ` · ${esc(m.names.en)}` : ''}</a></li>`).join('');
     return `<div class="panel"><h3>${esc(label.en)} <span class="sub" style="font-size:14px">· ${esc(label.ar)} · ${esc(label.fr)}${label.pt ? ' · ' + esc(label.pt) : ''}</span></h3><ul class="chips">${items}</ul></div>`;
