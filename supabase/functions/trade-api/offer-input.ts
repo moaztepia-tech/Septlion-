@@ -34,7 +34,7 @@ export function normalizeOffer(body: Row, requirement: Row, now = Date.now()) {
   const incoterm = text(input.terms?.incoterm, 'شرط التجارة', 3);
   const payment = text(input.terms?.payment, 'شروط الدفع', 30);
   if (!INCOTERMS.has(incoterm) || !PAYMENTS.has(payment)) throw new Error('اختر شرط التجارة والدفع من القائمة');
-  const plan=normalizeSupplyPlan(requirement.knownFacts?.supplyPlan,{amount:Number(requirement.quantity),unit:requirement.unit});
+  const plan=body.withoutPlan===true?null:normalizeSupplyPlan(requirement.knownFacts?.supplyPlan,{amount:Number(requirement.quantity),unit:requirement.unit});
   if(plan)normalizeSupplyPlan(plan,{amount:items.reduce((n:number,i:Row)=>n+i.quantity,0),unit:items[0].unit});
   if(plan&&items.some((i:Row)=>i.unit!==plan.batches[0].unit))throw new Error('وحّد وحدات بنود العرض وجدول التوريد.');
   const testOnly = /^TEST(?:\s|—|-|$)/i.test(String(requirement.product || ''));
@@ -55,10 +55,10 @@ export function normalizeOffer(body: Row, requirement: Row, now = Date.now()) {
   return {
     currency, validUntil: new Date(valid).toISOString(),
     snapshot: {
-      issueKey, testOnly, requirementId: requirement.id, product: String(requirement.product), items,
+      issueKey, testOnly, requirementId: requirement.id, product: String(requirement.product), currency, validUntil: new Date(valid).toISOString(), items,
       terms: {
         incoterm, payment, place, specification, shipment, origin, documents, tolerance,
-        ...(requirement.knownFacts?.supplyPlan ? {supplyPlan: plan} : {}),
+        ...(plan ? {supplyPlan: plan} : {}),
         destination: String(requirement.deliveryPort || requirement.deliveryCountry || requirement.market || ''),
         packing: typeof requirement.packing === 'string' ? requirement.packing : String(requirement.packing?.display || ''),
         notes,

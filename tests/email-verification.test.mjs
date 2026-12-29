@@ -23,9 +23,9 @@ test('guest gets a free email code and verifies before a session is saved',async
  assert.equal(api.hasSession(),true);assert.equal(api.sessionUserId(),'email-buyer');
 });
 test('provider failure, wrong code and forged success never create a session',async t=>{
- const{api}=await setup(t);globalThis.fetch=async()=>response({message:'Email rate limit exceeded'},429);await assert.rejects(api.requestEmailVerification('buyer@example.com'),/rate limit/);assert.equal(api.hasSession(),false);
+ const{api}=await setup(t);globalThis.fetch=async()=>response({message:'Email rate limit exceeded'},429);await assert.rejects(api.requestEmailVerification('buyer@example.com'),/تعذر إرسال رمز التحقق/);assert.equal(api.hasSession(),false);
  globalThis.fetch=async()=>response({});const c=await api.requestEmailVerification('buyer@example.com');
- globalThis.fetch=async()=>response({message:'Token expired'},403);await assert.rejects(api.confirmEmailVerification(c,'123456'),/Token expired/);assert.equal(api.hasSession(),false);
+ globalThis.fetch=async()=>response({message:'Token expired'},403);await assert.rejects(api.confirmEmailVerification(c,'123456'),/الرمز غير صحيح/);assert.equal(api.hasSession(),false);
  for(const user of [{...verifiedUser,email_confirmed_at:null},{...verifiedUser,email:'other@example.com'}]){globalThis.fetch=async()=>response({...session,user});await assert.rejects(api.confirmEmailVerification(c,'123456'));assert.equal(api.hasSession(),false);}
  await assert.rejects(api.requestEmailVerification('not-an-email'));
 });

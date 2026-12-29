@@ -8,7 +8,7 @@ REVOKE SELECT ON public."PublicDemandCluster", public."PublicDemandIntentPage" F
 REVOKE SELECT ON public."PublicDemandSignal" FROM anon;
 CREATE OR REPLACE FUNCTION public.is_septlion_team() RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO '' AS $function$
- select exists(select 1 from core."Membership" m where m."userId"=auth.uid()::text and m."organizationId"='septlion-operator' and m.role::text in ('ADMIN','SALES'))
+ select exists(select 1 from core."Membership" m join core."User" u on u.id=m."userId" where u."isActive" and m."userId"=auth.uid()::text and m."organizationId"='septlion-operator' and m.role::text in ('ADMIN','SALES'))
 $function$;
 DROP POLICY IF EXISTS "public_read_demand_projection" ON public."PublicDemandSignal";
 DROP POLICY IF EXISTS team_read_demand_signal ON public."PublicDemandSignal";

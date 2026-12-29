@@ -11,6 +11,8 @@ export const quantityLabel=(n:number,unit:string)=>n+' '+(unit==='FCL'?(n>2&&n<1
 export const tradeTerm=(t:Record<string,unknown>)=>t.incoterm?[t.incoterm,t.place].filter(Boolean).join(' ')+(t.place?' (Incoterms® 2020)':''):'غير محدد';
 /** The rest of what was agreed, only what this offer states. */
 export const offerDetails=(t:Record<string,unknown>)=>([['المواصفات',t.specification],['بلد المنشأ',t.origin],['موعد الشحن',t.shipment],['نسبة السماح في الكمية',t.tolerance],['المستندات',t.documents]] as Array<[string,unknown]>).filter(([,v])=>v).map(([k,v])=>[k,String(v)]);
+/** WhatsApp to the team with the request's reference, for an offer that expired. */
+export const renewOfferLink=(reference:string)=>'https://wa.me/249123667159?text='+encodeURIComponent('SEPTLION · '+reference);
 export const BANK_NOTE='لا نغيّر بياناتنا البنكية عبر واتساب أو البريد. اتصل بنا للتأكد قبل أي تحويل.';
 export type OfferDocument = {
   offer: {id:string;status:string;currency:string;currentRevision:number;validUntil:string|null};

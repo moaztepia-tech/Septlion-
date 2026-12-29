@@ -15,6 +15,7 @@ export function buyerNextAction(workspace:TradeWorkspace) {
   if(workspace.batches?.some(b=>b.status==='DELIVERED'))return{owner:'أنت',title:'دفعة متاحة لمراجعة الاستلام',detail:'راجع مستنداتها ثم أكد استلام هذه الدفعة أو افتح مطالبة لها.',href:'/receive?id='+id,label:'مراجعة الدفعات'};
   if(['DELIVERED','RECEIPT_REVIEW'].includes(workspace.item.status))return{owner:'أنت',title:'راجع الاستلام',detail:'راجع الطلب والمستندات، ثم أكد المطابقة أو افتح مطالبة عند وجود مشكلة.',href:'/receive?id='+id,label:'مراجعة الاستلام'};
   if(workspace.item.status==='CANCELLED')return{owner:'—',title:'الصفقة ملغاة',detail:'يمكنك مراجعة سجلها أو العودة إلى طلباتك.',href:'/requests',label:'طلباتي'};
+  if(workspace.item.status==='COMMITTED'&&!workspace.item.testOnly)return{owner:'Septlion',title:'نجهّز التأكيد والفاتورة المبدئية',detail:'استلمنا قبولك. لا تحوّل أي مبلغ قبل وصول تأكيدنا الكتابي والفاتورة المبدئية.',href:'/documents?id='+id,label:'مراجعة المستندات'};
   return{owner:'Septlion',title:'تابع تحديثات التنفيذ',detail:'تظهر المراحل عند تسجيلها. آخر حالة مسجلة والمستندات المرتبطة بها متاحة هنا.',href:'/documents?id='+id,label:'مراجعة المستندات'};
 }
 export function canAcceptOffer(status:string,validUntil:string|null,now=Date.now()) {

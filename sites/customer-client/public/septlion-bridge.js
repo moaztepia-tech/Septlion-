@@ -683,7 +683,7 @@
     const catalog = await fetchCatalog();
     const input = buildInput(current, api._pending.contact, api._pending.extra, catalog);
     const res = await createRequirement(session, input);
-    done(res && res.rfq && res.rfq.reference ? String(res.rfq.reference) : '', res && res.rfq && res.rfq.id);
+    done(res && res.rfq && res.rfq.reference ? String(res.rfq.reference) : '', res && res.item && res.item.id);
   }
 
   // After a request sent without an account (founder's choice, expert council): a code goes to
@@ -729,7 +729,7 @@
       if (!clean(contact.company)) contact.company = contact.name;
       const input = buildInput(follow.x, contact, follow.extra, await fetchCatalog());
       const res = await createRequirement(s, input);
-      follow.rfqId = res && res.rfq && res.rfq.id; follow.state = 'ok'; track('/e/follow-linked'); followSave(); followRender();
+      follow.rfqId = res && res.item && res.item.id; follow.state = 'ok'; track('/e/follow-linked'); followSave(); followRender();
     } catch (err) { followRender(errorText(err)); }
     finally { if (follow) follow.busy = false; }
   }

@@ -20,8 +20,8 @@ test('guest requests a real WhatsApp channel and verifies before creating the sa
  assert.equal(await api.confirmPhoneVerification(challenge,'123456'),'+201012345678');assert.equal(api.hasSession(),true);assert.equal(api.sessionUserId(),'phone-buyer');assert.equal(calls.length,3);
 });
 test('provider unavailable and wrong OTP preserve a guest draft without fabricating a session',async t=>{
- const{api}=await setup(t);globalThis.fetch=async()=>response({message:'Phone provider disabled'},422);await assert.rejects(api.requestPhoneVerification('+201012345678'),/provider disabled/);assert.equal(api.hasSession(),false);
- globalThis.fetch=async()=>response({});const c=await api.requestPhoneVerification('+201012345678');globalThis.fetch=async()=>response({message:'Token expired'},403);await assert.rejects(api.confirmPhoneVerification(c,'123456'),/Token expired/);assert.equal(api.hasSession(),false);
+ const{api}=await setup(t);globalThis.fetch=async()=>response({message:'Phone provider disabled'},422);await assert.rejects(api.requestPhoneVerification('+201012345678'),/تعذر إرسال رمز واتساب/);assert.equal(api.hasSession(),false);
+ globalThis.fetch=async()=>response({});const c=await api.requestPhoneVerification('+201012345678');globalThis.fetch=async()=>response({message:'Token expired'},403);await assert.rejects(api.confirmPhoneVerification(c,'123456'),/الرمز غير صحيح/);assert.equal(api.hasSession(),false);
 });
 test('verification rejects forged success without confirmed Auth phone and mismatched numbers',async t=>{
  const{api}=await setup(t);globalThis.fetch=async()=>response({});const c=await api.requestPhoneVerification('+201012345678');

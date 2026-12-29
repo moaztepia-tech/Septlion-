@@ -6,18 +6,19 @@ import {hasSession,sessionUserId} from '../../lib/api';
 import {COMPOSER_DRAFT_KEY,restoreComposerDraft} from '../../lib/composer-draft';
 import {paymentName} from '../../lib/offer-document';
 import {tradeRequests} from '../../lib/trade-data';
+import {statusNames} from '../../lib/trade-transaction';
 import type {UiRequest} from '../../lib/buyer-ui-store';
 
 type Filter='all'|'requests'|'quotes'|'orders';
-const isQuote=(status:string)=>/QUOTE|OFFER|QUOTED|PROPOSAL/i.test(status);
-const isExecution=(status:string)=>/ORDER|COMMIT|EXECUT|DELIVER|COMPLET|SHIP|FULFILL/i.test(status);
-function statusLabel(status:string){const labels:Record<string,string>={DRAFT:'مسودة',IDENTIFIED:'طلب مستلم',SUBMITTED:'طلب مرسل',PENDING:'قيد المراجعة',REVIEW:'قيد المراجعة',QUOTED:'عرض متاح',OFFERED:'عرض متاح',ACCEPTED:'تم القبول',CONFIRMED:'مؤكد',COMPLETED:'مكتمل',CANCELLED:'ملغى'};return labels[status.toUpperCase()]||'الحالة قيد التحديث';}
+const isQuote=(status:string)=>['QUOTED','OFFER_EXPIRED'].includes(status);
+const isExecution=(status:string)=>status in statusNames;
+function statusLabel(status:string){const labels:Record<string,string>={DRAFT:'مسودة',IDENTIFIED:'طلب مستلم',QUALIFIED:'نجهّز عرض السعر',OFFER_EXPIRED:'انتهت صلاحية العرض',SUBMITTED:'طلب مرسل',PENDING:'قيد المراجعة',REVIEW:'قيد المراجعة',QUOTED:'عرض متاح',OFFERED:'عرض متاح',ACCEPTED:'تم القبول',CONFIRMED:'مؤكد',COMPLETED:'مكتمل',CANCELLED:'ملغى'};return statusNames[status]||labels[status.toUpperCase()]||'الحالة قيد التحديث';}
 export default function MySeptlion(){
  const [rows,setRows]=useState<UiRequest[]>([]),[hydrated,setHydrated]=useState(false),[loading,setLoading]=useState(true),[error,setError]=useState(''),[signedIn,setSignedIn]=useState(false),[draft,setDraft]=useState(''),[filter,setFilter]=useState<Filter>('all'),[refresh,setRefresh]=useState(0);
  useEffect(()=>{let active=true;const logged=hasSession();setHydrated(true);setSignedIn(logged);setLoading(logged);setError('');setDraft('');setRows([]);
  try{const d=restoreComposerDraft(sessionStorage.getItem(COMPOSER_DRAFT_KEY),sessionUserId());setDraft(d&&!d.savedRequirementId?d.data.product||'طلب توريد':'');}catch{}
  if(!logged)return()=>{active=false;};
- void tradeRequests().then(r=>{if(active)setRows(r)}).catch(e=>{if(active)setError(e instanceof Error?e.message:'تعذر تحميل الطلبات')}).finally(()=>{if(active)setLoading(false)});
+ void tradeRequests().then(r=>{if(active)setRows(r)}).catch(e=>{if(active){setSignedIn(hasSession());setError(e instanceof Error?e.message:'تعذر تحميل الطلبات')}}).finally(()=>{if(active)setLoading(false)});
  return()=>{active=false};},[refresh]);
  const filtered=useMemo(()=>rows.filter(r=>{if(filter==='all')return true;const status=r.status.toUpperCase();return filter==='requests'?!isQuote(status)&&!isExecution(status):filter==='quotes'?isQuote(status):isExecution(status)}),[rows,filter]);
  return <BuyerShell><section className="approved-workspace">

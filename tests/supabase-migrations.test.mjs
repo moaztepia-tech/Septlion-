@@ -11,7 +11,7 @@ test('every migration applies in order to an empty database and recreates core a
 await pg.exec(`create extension pgcrypto; create schema extensions; create schema auth; create schema vault; create schema cron; create schema net; create schema graphql_public;
  create role anon; create role authenticated; create role service_role bypassrls; create role authenticator; create role supabase_admin; create role postgres_role;
  create function auth.uid() returns uuid language sql as 'select null::uuid'; create function auth.role() returns text language sql as 'select null::text'; create function auth.jwt() returns jsonb language sql as 'select null::jsonb';
- create table auth.users(id uuid primary key, email text, phone text, phone_confirmed_at timestamptz);
+ create table auth.users(id uuid primary key, email text, phone text, phone_confirmed_at timestamptz, email_confirmed_at timestamptz);
  create table vault.secrets(id uuid primary key default gen_random_uuid(), name text unique, secret text, created_at timestamptz default now());
  create view vault.decrypted_secrets as select id,name,secret as decrypted_secret,created_at from vault.secrets;
  create function vault.create_secret(s text, n text default null, d text default null) returns uuid language sql as $$ insert into vault.secrets(name,secret) values(n,s) returning id $$;
@@ -31,7 +31,7 @@ await pg.exec(`create extension pgcrypto; create schema extensions; create schem
   try{await pg.exec(sql)}catch(e){assert.fail(f+': '+e.message)}
  }
  const counts=Object.fromEntries((await pg.query("select table_schema s,count(*)::int n from information_schema.tables where table_schema in ('public','core') and table_type='BASE TABLE' group by 1")).rows.map(r=>[r.s,r.n]));
- assert.deepEqual(counts,{core:48,public:40});
+ assert.deepEqual(counts,{core:49,public:40});
  await pg.close();
 });
 test('repository migrations hold no secret literals',async()=>{

@@ -34,8 +34,8 @@ Deno.serve(async (req: Request) => {
   const { data: authData, error: authError } = await db.auth.getUser(token);
   const user = authData?.user;
   if (authError || !user) return json(req, { error: "Unauthorized" }, 401);
-  const { data: coreUser } = await db.schema("core").from("User").select("id").eq("id", user.id).maybeSingle();
-  if (!coreUser) return json(req, { error: "Operator access required" }, 403);
+  const { data: coreUser } = await db.schema("core").from("User").select("id,isActive").eq("id", user.id).maybeSingle();
+  if (!coreUser?.isActive) return json(req, { error: "Operator access required" }, 403);
   const { data: memberships } = await db.schema("core").from("Membership").select("role").eq("userId", user.id).eq("organizationId", "septlion-operator").in("role", ["ADMIN","SALES"]);
   if (!memberships?.length) return json(req, { error: "Operator access required" }, 403);
   const operator = { id: user.id, label: user.email || "SEPTLION Operator", active: true };

@@ -59,18 +59,19 @@ export default function CommandCenter({role}:{role:'ADMIN'|'SALES'}) {
   return <OpsFrame active="home"><div className="ops-home">
     <div className="ops-home-head">
       <h1 className="ops-h1">{hello}</h1>
-      <p className="ops-sub">{rfqs?fresh.length?`لديك ${nNew(fresh.length)} بانتظار عرض سعر.`:'لا توجد طلبات جديدة الآن.':'نجهّز ملخص اليوم…'}</p>
+      <p className="ops-sub">{rfqs?fresh.length?`لديك ${nNew(fresh.length)} بانتظار عرض سعر.`:'لا توجد طلبات جديدة الآن.':err?'لم يكتمل التحميل.':'نجهّز ملخص اليوم…'}</p>
     </div>
 
+    {(health?.openClaims??0)>0&&<Link href="/operations?tab=deals" className="ops-claim">مطالبة مفتوحة تنتظر ردك ←</Link>}
     <div className="ops-stats">
       <Link href="/operations" className="ops-stat hl"><b>{rfqs?fresh.length:'–'}</b><small>طلبات جديدة</small></Link>
-      <Link href="/operations" className="ops-stat"><b>{rfqs?waiting:'–'}</b><small>أُرسل لها عرض</small></Link>
+      <Link href="/operations" className="ops-stat"><b>{rfqs?waiting:'–'}</b><small>صدر لها عرض</small></Link>
       <Link href="/operations?tab=deals" className="ops-stat"><b>{health?health.activeTransactions??0:'–'}</b><small>صفقات نشطة</small></Link>
     </div>
 
     <section className="ops-card ops-home-latest" aria-labelledby="latest">
       <div className="ops-row"><h2 id="latest" className="ops-h2">أحدث الطلبات</h2><Link href="/operations" className="ops-link">كل الطلبات ←</Link></div>
-      {err&&<p className="ops-alert" role="alert">{err}</p>}
+      {err&&<div className="ops-row"><p className="ops-alert" role="alert">{err}</p><button className="ops-btn" onClick={()=>window.location.reload()}>إعادة المحاولة</button></div>}
       {!rfqs&&!err&&<p className="ops-sub" role="status">جارٍ التحميل…</p>}
       {rfqs&&rfqs.length===0&&<p className="ops-sub">لم يصل أي طلب بعد.</p>}
       {rfqs&&rfqs.length>0&&<ul className="ops-mini">{rfqs.slice(0,3).map(r=>{const q=r.requirement;const p=place(q||r);const st=statusOf(r.status);return <li key={r.id}><Link href={'/operations?rfq='+encodeURIComponent(r.id)}>

@@ -54,7 +54,7 @@ Deno.serve(async (req: Request) => {
     { auth: { persistSession: false } },
   );
 
-  const forwarded = req.headers.get("x-forwarded-for") || req.headers.get("cf-connecting-ip") || "unknown";
+  const forwarded = req.headers.get("cf-connecting-ip") || req.headers.get("x-forwarded-for") || "unknown";
   // Salted, so the address cannot be found again by trying every address.
   const ipHash = await sha256(forwarded.split(",")[0].trim() + "|" + Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();

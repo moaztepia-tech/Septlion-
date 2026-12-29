@@ -1687,11 +1687,12 @@ const DEMO={id:'demo',title:'دقيق قمح',description:'100 طن · مينا�
 const stLabel=(x,st)=>x.demo||x.sent||x.evaluation!=='pending'?st.label:'محفوظ — لم يُرسل بعد';
 function renderOrders(){
   const list=store.get(REQ_KEY,[]);
-  $('#ordersEmpty').hidden=list.length>0;
-  $('#orderList').innerHTML=list.length?`<p class="hint" style="margin:16px 2px 10px">طلباتك محفوظة على هذا الجهاز. يصلنا الطلب فور إرساله، ونرد عليك عبر واتساب.</p>`+list.map(x=>{
+  let account=false;try{account=!!localStorage.getItem('septlion_session')}catch{}
+  $('#ordersEmpty').hidden=account||list.length>0;
+  $('#orderList').innerHTML=(account?`<article class="card"><div class="card-head"><strong>طلبات حسابك</strong></div><p>طلباتك وعروض الأسعار ومراحل التنفيذ.</p><a class="btn btn-primary" href="/my-septlion/">افتح حسابك <span class="arrow">←</span></a></article>`:'')+(list.length?`<p class="hint" style="margin:16px 2px 10px">طلباتك محفوظة على هذا الجهاز. يصلنا الطلب فور إرساله، ونرد عليك عبر واتساب.</p>`+list.map(x=>{
     const st=STATUS[x.evaluation]||STATUS.pending;
     const meta=x.kind==='sku'?`${esc(x.dest)}${x.port?' · '+esc(x.port):''} · ${esc(x.qty)} ${x.mode==='land'?'شاحنة':'حاوية'} · ${esc(x.incoterm)}`:esc(x.description);
-    return `<article class="card"><div class="card-head"><strong>${esc(x.title||x.id)}</strong><span class="latin" style="font-size:10px;color:var(--sky);letter-spacing:.06em">${esc(x.id)}</span></div><p>${meta}</p><span class="state" data-s="${esc(x.evaluation||'pending')}">${esc(stLabel(x,st))}</span>${x.sent?'':reqBtns(x)}<button class="btn btn-ghost" style="margin-top:8px" data-act="track" data-id="${esc(x.id)}">عرض حالة الطلب <span class="arrow">←</span></button></article>`}).join(''):'';
+    return `<article class="card"><div class="card-head"><strong>${esc(x.title||x.id)}</strong><span class="latin" style="font-size:10px;color:var(--sky);letter-spacing:.06em">${esc(x.id)}</span></div><p>${meta}</p><span class="state" data-s="${esc(x.evaluation||'pending')}">${esc(stLabel(x,st))}</span>${x.sent?'':reqBtns(x)}<button class="btn btn-ghost" style="margin-top:8px" data-act="track" data-id="${esc(x.id)}">عرض حالة الطلب <span class="arrow">←</span></button></article>`}).join(''):'');
 }
 function renderTrack(){
   const list=store.get(REQ_KEY,[]);

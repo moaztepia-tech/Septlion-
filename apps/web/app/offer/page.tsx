@@ -10,9 +10,11 @@ import {RequestDetail,tradeRequestDetails} from '../../lib/trade-data';
 import {acceptBuyerOffer,buyerOffer,BuyerOffer,offerForRequirement} from '../../lib/offer-data';
 import {paymentTerms,quantityLabel,tradeTerm,offerDetails,BANK_NOTE} from '../../lib/offer-document';
 import {canAcceptOffer} from '../../lib/customer-journey';
-import {hasSession} from '../../lib/api';
+import {contactConfirmed,hasSession} from '../../lib/api';
+import {ConfirmEmail} from '../../components/confirm-email';
+import {renewOfferLink} from '../../lib/offer-document';
 export default function Offer(){
- const[detail,setDetail]=useState<RequestDetail|null>(null),[offer,setOffer]=useState<BuyerOffer|null>(null),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState(''),[reviewed,setReviewed]=useState(false);
+ const[detail,setDetail]=useState<RequestDetail|null>(null),[offer,setOffer]=useState<BuyerOffer|null>(null),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState(''),[reviewed,setReviewed]=useState(false),[guest,setGuest]=useState(false);
  const accepting=useRef(false);
  const load=useCallback(async()=>{setLoading(true);setError('');setReviewed(false);setDetail(null);setOffer(null);try{
    const query=new URLSearchParams(window.location.search),offerId=query.get('id'),requestId=query.get('requirement')||activeRequestId();
@@ -20,7 +22,7 @@ export default function Offer(){
    const result=offerId?await buyerOffer(offerId):await offerForRequirement(requestId!);
    const requirement=result?.requirementId||requestId;
    if(!requirement)throw new Error('تعذر قراءة الطلب المرتبط بالعرض.');
-   const request=await tradeRequestDetails(requirement);rememberActiveRequest(requirement);setDetail(request);setOffer(result);
+   const request=await tradeRequestDetails(requirement);rememberActiveRequest(requirement);setDetail(request);setOffer(result);contactConfirmed().then(ok=>setGuest(ok===false)).catch(()=>{});
  }catch(e){setError(e instanceof Error?e.message:'تعذر تحميل العرض.');}finally{setLoading(false);}},[]);
  useEffect(()=>{void load();},[load]);
  const snapshot=offer?.revision?.snapshot,items:Array<{description:string;quantity:number;unit:string;unitPrice:number}>=Array.isArray(snapshot?.items)?snapshot.items:[];
@@ -42,7 +44,7 @@ export default function Offer(){
  {!testOnly&&<div className="offer-note"><h2>الشروط العامة</h2><p>{String(terms.notice||'')}</p><p>{BANK_NOTE}</p></div>}
  <SupplyPlanSummary plan={terms.supplyPlan as SupplyPlan|undefined}/>
  <DesignLink className="secondary-link" href={'/offer-document?id='+encodeURIComponent(offer.id)}>مراجعة المستند الكامل وتنزيل PDF</DesignLink>
- {eligible?<div className="offer-acceptance"><label><input type="checkbox" checked={reviewed} disabled={busy} onChange={e=>setReviewed(e.target.checked)}/><span>{testOnly?'راجعت نسخة '+offer.currentRevision+' وأريد بدء محاكاة غير تجارية.':'راجعت بنود وشروط وصلاحية نسخة '+offer.currentRevision+'، وأوافق على تثبيتها.'}</span></label><DesignButton className="primary-link" disabled={busy||!reviewed} onClick={()=>void accept()}>{busy?'جارٍ التثبيت…':testOnly?'بدء المحاكاة للنسخة '+offer.currentRevision:'قبول النسخة '+offer.currentRevision+' وتثبيت الطلب'}</DesignButton></div>:tx?<DesignLink className="primary-link wide" href={'/execution?id='+encodeURIComponent(tx.id)}>متابعة الصفقة المرتبطة بهذا العرض</DesignLink>:<p className="workspace-muted">هذه النسخة غير متاحة للقبول حاليًا. حدّث حالة العرض لمراجعة آخر نسخة.</p>}
+ {eligible&&guest&&!testOnly?<ConfirmEmail title="أكد بريدك لقبول العرض" text="نرسل رمزًا إلى بريدك مرة واحدة، ثم يظهر زر القبول هنا." onDone={()=>setGuest(false)}/>:eligible?<div className="offer-acceptance"><label><input type="checkbox" checked={reviewed} disabled={busy} onChange={e=>setReviewed(e.target.checked)}/><span>{testOnly?'راجعت نسخة '+offer.currentRevision+' وأريد بدء محاكاة غير تجارية.':'راجعت بنود وشروط وصلاحية نسخة '+offer.currentRevision+'، وأوافق على تثبيتها.'}</span></label><DesignButton className="primary-link" disabled={busy||!reviewed} onClick={()=>void accept()}>{busy?'جارٍ التثبيت…':testOnly?'بدء المحاكاة للنسخة '+offer.currentRevision:'قبول النسخة '+offer.currentRevision+' وتثبيت الطلب'}</DesignButton></div>:tx?<DesignLink className="primary-link wide" href={'/execution?id='+encodeURIComponent(tx.id)}>متابعة الصفقة المرتبطة بهذا العرض</DesignLink>:<div className="offer-note"><h2>انتهت صلاحية هذا العرض</h2><p>راسلنا على واتساب لنجدد لك العرض بسعر اليوم.</p><DesignLink className="primary-link" href={renewOfferLink(r.reference)}>طلب عرض محدث على واتساب</DesignLink></div>}
  {error&&<p role="alert" className="workspace-error">{error}</p>}
  </>}
  </section></BuyerShell>;

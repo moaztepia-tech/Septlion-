@@ -3,7 +3,7 @@
 import {useEffect,useMemo,useState} from 'react';
 import {accessToken} from '../../../lib/api';
 import Link from 'next/link';
-import {OpsFrame,ago,dateAr} from '../../../components/ops-console';
+import {OpsFrame,waLink,ago,dateAr} from '../../../components/ops-console';
 import {buyerReply,replyLink} from '../../../lib/buyer-reply';
 import './workbench.css';
 
@@ -100,7 +100,7 @@ export default function DemandWorkbench(){
  const [stageFilter,setStageFilter]=useState('ALL');
  const [taskLimit,setTaskLimit]=useState(PAGE);
  const [buyerLimit,setBuyerLimit]=useState(PAGE);
- const [replyFor,setReplyFor]=useState('');
+ const [replyFor,setReplyFor]=useState('');const [closing,setClosing]=useState('');
  const [copied,setCopied]=useState('');
  async function copyReply(id:string,text:string){
   try{await navigator.clipboard.writeText(text);setCopied(id);setTimeout(()=>setCopied(c=>c===id?'':c),2500);}catch{setCopied('');}
@@ -113,7 +113,7 @@ export default function DemandWorkbench(){
    setData(snap);
   }catch(e){
    if(e instanceof Error&&e.message==='UNAUTHORIZED'){setData(null);setError('سجّل الدخول بحساب الفريق للمتابعة.');}
-   else setError('تعذر تحميل لوحة التشغيل الآن.');
+   else setError('تعذر تحميل الصفحة الآن.');
   }finally{if(!silent)setBusy(false)}
  }
 
@@ -161,7 +161,7 @@ export default function DemandWorkbench(){
   await load(true);
  }
 
- async function act(item:QueueItem,action:'start'|'complete'|'block'|'reopen'|'advance'|'publish_intent'){
+ async function act(item:QueueItem,action:'start'|'complete'|'block'|'reopen'|'advance'){
   setBusy(true);setError('');
   try{
    await api({method:'POST',body:JSON.stringify({taskId:item.taskId,action})});
@@ -173,7 +173,7 @@ export default function DemandWorkbench(){
  const stageCounts=useMemo(()=>{const m=new Map<string,number>();for(const t of sorted)m.set(t.stage,(m.get(t.stage)||0)+1);return [...m.entries()]},[sorted]);
  const filtered=useMemo(()=>stageFilter==='ALL'?sorted:sorted.filter(t=>t.stage===stageFilter),[sorted,stageFilter]);
 
- if(!data)return <OpsFrame active="work"><section className="ops-card" style={{maxWidth:520,margin:'8vh auto 0',textAlign:'center'}}><h1 className="ops-h1">التشغيل</h1><p className="ops-sub">{error||'جارٍ التحقق من حسابك…'}</p>{error&&<div className="ops-actions" style={{justifyContent:'center',marginTop:16}}><Link className="ops-btn pri" href="/account?next=/demand-intelligence/workbench">تسجيل الدخول</Link></div>}</section></OpsFrame>;
+ if(!data)return <OpsFrame active="work"><section className="ops-card" style={{maxWidth:520,margin:'8vh auto 0',textAlign:'center'}}><h1 className="ops-h1">فرص السوق</h1><p className="ops-sub">{error||'جارٍ التحقق من حسابك…'}</p>{error&&<div className="ops-actions" style={{justifyContent:'center',marginTop:16}}><Link className="ops-btn pri" href="/account?next=/demand-intelligence/workbench">تسجيل الدخول</Link></div>}</section></OpsFrame>;
 
  const st=data.stats;
  const pushOn=pushState==='enabled'||st.activePushSubscriptions>0;
@@ -187,8 +187,8 @@ export default function DemandWorkbench(){
  return <OpsFrame active="work"><div className="dw">
 
   <section className="dw-hero shell">
-   <h1>التشغيل</h1>
-   <p>كل طلب يصل، وكل مشترٍ محتمل، والخطوة التالية لكل صفقة، في مكان واحد.</p>
+   <h1>فرص السوق</h1>
+   <p>مشترون محتملون وجدناهم خارج الموقع. طلبات الموقع نفسها في «الطلبات».</p>
    <div className="dw-status">
     <span className="dw-chip dw-chip-live"><i/> تتحدث تلقائيًا</span>
     {pushOn
@@ -244,7 +244,7 @@ export default function DemandWorkbench(){
       <div><dt>التأهيل</dt><dd>{tr(qualAr,item.qualificationDecision)||'لم يبدأ'}<small>{item.localPartnerRequired===true?'يحتاج شريكًا محليًا':item.localPartnerRequired===false?'لا يحتاج شريكًا محليًا':''}</small></dd></div>
       <div><dt>المصدر</dt><dd>{item.sourceUrl?<a href={item.sourceUrl} target="_blank" rel="noreferrer">{item.source} ↗</a>:item.source}</dd></div>
      </dl>
-     {(item.rfqReference||item.nextAction||statusLine)&&<div className="dw-next"><span>الخطوة التالية</span><b>{item.rfqReference||item.nextAction||taskAr[item.taskType]}</b>{statusLine&&<small>{statusLine}</small>}</div>}
+     {(item.rfqReference||item.nextAction||statusLine)&&<div className="dw-next"><span>الخطوة التالية</span><b>{item.rfqReference?'تواصل مع المشتري بخصوص الطلب '+item.rfqReference:item.nextAction||taskAr[item.taskType]}</b>{statusLine&&<small>{statusLine}</small>}</div>}
      {replyFor===item.taskId&&item.sourceUrl&&(()=>{const text=buyerReply({buyerName:item.buyerName,product:item.product,market:item.market,quantity:item.quantity,link:replyLink(item.market)});return <div className="dw-reply">
       <span>الرد على المشتري</span>
       <p>انسخ الرد، وافتح الطلب في {item.source}، ثم الصقه في خانة الرد هناك. بعد الإرسال اضغط «تم، انقل للمرحلة التالية».</p>
@@ -252,15 +252,14 @@ export default function DemandWorkbench(){
       <div className="dw-reply-actions"><button className="dw-primary" onClick={()=>copyReply(item.taskId,text)}>{copied===item.taskId?'تم النسخ ✓':'نسخ الرد'}</button><a className="dw-btn" href={item.sourceUrl} target="_blank" rel="noreferrer">فتح الطلب في {item.source} ↗</a></div>
      </div>})()}
      <div className="dw-actions">
+      {waLink(item.buyerPhone)&&<a className="dw-btn" href={waLink(item.buyerPhone)} target="_blank" rel="noopener">واتساب المشتري</a>}
       {item.stage==='BUYER_RESOLUTION'&&item.sourceUrl&&<button className={replyFor===item.taskId?'':'dw-primary'} onClick={()=>setReplyFor(replyFor===item.taskId?'':item.taskId)}>{replyFor===item.taskId?'إخفاء الرد':'تجهيز رد للمشتري'}</button>}
-      {item.stage!=='RFQ'&&item.stage!=='INTENT_PAGE'&&<button className="dw-primary" onClick={()=>act(item,'advance')}>{item.stage==='QUALIFICATION'?'اعتماد التأهيل وبناء العرض':item.stage==='OFFER_BUILD'?'اعتماد العرض':'تم، انقل للمرحلة التالية'}</button>}
-      {item.stage==='INTENT_PAGE'&&item.intentStatus!=='READY'&&item.intentStatus!=='PUBLISHED'&&<button className="dw-primary" onClick={()=>act(item,'advance')}>تجهيز صفحة الطلب</button>}
-      {item.stage==='INTENT_PAGE'&&item.intentStatus==='READY'&&<button className="dw-primary" onClick={()=>act(item,'publish_intent')}>نشر صفحة الطلب</button>}
+      {!['RFQ','INTENT_PAGE','OFFER_BUILD'].includes(item.stage)&&<button className="dw-primary" onClick={()=>act(item,'advance')}>{item.stage==='QUALIFICATION'?'اعتماد التأهيل وبناء العرض':'تم، انقل للمرحلة التالية'}</button>}
       {item.taskStatus==='OPEN'&&<button onClick={()=>act(item,'start')}>بدء العمل</button>}
       {item.taskStatus==='BLOCKED'&&<button onClick={()=>act(item,'reopen')}>إعادة فتح</button>}
       <span className="dw-actions-minor">
        <button className="dw-link" onClick={()=>act(item,'block')}>تعليق</button>
-       <button className="dw-link" onClick={()=>act(item,'complete')}>إغلاق</button>
+       <button className="dw-link" onClick={()=>{if(closing===item.taskId){setClosing('');void act(item,'complete')}else setClosing(item.taskId)}}>{closing===item.taskId?'تأكيد الإغلاق':'إغلاق'}</button>
       </span>
      </div>
     </article>})}

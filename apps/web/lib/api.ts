@@ -73,7 +73,8 @@ function unchanged(s: StoredSession) {
 }
 function clearRejected(s: StoredSession) { if (unchanged(s)) clearSession(); }
 async function responseBody(r: Response): Promise<any> { return r.json().catch(() => null); }
-function message(b: any, fallback: string) { return b?.error_description || b?.msg || b?.message || b?.error || fallback; }
+// The Auth server answers in English; a visitor reads our own words instead.
+function message(b: any, fallback: string) { const text = b?.error_description || b?.msg || b?.message || b?.error; return typeof text === 'string' && /[\u0600-\u06FF]/.test(text) ? text : fallback; }
 
 async function refreshSession(expected: StoredSession, rejectedToken?: string): Promise<string> {
   if (refreshing?.key === expected.session_key) return refreshing.promise;
@@ -111,7 +112,7 @@ export async function signIn(email: string, password: string): Promise<Session> 
     method: 'POST', headers: headers(), body: JSON.stringify({ email, password }),
   });
   const b = await responseBody(r);
-  if (!r.ok) throw new Error(message(b, 'تعذر تسجيل الدخول'));
+  if (!r.ok) throw new Error(message(b, r.status === 400 ? 'البريد أو كلمة المرور غير صحيحة. يمكنك الدخول برمز على بريدك دون كلمة مرور.' : 'تعذر تسجيل الدخول'));
   saveSession(b); return b;
 }
 export async function signUp(email: string, password: string): Promise<any> {
@@ -252,6 +253,12 @@ function emailAddress(value:string) {
  return email;
 }
 const confirmedEmail=(user:any)=>user?.email_confirmed_at&&typeof user.email==='string'&&Number.isFinite(Date.parse(user.email_confirmed_at))?user.email.toLowerCase():null;
+/** Whether the signed-in person confirmed an email or a phone; null without a session. A guest session is false. */
+export async function contactConfirmed():Promise<boolean|null> {
+ if(!hasSession())return null;
+ const user=await authUserRequest('GET');
+ return Boolean(user?.email_confirmed_at||user?.phone_confirmed_at);
+}
 export async function verifiedEmail():Promise<string|null> {
  if(!hasSession())return null;
  return confirmedEmail(await authUserRequest('GET'));

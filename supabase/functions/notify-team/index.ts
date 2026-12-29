@@ -21,7 +21,8 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { parseTelegramChats, parseWhatsappTargets, splitEmails } from "./targets.ts";
 
-const MAX_ATTEMPTS = 6;
+// The cron retries every 10 minutes for two days; a short outage must not lose an alert.
+const MAX_ATTEMPTS = 300;
 
 type Alert = { id: string; reference: string; channel: "email" | "whatsapp"; subject: string; body: string; attempts: number };
 
@@ -45,11 +46,13 @@ Deno.serve(async (req: Request) => {
   if (resendKey && emailTo.length) channels.push("email");
   if (whatsapp.length || (telegramToken && telegramChats.length)) channels.push("whatsapp");
 
+  if (!channels.length) return Response.json({ ok: true, waiting: "no channel configured" });
+
   const since = new Date(Date.now() - 2 * 86400000).toISOString();
   // Buyer requests first: a busy day of visitors must not hold them back or use up the email allowance.
   const pending = () => db.from("TeamAlert")
     .select("id,reference,channel,subject,body,attempts")
-    .eq("status", "PENDING").gte("createdAt", since).lt("attempts", MAX_ATTEMPTS)
+    .eq("status", "PENDING").in("channel", channels).gte("createdAt", since).lt("attempts", MAX_ATTEMPTS)
     .order("createdAt", { ascending: true }).limit(20);
   const [requests, visits] = await Promise.all([pending().not("reference", "like", "visit-%"), pending().like("reference", "visit-%")]);
   const error = requests.error || visits.error, data = [...(requests.data || []), ...(visits.data || [])].slice(0, 20);
@@ -83,7 +86,8 @@ Deno.serve(async (req: Request) => {
 async function sendEmail(key: string, from: string, to: string[], alert: Alert) {
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
-    headers: { "Authorization": `Bearer ${key}`, "Content-Type": "application/json" },
+    // Two runs at once send the same alert only once: Resend keeps the key for a day.
+    headers: { "Authorization": `Bearer ${key}`, "Content-Type": "application/json", "Idempotency-Key": alert.id },
     body: JSON.stringify({ from, to, subject: alert.subject, text: alert.body }),
     signal: AbortSignal.timeout(15000),
   });
