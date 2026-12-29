@@ -114,8 +114,9 @@ h1,h2,h3,p{margin:0}
 .latin{font-family:var(--latin);letter-spacing:.14em;direction:ltr;unicode-bidi:isolate}
 
 /* ---------- الهيكل ---------- */
-.app{max-width:480px;height:100dvh;margin:auto;display:flex;flex-direction:column;position:relative;padding:max(8px,var(--safe-t)) 8px 0}
-.frame{position:fixed;inset:0;margin:auto;width:100%;max-width:480px;height:100dvh;pointer-events:none;z-index:5;opacity:.8;filter:drop-shadow(0 0 4px #6f9bf744)}
+/* Pinned to the window, so a phone's address bar or keyboard can never leave the page pushed up. */
+.app{position:fixed;inset:0;width:100%;max-width:480px;margin:auto;display:flex;flex-direction:column;padding:max(8px,var(--safe-t)) 8px 0}
+.frame{position:fixed;inset:0;margin:auto;width:100%;max-width:480px;height:100%;pointer-events:none;z-index:5;opacity:.8;filter:drop-shadow(0 0 4px #6f9bf744)}
 .frame path{fill:none;stroke:url(#edge);stroke-width:1.3;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .frame .inner{opacity:.14;stroke-width:1}
 @media(min-width:600px){.app{border-inline:1px solid #213a63}}
@@ -956,7 +957,7 @@ a.btn{text-decoration:none}
 #home .hx-ar{position:absolute;right:20px;bottom:16px;width:44px;height:44px;padding-top:3px;clip-path:polygon(50% 0%,89.09% 18.83%,98.74% 61.13%,71.69% 95.05%,28.31% 95.05%,1.26% 61.13%,10.91% 18.83%);background:#C9D4EC;color:#fff;display:grid;place-items:center}
 #home .hx-ar::before{content:"";position:absolute;inset:1.5px;clip-path:inherit;background:#051945}
 #home .hx-ar svg{position:relative;z-index:1;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-#home .hx-im{position:relative;width:45%;background:radial-gradient(70% 60% at 50% 55%,#fff 0%,#E9E8E5 100%)}
+#home .hx-im{position:relative;width:45%;background:radial-gradient(70% 60% at 50% 55%,#fff 0%,#F1F0EE 100%)}
 #home .hx-im img{position:absolute;left:50%;top:50%;height:88%;width:auto;transform:translate(-50%,-50%)}
 #home .hx-sh{position:absolute;left:25%;right:25%;bottom:7%;height:10px;border-radius:50%;background:#0003;filter:blur(5px)}
 #home .hx-card:active{transform:scale(.99)}
@@ -1245,6 +1246,9 @@ const FLOW=[['تقديم الاحتياج','يصل الطلب مباشرة إل�
 /* ============ حالة التطبيق ============ */
 const S={cat:'الكل',sub:'الكل',brand:'الكل',size:'الكل',prefill:'',sort:'rel',view:store.get('septlion.preview.view.v1','feed'),q:'',items:[],idx:0,selected:null,qty:1,mode:'sea',term:'',place:'',incoterm:'',payment:'',trackId:null,needText:''};
 const app=$('#app');
+// After the keyboard closes, undo any scroll the phone left behind.
+function unshift(){const t=document.activeElement;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))return;if(window.scrollY||document.body.scrollTop||(window.visualViewport&&visualViewport.scale===1&&visualViewport.offsetTop)){document.body.scrollTop=0;window.scrollTo(0,0)}}
+document.addEventListener('focusout',()=>setTimeout(unshift,250));window.visualViewport&&visualViewport.addEventListener('resize',()=>setTimeout(unshift,100));
 const ROUTES=['home','discover','orders','tracking','notifications','need','needDetails','needDone'];
 const NAVMAP={home:'home',discover:'discover',orders:'orders',tracking:'orders'};
 
