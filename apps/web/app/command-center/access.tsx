@@ -1,7 +1,7 @@
 'use client';
 import {OpsFrame} from '../../components/ops-console';
 export default function CommandAccess({busy,error,onEnter}:{busy:boolean;error?:string;onEnter:()=>void}) {
- return <OpsFrame active="home"><section className="ops-card" style={{maxWidth:520,margin:'8vh auto 0',textAlign:'center'}}>
+ return <OpsFrame active="home" signIn><section className="ops-card" style={{maxWidth:520,margin:'8vh auto 0',textAlign:'center'}}>
   <h1 className="ops-h1">لوحة فريق سبتليون</h1>
   <p className="ops-sub">{busy?'نتحقق من حسابك…':'سجّل الدخول بحساب الفريق للمتابعة.'}</p>
   <div className="ops-actions" style={{justifyContent:'center',marginTop:16}}>

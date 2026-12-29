@@ -256,7 +256,6 @@ export default function DemandWorkbench(){
       {item.stage!=='RFQ'&&item.stage!=='INTENT_PAGE'&&<button className="dw-primary" onClick={()=>act(item,'advance')}>{item.stage==='QUALIFICATION'?'اعتماد التأهيل وبناء العرض':item.stage==='OFFER_BUILD'?'اعتماد العرض':'تم، انقل للمرحلة التالية'}</button>}
       {item.stage==='INTENT_PAGE'&&item.intentStatus!=='READY'&&item.intentStatus!=='PUBLISHED'&&<button className="dw-primary" onClick={()=>act(item,'advance')}>تجهيز صفحة الطلب</button>}
       {item.stage==='INTENT_PAGE'&&item.intentStatus==='READY'&&<button className="dw-primary" onClick={()=>act(item,'publish_intent')}>نشر صفحة الطلب</button>}
-      {item.stage==='INTENT_PAGE'&&item.intentStatus==='PUBLISHED'&&item.intentSlug&&<a className="dw-btn" href={'/intent/demand/?slug='+encodeURIComponent(item.intentSlug)} target="_blank" rel="noreferrer">فتح صفحة الطلب ↗</a>}
       {item.taskStatus==='OPEN'&&<button onClick={()=>act(item,'start')}>بدء العمل</button>}
       {item.taskStatus==='BLOCKED'&&<button onClick={()=>act(item,'reopen')}>إعادة فتح</button>}
       <span className="dw-actions-minor">

@@ -281,6 +281,9 @@ export function logoFromClient(html) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-58.7 -32.2 1291.5 387.0" style="color:#ffffff" role="img" aria-label="SEPTLION سبتليون">${defs}<use href="#lg-h"/></svg>\n`;
 }
 
+/** Drops whole-line notes only: a line starting with //, or a block that starts and ends its own lines. */
+export const withoutNotes = text => text.replace(/^[ \t]*\/\/.*\n/gm, '').replace(/^[ \t]*\/\*(?:(?!\*\/)[\s\S])*\*\/[ \t]*\n/gm, '');
+
 export async function applySeo(deployDir = path.join(ROOT, 'deploy'), {fetchImpl} = {}) {
   const {products, source} = await loadProducts(fetchImpl);
   if (source === 'snapshot') console.warn('::warning::Live catalog not reachable; the pages use the saved snapshot');
@@ -291,6 +294,11 @@ export async function applySeo(deployDir = path.join(ROOT, 'deploy'), {fetchImpl
   for (const lang of ['en', 'fr']) {
     await mkdir(path.join(deployDir, lang), {recursive: true});
     await writeFile(path.join(deployDir, lang, 'index.html'), homeInLanguage(lang, products, demand));
+  }
+  // The client ships as readable source; its notes are for the team and stay out of what visitors receive.
+  for (const file of ['index.html', 'en/index.html', 'fr/index.html', 'septlion-bridge.js']) {
+    const full = path.join(deployDir, file);
+    if (existsSync(full)) await writeFile(full, withoutNotes(await readFile(full, 'utf8')));
   }
   const logo = logoFromClient(await readFile(home, 'utf8'));
   if (logo) { await mkdir(path.join(deployDir, 'brand'), {recursive: true}); await writeFile(path.join(deployDir, 'brand/septlion-lockup-white.svg'), logo); }

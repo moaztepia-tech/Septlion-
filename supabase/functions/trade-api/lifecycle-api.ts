@@ -49,8 +49,10 @@ export async function handleLifecycle(action:string,body:Record<string,unknown>,
   const [milestones,receipt,events,lock,claims]=results.map(checked);
   const batches=checked(await db.from('TradeSupplyBatch').select('id,sequence,quantity,unit,plannedDate,notes,status,version,claimNote,claimResolution,receivedAt,shippingDocumentId,deliveryDocumentId,updatedAt').eq('transactionId',tx.id).order('sequence'))||[];
   // Buyer workspaces never receive procurement evidence stored in the lock.
-  const commercialLock=lock?{id:lock.id,lockedAt:lock.lockedAt,snapshotHash:lock.snapshotHash,offerId:lock.offerId,snapshot:{items:lock.snapshot?.items||[],terms:lock.snapshot?.terms||{},testOnly:tx.testOnly}}:null;
-  return out({item:tx,batches,commercialLock,milestones:milestones||[],receipt,events:(events||[]).filter((e:any)=>e.visibility!=='INTERNAL'||e.actorOrgId===orgId).map((e:any)=>({id:e.id,sequence:e.sequence,type:e.type,occurredAt:e.occurredAt,payload:{input:e.payload?.input?{note:e.payload.input.note}:undefined,note:e.payload?.note,description:e.payload?.description,fileName:e.payload?.fileName}})),claims:claims||[],nextAction:batches.length?null:NEXT_STAGE[tx.status]||null});
+  const commercialLock=lock?{id:lock.id,lockedAt:lock.lockedAt,...(isOp?{snapshotHash:lock.snapshotHash}:{}),offerId:lock.offerId,snapshot:{items:lock.snapshot?.items||[],terms:lock.snapshot?.terms||{},testOnly:tx.testOnly}}:null;
+  // Buyers follow the order; the other side's ids and the team's next button stay out of their copy.
+  const item=isOp?tx:{id:tx.id,reference:tx.reference,status:tx.status,testOnly:tx.testOnly,version:tx.version,createdAt:tx.createdAt,updatedAt:tx.updatedAt};
+  return out({item,batches,commercialLock,milestones:milestones||[],receipt,events:(events||[]).filter((e:any)=>e.visibility!=='INTERNAL'||e.actorOrgId===orgId).map((e:any)=>({id:e.id,sequence:e.sequence,type:e.type,occurredAt:e.occurredAt,payload:{input:e.payload?.input?{note:e.payload.input.note}:undefined,note:e.payload?.note,description:e.payload?.description,fileName:e.payload?.fileName}})),claims:claims||[],nextAction:!isOp||batches.length?null:NEXT_STAGE[tx.status]||null});
  }
  if(action==='batches.change') {
   const tx=await transaction(body.transactionId);if(!tx)return out({error:messages.transaction_not_found},404);

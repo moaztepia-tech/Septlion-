@@ -77,6 +77,8 @@ test('document read is allowed to its buyer/operator and denied to another buyer
  tables.Organization.push({id:'other-buyer',status:'ACTIVE'});tables.Membership=[{id:'other',userId:'user-1',organizationId:'other-buyer',role:'BUYER'}];assert.equal((await call(db,'offers.document',{id:'offer-1'})).status,404);
  tables.Membership=[{id:'own',userId:'user-1',organizationId:'buyer-1',role:'BUYER'}];const r=await call(db,'offers.document',{id:'offer-1'});assert.equal(r.status,200);assert.equal(r.body.revision.snapshot.testOnly,true);assert.equal(r.body.buyer.name,'TEST Buyer');assert.ok(!('supplyEvidence' in r.body.revision.snapshot),'the supplier reference stays with the team');
  assert.ok(!('supplyEvidence' in (await call(db,'offers.get',{id:'offer-1'})).body.revision.snapshot));
+ assert.ok(!JSON.stringify([r.body,(await call(db,'offers.get',{id:'offer-1'})).body]).match(/issueKey|snapshotHash|issuedById|operatorOrgId/),'only what the offer says reaches the buyer');
+ tables.SeptlionOffer[0].status='DRAFT';for(const action of ['offers.get','offers.document'])assert.equal((await call(db,action,{id:'offer-1'})).status,404,'an offer still being prepared is not shown');assert.deepEqual((await call(db,'offers.list')).body.items,[]);
 });
 test('restore test globals',()=>{globalThis.Deno=oldDeno;delete globalThis.__offerFixtureDb;delete globalThis.__offerFixtureHelpers});
 

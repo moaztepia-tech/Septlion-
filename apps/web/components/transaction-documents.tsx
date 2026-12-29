@@ -27,7 +27,7 @@ export function TransactionDocuments({transactionId,side,onChanged}:{transaction
     if(!uploaded.ok){const result=await uploaded.json().catch(()=>null);if(!/already exists|duplicate/i.test(result?.message||result?.error||''))throw new Error('تعذر رفع الملف. أعد المحاولة بنفس الملف.');}
     setProgress('التحقق من محتوى الملف وحفظه…');await edge('documents.complete',{documentId:prepared.documentId,side});
    }
-   setMessage('تم حفظ المستند والتحقق من حجمه وبصمته.');setFile(null);if(input.current)input.current.value='';retry.current=null;await load();onChanged?.();
+   setMessage('تم حفظ المستند.');setFile(null);if(input.current)input.current.value='';retry.current=null;await load();onChanged?.();
   }catch(e){setError(errorMessage(e));}finally{setBusy(false);setProgress('');}
  }
  async function download(d:TradeDocument){if(downloading)return;setDownloading(d.id);setError('');try{const r=await edge<{url:string;fileName:string}>('documents.download',{documentId:d.id,side});const a=document.createElement('a');a.href=r.url;a.download=r.fileName;a.rel='noreferrer';document.body.append(a);a.click();a.remove();}catch(e){setError(errorMessage(e));}finally{setDownloading('');}}

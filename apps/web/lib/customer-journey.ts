@@ -21,3 +21,10 @@ export function canAcceptOffer(status:string,validUntil:string|null,now=Date.now
   const expiry=validUntil?Date.parse(validUntil):NaN;
   return ['ISSUED','REVISED'].includes(status)&&Number.isFinite(expiry)&&expiry>now;
 }
+// The saved notes were written in the team's words (RFQ, qualification); the customer reads these instead.
+const PLAIN:Record<string,string>={
+ 'تم تأهيل طلبك وفتح RFQ لإعداد العرض.':'استلمنا طلبك، ونجهّز لك عرض السعر.',
+ 'أعدنا فتح RFQ جديدًا من ذاكرة الصفقة السابقة.':'سجّلنا طلبًا جديدًا بمواصفات طلبك السابق.',
+ 'تم إصدار عرض SEPTLION لطلبك.':'عرض السعر لطلبك جاهز للمراجعة.',
+};
+export const customerNote=(body:string)=>PLAIN[body]||body;

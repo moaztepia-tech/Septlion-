@@ -1,8 +1,11 @@
 import {SupplyPlan} from './supply-plan';
 export const offerStatusNames:Record<string,string>={DRAFT:'مسودة',ISSUED:'صادر',REVISED:'معدّل',ACCEPTED:'مقبول',EXPIRED:'منتهي الصلاحية',WITHDRAWN:'مسحوب',REJECTED:'مرفوض'};
+// The team stores the short trade code; the buyer reads the name of the payment method.
+const PAYMENT_NAMES:Record<string,string>={LC:'اعتماد مستندي',TT:'تحويل بنكي',OPEN_ACCOUNT:'حساب مفتوح',OTHER:'تُناقش في العرض'};
+export const paymentName=(code:unknown)=>PAYMENT_NAMES[String(code||'')]||String(code||'غير محدد');
 export type OfferDocument = {
   offer: {id:string;status:string;currency:string;currentRevision:number;validUntil:string|null};
-  revision: {revisionNo:number;issuedAt:string;snapshotHash:string;snapshot:{product?:string;testOnly?:boolean;items?:Array<{description:string;quantity:number;unit:string;unitPrice:number}>;terms?:Record<string,unknown>}};
+  revision: {revisionNo:number;issuedAt:string;snapshot:{product?:string;testOnly?:boolean;items?:Array<{description:string;quantity:number;unit:string;unitPrice:number}>;terms?:Record<string,unknown>}};
   rfq: {reference:string}; buyer: {name:string;legalName?:string|null;country?:string|null};
 };
 export function offerDocumentModel(d:OfferDocument,locale='ar-EG'){
@@ -12,7 +15,7 @@ export function offerDocumentModel(d:OfferDocument,locale='ar-EG'){
   const money=(n:number)=>n.toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2})+' '+d.offer.currency;
   const date=(v:string|null)=>v?new Date(v).toLocaleDateString(locale,{timeZone:'UTC',year:'numeric',month:'long',day:'numeric'}):'غير محدد';
   const total=items.reduce((sum,x)=>sum+Number(x.quantity)*Number(x.unitPrice),0);
-  const conditions=[['شرط الشحن',String(terms.incoterm||'غير محدد')],['شروط الدفع',String(terms.payment||'غير محدد')],['التسليم',String(terms.destination||'غير محدد')],['التعبئة',String(terms.packing||'غير محدد')]];
+  const conditions=[['شرط الشحن',String(terms.incoterm||'غير محدد')],['شروط الدفع',paymentName(terms.payment)],['التسليم',String(terms.destination||'غير محدد')],['التعبئة',String(terms.packing||'غير محدد')]];
   const notice=testOnly?'TEST — للاختبار التقني فقط. هذا المستند غير ملزم ولا يمثل بيعًا أو شحنة أو التزامًا بالدفع.':String(terms.notice||'العرض يخضع للشروط الموضحة وتأكيد المواصفات والتوفر.');
   const rows=[['مرجع الطلب',d.rfq.reference],['العميل',d.buyer.legalName||d.buyer.name],['تاريخ الإصدار',date(d.revision.issuedAt)],['الصلاحية',date(d.offer.validUntil)],['المنتج',s.product||'حسب بنود العرض'],['الحالة',offerStatusNames[d.offer.status]||d.offer.status],...items.flatMap((x,i)=>[['البند '+(i+1),x.description],['الكمية وسعر الوحدة',x.quantity+' '+x.unit+' · '+money(x.unitPrice)],['إجمالي البند',money(x.quantity*x.unitPrice)]]),['إجمالي العرض',money(total)],...conditions];
   const plan=terms.supplyPlan as SupplyPlan|undefined;

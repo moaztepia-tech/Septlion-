@@ -1,6 +1,8 @@
 'use client';
 // Shared frame and helpers for the team's console (command center + requests).
 import Link from 'next/link';
+import {useEffect,useState} from 'react';
+import {edge,hasSession} from '../lib/api';
 import {PlatformIcon} from './platform-header';
 import '../app/ops-console.css';
 
@@ -55,7 +57,20 @@ const TAB_ICON:Record<string,React.ReactNode>={
 };
 const TabIcon=({name}:{name:string})=><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{TAB_ICON[name]}</svg>;
 
-export function OpsFrame({active,children}:{active:OpsTab;children:React.ReactNode}){
+// Who is asking. A yes is kept for the page load; a no is asked again, so signing in works at once. A visitor who opens a team address sees a sign-in card only:
+// no section names, no headings, nothing about how the team works.
+let asked:Promise<boolean>|null=null;
+const isTeam=()=>asked||=edge<{isOperator?:unknown}>('me').then(me=>{if(me?.isOperator===true)return true;asked=null;return false;}).catch(()=>{asked=null;return false;});
+export function OpsFrame({active,children,signIn=false}:{active:OpsTab;children:React.ReactNode;signIn?:boolean}){
+ const [team,setTeam]=useState<boolean|null>(null);
+ useEffect(()=>{let live=true;if(!hasSession())setTeam(false);else void isTeam().then(ok=>{if(live)setTeam(ok)});return()=>{live=false};},[]);
+ if(!team)return <div className="ops" dir="rtl">
+  <header className="ops-top"><div className="ops-top-in"><a href="/" className="ops-brand"><b>SEPTLION</b></a></div></header>
+  <main className="ops-main">{signIn?children:<section className="ops-card" aria-live="polite" style={{maxWidth:520,margin:'8vh auto 0',textAlign:'center'}}>
+   {team===null?<p className="ops-sub" role="status">جارٍ التحقق من حسابك…</p>:<><h1 className="ops-h1">هذه الصفحة لفريق سبتليون</h1><p className="ops-sub">سجّل الدخول بحساب الفريق، أو عد إلى الموقع.</p>
+   <div className="ops-actions" style={{justifyContent:'center',marginTop:16}}><a className="ops-btn pri" href={'/account?next='+encodeURIComponent(typeof window==='undefined'?'/':window.location.pathname+window.location.search)}>تسجيل الدخول</a><a className="ops-btn" href="/">الموقع</a></div></>}
+  </section>}</main>
+ </div>;
  const cur=(t:OpsTab)=>active===t?'page' as const:undefined;
  const inMore=MORE.some(([t])=>t===active);
  return <div className="ops" dir="rtl">

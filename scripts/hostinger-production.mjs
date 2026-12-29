@@ -63,7 +63,7 @@ AddType text/x-component .rsc
 </IfModule>
 ErrorDocument 404 /404.html
 `);
- await writeFile(path.join(dest,'deployment.json'),JSON.stringify({branch:'main',commit:process.env.GITHUB_SHA||'local-validation',basePath:'',buildId,routes,deployedAt:new Date().toISOString()},null,2)+'\n');
+ await writeFile(path.join(dest,'deployment.json'),JSON.stringify({branch:'main',commit:process.env.GITHUB_SHA||'local-validation',basePath:'',buildId,deployedAt:new Date().toISOString()},null,2)+'\n');
  console.log('Verified production package: '+routes.length+' routes with matching navigation payloads.');
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))await packageProduction();

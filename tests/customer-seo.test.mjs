@@ -249,3 +249,7 @@ test('retired demand addresses go straight to the right country',async()=>{
  assert.equal(go('wheat-flour-south-sudan/'),'https://www.septlion.com/markets/south-sudan/');
  const file=demandHtaccess();assert.ok(file.indexOf('papua-new-guinea')<file.indexOf('?guinea'));
 });
+test('visitors never receive the notes written for the team',async()=>{
+ const {withoutNotes}=await import('../scripts/customer-seo.mjs');
+ assert.equal(withoutNotes("// why (founder)\nconst u='https://a.b';  // kept\n/* council:\n two lines */\n.a{b:c}/* kept */\n"),"const u='https://a.b';  // kept\n.a{b:c}/* kept */\n");
+});
