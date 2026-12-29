@@ -869,8 +869,23 @@ a.btn{text-decoration:none}
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;border:1px solid rgba(255,255,255,.12);border-radius:11px;overflow:hidden;background:rgba(255,255,255,.035)}
 .facts div{min-width:0;padding:5px 8px;text-align:start}.facts div:not(:nth-child(3n+1)){border-inline-start:1px solid rgba(255,255,255,.1)}.facts div:nth-child(n+4){border-top:1px solid rgba(255,255,255,.1)}
 .facts dt{margin:0;font-size:10.5px;font-weight:500;line-height:1.45;color:#a9bce3}.facts dd{margin:0;font-size:12.5px;font-weight:700;line-height:1.5;color:#fff}.facts dd.lat{font-size:11.5px;white-space:nowrap;letter-spacing:-.02em;word-spacing:-.08em}
+/* The product card in the site's own shape: the home card's peaked outline, and the quotation sheet's cut boxes, colours and type. */
+#discover{--line2:#4a639a;--panel2:#0d2859;--low:polygon(0 0,100% 0,100% calc(100% - 9px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 9px));--hept:polygon(50% 0%,89% 19%,99% 61%,72% 95%,28% 95%,1% 61%,11% 19%)}
+#discover .pc{isolation:isolate;padding:18px 12px 12px;border:0;border-radius:0;box-shadow:none;background:var(--line2);clip-path:polygon(50% 0,100% 12px,100% calc(100% - 12px),calc(100% - 16px) 100%,16px 100%,0 calc(100% - 12px),0 12px);font-family:Readex,var(--font)}
+#discover .pc::before{content:"";position:absolute;inset:1px;z-index:-1;background:linear-gradient(180deg,#0b2250,#071a42);clip-path:inherit}
+#discover .pc-head{padding:0}#discover .pc-title h2{font-weight:600}
+#discover .pc-price{padding:0;border:0;border-radius:0;background:none}#discover .pc-price small{font-size:12px;font-weight:400;color:#9db0d8}#discover .pc-price b{font-size:13.5px;font-weight:600;color:#c9d4ec}
+#discover .facts{position:relative;isolation:isolate;border:0;border-radius:0;background:var(--line2);clip-path:var(--low);padding:1px}
+#discover .facts::before{content:"";position:absolute;inset:1px;z-index:-1;background:var(--panel2);clip-path:inherit}
+#discover .facts div{border-color:#2f4a83}#discover .facts dt{font-weight:400;color:#9db0d8}#discover .facts dd{font-weight:600}
+#discover .visual{border:0;border-radius:0;background:#fff;clip-path:var(--low)}#discover .gallery{border-radius:0}
+#discover .gcount,#discover .vdots{border:0;border-radius:0;background:#0d2859cc}#discover .vdots i{border-radius:0}
+#discover .vzoom{width:38px;height:38px;border:0;border-radius:0;background:#0d2859;clip-path:var(--hept)}
+#discover .sbox{isolation:isolate;background:var(--line2);clip-path:var(--cut8)}#discover .sbox::before{content:"";position:absolute;inset:1px;z-index:-1;background:var(--panel2);clip-path:inherit}#discover .sbox .input{border-color:transparent;border-radius:0;background:none;box-shadow:none}#discover .sbox:focus-within{background:#dce6fb}
+#discover .gcard{position:relative;isolation:isolate;padding:10px;border:0;border-radius:0;background:var(--line2);clip-path:var(--cut8);font-family:Readex,var(--font)}#discover .gcard::before{content:"";position:absolute;inset:1px;z-index:-1;background:#0b2250;clip-path:inherit}#discover .gthumb,#discover .gphoto{border-radius:0}
+#discover .pc .btn{font-family:inherit;font-weight:600;background:#f2f2f4;clip-path:var(--low)}
 /* Short phone screens: the photo fills its white box, and the card's spacing leaves it room. */
-@media(max-height:780px){.gslide:has(.gimg){padding:0;background:#fff}.gimg{object-fit:contain;transform:scale(1.02)}.pc{gap:6px;padding:7px}.pc-head{gap:5px}.facts div{padding:2px 7px}.facts dt{font-size:10px}.facts dd{font-size:12px;line-height:1.4}.facts dd.lat{font-size:11px;line-height:1.55}}
+@media(max-height:780px){.gslide:has(.gimg){padding:0;background:#fff}.gimg{object-fit:contain;transform:scale(1.02)}#discover .pc{gap:7px;padding:14px 9px 9px}.pc-head{gap:5px}.facts div{padding:2px 7px}.facts dt{font-size:10px}.facts dd{font-size:12px;line-height:1.4}.facts dd.lat{font-size:11px;line-height:1.55}}
 #home.active .way,#home .way{margin-top:16px!important;padding-top:16px!important}
 #home.active .contact,#home .contact{margin-top:20px!important}
 .tm-head-end{display:flex;align-items:center;gap:8px}
