@@ -5,6 +5,15 @@
 -- 4. the team is told when an offer is accepted, a claim opened or a receipt confirmed.
 -- Apply together with the matching trade-api release.
 
+-- 0. A copy of what this update changes: the waiting requests, their tasks and the functions it replaces.
+create table core."ReleaseBackup20261229" as
+ select 'submission' as kind,id::text as ref,to_jsonb(s) as data from public."DemandRfqSubmission" s
+ union all select 'task',id::text,to_jsonb(d) from public."DemandTask" d where "signalId" in (select "signalId" from public."DemandRfqSubmission")
+ union all select 'function',p.oid::regprocedure::text,to_jsonb(pg_get_functiondef(p.oid)) from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+  where (n.nspname,p.proname) in (('public','on_demand_submission_team_alert'),('core','on_rfq_team_alert'),('core','reorder_trade_transaction'),('core','platform_health_snapshot_v2'));
+alter table core."ReleaseBackup20261229" enable row level security;
+revoke all on core."ReleaseBackup20261229" from public,anon,authenticated;
+
 -- 1. Site request -> request ---------------------------------------------------------------
 create or replace function core.convert_demand_submission(p_id uuid)
 returns text language plpgsql security definer set search_path=core,public,pg_temp as $$
@@ -44,7 +53,6 @@ begin
 exception when others then raise warning 'convert_demand_submission(%) failed: %',NEW.reference,sqlerrm;return NEW;
 end $$;
 revoke all on function core.on_demand_submission_convert() from public,anon,authenticated;
-drop trigger if exists convert_submission_to_request on public."DemandRfqSubmission";
 create trigger convert_submission_to_request after insert on public."DemandRfqSubmission" for each row execute function core.on_demand_submission_convert();
 
 -- The older workbench task is opened after the insert; the request now waits in one place only.
@@ -55,7 +63,6 @@ begin
  return NEW;
 end $$;
 revoke all on function core.on_converted_task() from public,anon,authenticated;
-drop trigger if exists converted_request_task on public."DemandTask";
 create trigger converted_request_task before insert on public."DemandTask" for each row execute function core.on_converted_task();
 
 create or replace function public.on_demand_submission_team_alert()
@@ -207,7 +214,7 @@ end $$;
 -- Only the token's fingerprint is stored. The link shows the offer; accepting still needs a confirmed email.
 create table if not exists core."OfferLink"(
  id text primary key default gen_random_uuid()::text,
- "offerId" text not null references core."SeptlionOffer"(id) on delete cascade,
+ "offerId" text not null references core."SeptlionOffer"(id),
  "tokenHash" text not null unique,
  "createdById" text not null,
  "createdAt" timestamp(3) not null default current_timestamp,
@@ -281,7 +288,6 @@ begin
 exception when others then raise warning 'trade alert % failed: %',NEW.id,sqlerrm;return NEW;
 end $$;
 revoke all on function core.on_trade_event_alert() from public,anon,authenticated;
-drop trigger if exists trade_event_alert on core."TradeEvent";
 create trigger trade_event_alert after insert on core."TradeEvent" for each row execute function core.on_trade_event_alert();
 
 -- 5. Corrections ---------------------------------------------------------------------------------
@@ -312,55 +318,5 @@ returns jsonb language sql security definer set search_path=core,pg_catalog as $
  'openClaims',(select count(*) from core."TradeClaim" c join core."TradeTransaction" t on t.id=c."transactionId" where c.status in ('OPEN','UNDER_REVIEW') and not t."testOnly")
   +(select count(*) from core."TradeSupplyBatch" b join core."TradeTransaction" t on t.id=b."transactionId" where b.status='CLAIM_OPEN' and not t."testOnly"),
  'testTransactions',(select count(*) from core."TradeTransaction" where "testOnly"));
-$$;
-
--- Only an active member of Septlion's own team edits the site's texts.
-create or replace function public.site_content_save(items jsonb)
-returns integer
-language plpgsql
-security definer
-set search_path = public, core, pg_temp
-as $$
-declare
-  uid text := auth.uid()::text;
-  item jsonb;
-  k text;
-  v text;
-  old text;
-  n integer := 0;
-begin
-  if uid is null or not exists (
-    select 1 from core."Membership" m join core."User" u on u.id = m."userId" where m."userId" = uid and u."isActive" and m."organizationId" = 'septlion-operator' and m.role::text in ('ADMIN','SALES')
-  ) then
-    raise exception 'يتطلب تعديل محتوى الموقع حساب فريق سبتليون.' using errcode = '42501';
-  end if;
-  if jsonb_typeof(items) <> 'array' or jsonb_array_length(items) > 200 then
-    raise exception 'قائمة التعديلات غير صالحة.' using errcode = '22023';
-  end if;
-  for item in select * from jsonb_array_elements(items) loop
-    k := item->>'key';
-    v := btrim(coalesce(item->>'value',''));
-    if k is null or k !~ '^[a-z0-9_.]{1,80}$' then
-      raise exception 'مفتاح محتوى غير صالح.' using errcode = '22023';
-    end if;
-    if char_length(v) > 2000 then
-      raise exception 'النص أطول من المسموح (2000 حرف).' using errcode = '22023';
-    end if;
-    select value into old from public."SiteContent" where key = k;
-    if v = '' then
-      if old is not null then
-        delete from public."SiteContent" where key = k;
-        insert into public."SiteContentHistory"(key,"oldValue","newValue","changedBy") values (k, old, null, uid);
-        n := n + 1;
-      end if;
-    elsif old is distinct from v then
-      insert into public."SiteContent"(key,value,"updatedAt","updatedBy") values (k, v, now(), uid)
-        on conflict (key) do update set value = excluded.value, "updatedAt" = now(), "updatedBy" = uid;
-      insert into public."SiteContentHistory"(key,"oldValue","newValue","changedBy") values (k, old, v, uid);
-      n := n + 1;
-    end if;
-  end loop;
-  return n;
-end;
 $$;
 notify pgrst,'reload schema';
