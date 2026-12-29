@@ -876,7 +876,6 @@ a.btn{text-decoration:none}
 #discover .fields.w3::before{content:"";position:absolute;inset:1px;z-index:-1;background:var(--panel2);clip-path:inherit}
 #discover .fields.w3 li:not(.wide){min-width:max-content;padding:5px 6px;gap:4px;font-size:11.5px;font-weight:500;color:#fff;border-color:#2f4a83}#discover .fields.w3 li:not(.wide) .v{white-space:nowrap!important}#discover .fields.w3 .v.lat{font:500 11px Readex,var(--latin);letter-spacing:0;line-height:1.5}
 #discover .fields li.wide{margin:0;padding:5px 8px!important;border-top:1px solid #2f4a83;background:#1c418666}#discover .fields li.wide .v,#discover .fields li.wide .v::first-line{font-size:12px;font-weight:600;color:#fff}
-html:not([lang=ar]) #discover .fields.w3 li:not(.wide){min-width:0}html:not([lang=ar]) #discover .fields.w3 li:not(.wide) .v:not(.lat){white-space:normal!important}
 @media(max-width:410px){#discover .fields.w3 li:not(.wide){padding-inline:5px;gap:3px;font-size:11px}}
 @media(max-width:375px){#discover .fields.w3 li:not(.wide){padding-inline:4px;gap:3px;font-size:10.5px}#discover .fields.w3 .v.lat{font-size:10px}#discover .fields.w3 svg{width:11px;height:11px}#discover .fields li.wide .v,#discover .fields li.wide .v::first-line{font-size:11px}}
 #discover .visual{border:0;border-radius:0;background:#fff;clip-path:var(--low)}#discover .gallery{border-radius:0}
@@ -889,6 +888,11 @@ html:not([lang=ar]) #discover .fields.w3 li:not(.wide){min-width:0}html:not([lan
 #discover .pc{padding:16px 1px 1px;gap:0}#discover .pc-head{padding:0 12px 9px;gap:7px}#discover .visual{clip-path:none}
 #discover .gslide:has(.gimg){padding:0;background:#fff}#discover .gimg{width:auto;height:100%;aspect-ratio:1;max-width:none;object-fit:contain}
 #discover .pc .btn{margin:9px 12px 11px;width:auto}
+/* After the expert review: full letters, visible dots, focus rings inside the cut corners, no cropped sack on tall screens. */
+#discover .pc-title h2{line-height:1.6;padding-bottom:2px}#discover .gimg{height:min(100%,160cqw)}
+#discover .gdots i{background:#6f83ad}#discover .gdots i.on{background:#0d2859}#discover .gcount,#discover .vdots{background:#0d2859}#discover .vdots i{background:#ffffff80}#discover .vdots i.on{background:#fff}#discover .gcount,#discover .count{font-family:Readex,var(--latin)}
+#discover .vzoom{right:6px;bottom:6px}#discover .garr.next{left:32px}#discover .garr.prev{right:32px}
+#discover .pc .btn:focus-visible,#discover .gallery:focus-visible{outline:2px solid #0b1b3a;outline-offset:-4px}#discover .vzoom:focus-visible{outline:2px solid #fff;outline-offset:-7px;border-radius:50%}
 @media(max-height:780px){#discover .pc{padding-top:13px}#discover .pc-head{gap:4px;padding-bottom:7px}#discover .fields.w3 li:not(.wide){padding-block:3px}#discover .fields li.wide{padding-block:3px!important}#discover .pc .btn{margin:7px 10px 10px}}
 #home.active .way,#home .way{margin-top:16px!important;padding-top:16px!important}
 #home.active .contact,#home .contact{margin-top:20px!important}
@@ -1331,7 +1335,7 @@ function fieldsOf(p){
   return f;
 }
 // The approved card: six facts with icons, then the minimum order on its own line. Text follows the page's direction, so «LC أو تحويل» reads in order.
-const fieldsHTML=p=>{const a=fieldsOf(p).filter(x=>x.card!==false),w=a.filter(x=>x.wide).slice(0,1),f=a.filter(x=>!x.wide).slice(0,6).concat(w),cols=Math.max(1,Math.ceil((f.length-w.length)/2));return `<ul class="fields${w.length?' w3':''}" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${f.map(x=>`<li${x.wide?' class="wide"':''} title="${esc(x.l||'')}">${ico(x.ic)}<span class="sr-only">${esc(x.l||'')}: </span><span class="v${/^[A-Za-z0-9 .\-\/]+$/.test(x.v)?' lat':''}" >${esc(x.v.replace(/\n/g,' · ').replace(/ \([^)]*\)$/,''))}</span></li>`).join('')}</ul>`};
+const fieldsHTML=p=>{const a=fieldsOf(p).filter(x=>x.card!==false),w=a.filter(x=>x.wide).slice(0,1),f=a.filter(x=>!x.wide).slice(0,6).concat(w),cols=Math.max(1,Math.ceil((f.length-w.length)/2));return `<ul class="fields${w.length?' w3':''}" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${f.map(x=>`<li${x.wide?' class="wide"':''} title="${esc(x.l||'')}">${ico(x.ic)}<span class="sr-only">${esc(x.l||'')}: </span><span class="v${/^[A-Za-z0-9 .\-\/]+$/.test(x.v)?' lat':''}" >${esc(x.wide?x.v.replace(/ \([^)]*\)$/,'').replace(/^(.+?) · (.+)\n(.+)$/,'$1 ($2 · $3)').replace(/\n/g,' · '):x.v)}</span></li>`).join('')}</ul>`};
 function views(p){
   if(p.imgs&&p.imgs.length) return p.imgs.map((u,i)=>({k:'img',h:`<img class="gimg" src="${esc(u)}" alt="${esc(p.name)} — صورة ${i+1}" loading="${i?'lazy':'eager'}" decoding="async" draggable="false">`}));
   return [{k:'front',h:art(p)},{k:'angle',h:art(p)},{k:'detail',h:art(p)}];

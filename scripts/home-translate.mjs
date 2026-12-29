@@ -7,6 +7,9 @@ export function englishGrammar({re, key}) {
   const NAME = {container: 'containers', truck: 'trucks', ton: 'tonnes', product: 'products', sack: 'sacks', bag: 'bags', pack: 'packs', shrink: 'shrink packs', second: 'seconds', minute: 'minutes', month: 'months'};
   const many = u => NAME[key(u)] || key(u), unit = (n, u) => n + ' ' + (n === '1' ? many(u).replace(/s$/, '') : many(u));
   const RULES = [
+    // The product card's narrow cells and its minimum order line, in the trade's short form.
+    [/^بروتين ([\d.]+)% فأكثر$/, m => 'Protein ≥' + m[1] + '%'],
+    [/^أقل طلب: حاوية (\d+) قدماً \(حتى ([\d.]+) طن · (.+)\)$/, (m, t) => 'MOQ: ' + m[1] + ' ft container (up to ' + m[2] + ' t · ' + t(m[3]) + ')'],
     [re('^([\\d,.–]+) UNIT$'), m => unit(m[1], m[2])],
     [re('^([\\d,.–]+) UNIT فأكثر$'), m => unit(m[1], m[2]) + ' or more'],
     [re('^([\\d,.]+) UNIT من تاريخ الإنتاج$'), m => unit(m[1], m[2]) + ' from production'],
@@ -60,6 +63,10 @@ export function frenchGrammar({re, key}) {
   const dec = n => n.replace(/(\d)\.(\d)/g, '$1,$2'), num = n => dec(n.replace(/(\d),(?=\d{3})/g, '$1\u202f')).replace(/%/, '\u00a0%');
   const many = u => NAME[key(u)] || key(u), unit = (n, u) => num(n) + '\u00a0' + (n === '1' ? many(u).replace(/s$/, u === 'شهراً' ? 's' : '') : many(u));
   const RULES = [
+    // The product card's narrow cells and its minimum order line, in the trade's short form.
+    [/^بروتين ([\d.]+)% فأكثر$/, m => 'Prot. ≥ ' + num(m[1] + '%')],
+    [/^منشأ مصر$/, () => 'Orig. Égypte'],
+    [/^أقل طلب: حاوية (\d+) قدماً \(حتى ([\d.]+) طن · (.+)\)$/, (m, t) => 'Min. : conteneur ' + m[1] + ' pieds (max. ' + num(m[2]) + ' t · ' + t(m[3]) + ')'],
     [re('^([\\d,.–]+) UNIT$'), m => unit(m[1], m[2])],
     [re('^([\\d,.–]+) UNIT فأكثر$'), m => unit(m[1], m[2]) + ' ou plus'],
     [re('^([\\d,.]+) UNIT من تاريخ الإنتاج$'), m => unit(m[1], m[2]) + ' à partir de la production'],
