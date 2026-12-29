@@ -25,6 +25,8 @@
 /* On the pages of one request there is a next step at the bottom, so the buttons sit after it. */
 .buyer-app:has(.trade-subnav,.auth-card,.profile-card) .hl-fab{position:static;justify-content:center;margin:20px auto 0}
 .offer-document-total strong,.offer-document-sheet td{white-space:nowrap}.offer-document-sheet td:first-child{white-space:normal}.offer-document-total{flex-wrap:wrap}
+/* On a phone the item name takes its own line, so a long price never squeezes it. */
+@media screen and (max-width:600px){.offer-document-sheet table,.offer-document-sheet thead,.offer-document-sheet tbody{display:block}.offer-document-sheet tr{display:grid;grid-template-columns:3fr 4fr 4fr;column-gap:0}.offer-document-sheet th:first-child,.offer-document-sheet td:first-child{grid-column:1/-1;width:auto}.offer-document-sheet td:first-child{border-bottom:0;padding-bottom:0;font-weight:700}.offer-document-sheet th:first-child{padding-bottom:0}}
 .hl-fab a{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;box-shadow:0 8px 20px -6px #000a}
 .hl-fab svg{width:24px;height:24px}
 .hl-fab .wa{background:#25d366;color:#fff}
