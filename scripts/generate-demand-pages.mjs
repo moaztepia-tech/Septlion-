@@ -49,13 +49,9 @@ h1{font-size:clamp(34px,5vw,56px);line-height:1.2;margin:16px 0 24px;letter-spac
 `;
 
 // Links between pages: the country's market page and the other demand routes for the same country.
-// SEPTLION sells to the 66 markets of /markets/ (Middle East and Africa). Demand seen elsewhere (Finland,
-// USA, Australia...) still gets its page rebuilt, so links already out there keep working, but it is
-// noindex and left out of the sitemap, the index, the feed and every link between pages.
-const inTarget=(p)=>!!marketFor(p.market);
 const relatedBlock=(p)=>{
  const m=marketFor(p.market);
- const same=pages.filter(o=>o.slug!==p.slug&&inTarget(o)&&countryOf(o.market)===countryOf(p.market)).slice(0,6);
+ const same=pages.filter(o=>o.slug!==p.slug&&countryOf(o.market)===countryOf(p.market)).slice(0,6);
  const links=[...(m?[`<a class="index-card" href="${marketUrl(m,m.langs[0])}"><small>MARKET PAGE</small><h3>Wheat flour supply to ${esc(m.names.en)}</h3><p>Products, packing, ports and how quoting works for ${esc(m.names.en)}.</p></a>`]:[]),
   ...same.map(o=>`<a class="index-card" href="/demand/${o.slug}/"><small>${esc(o.market)}</small><h3>${esc(o.content?.product||o.title)}</h3><p>${esc(o.title)}</p></a>`)];
  return `<section class="section"><div class="shell"><p class="kicker">Related</p><h2>More for ${esc(p.market)}</h2>${links.length?`<div class="index-grid">${links.join('')}</div>`:''}<p class="copy"><a href="/demand/">All demand routes →</a> · <a href="/markets/">All markets →</a></p></div></section>`;
@@ -143,7 +139,7 @@ for(const p of pages){
 <link rel="canonical" href="${canonical}">${arUrl?`<link rel="alternate" hreflang="en" href="${canonical}"><link rel="alternate" hreflang="ar" href="${arUrl}"><link rel="alternate" hreflang="x-default" href="${canonical}">`:''}
 <link rel="alternate" type="application/json" href="${canonical}ai.json" title="Machine-readable demand route">
 <meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${canonical}">
-<meta name="robots" content="${inTarget(p)?'index,follow,max-image-preview:large':'noindex,follow'}">
+<meta name="robots" content="index,follow,max-image-preview:large">
 <script type="application/ld+json">${json(schema)}</script>
 <script type="application/ld+json">${json(webpageSchema)}</script>
 <script type="application/ld+json">${json(datasetSchema)}</script>
@@ -169,7 +165,7 @@ ${beacon}</body></html>`;
  await writeFile(path.join(dir,'index.html'),html);
  await writeFile(path.join(dir,'ai.json'),JSON.stringify(aiFacts,null,2));
  if(arUrl){await mkdir(path.join(dir,'ar'),{recursive:true});await writeFile(path.join(dir,'ar','index.html'),arabicDemandPage({beacon,p,c,product,englishUrl:canonical,intentUrl:intent,signals,latest,quantities,shellCss,esc,json}));}
- if(inTarget(p))generated.push({slug:p.slug,title:p.title,market:p.market,product,description,updatedAt:p.updatedAt,answerSummary,aiUrl:canonical+'ai.json',arUrl});
+ generated.push({slug:p.slug,title:p.title,market:p.market,product,description,updatedAt:p.updatedAt,answerSummary,aiUrl:canonical+'ai.json',arUrl});
 }
 
 const indexHtml=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Live Market Demand Routes | Septlion Supply</title><meta name="description" content="Demand-led supply routes created from recent public B2B buying signals across markets."><link rel="canonical" href="https://www.septlion.com/demand/"><meta name="robots" content="index,follow"><style>${shellCss}</style></head><body>
@@ -205,4 +201,4 @@ if(existsSync(sitemapPath)){
  await writeFile(sitemapPath,sitemap);
 }
 
-console.log('Generated '+generated.length+' indexed demand pages for target markets; '+(pages.length-generated.length)+' outside them rebuilt as noindex.');
+console.log('Generated '+generated.length+' static demand pages.');
