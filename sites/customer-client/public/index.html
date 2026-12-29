@@ -465,10 +465,6 @@ mark{background:#8fa6d638;color:#e4ecfb;border-radius:3px;padding:0 1px}
 .swipe-hint{display:none}
 .visual .sack{height:97%;transform:rotate(-2deg)}
 
-
-
-
-
 .visual{padding:6px 0 24px}
 .visual::after{content:"";position:absolute;left:50%;bottom:11px;width:54%;height:16px;transform:translateX(-50%);background:radial-gradient(ellipse at center,#000c 0%,#0006 45%,transparent 72%);filter:blur(5px);z-index:0}
 .visual .sack,.visual .bottle{position:relative;z-index:1}
@@ -568,48 +564,9 @@ mark{background:#8fa6d638;color:#e4ecfb;border-radius:3px;padding:0 1px}
 .zspec dd{text-align:end;font-size:13.5px;line-height:1.5}
 .zspec dd.zchips{justify-content:flex-end;margin-top:0!important}
 .zoom:has(.zspec) .zoomcap>span:last-child{justify-self:center;padding:5px 14px;border-radius:999px;background:#ffffff0d;border:1px solid #ffffff14;color:#c9d6ec}
-/* Quote sheet: numbered steps, a product box with the real photo and key facts, quick
-   quantity picks, and the terms shown open. */
-.rfq .qtons{white-space:nowrap;padding:3px 9px;border-radius:999px;background:#d6b25e1f;border:1px solid #d6b25e55;color:#f3dfa6;font:700 12px var(--latin)}
-.rfq .qtons:empty{display:none}
-.sheet.rfq .terms .seg[data-key=incoterm]{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}
-.rfq .moderow{margin-top:12px;display:grid;gap:6px}
-.rfq .moderow .label{font-size:12px;font-weight:700;color:#9db3d6}
-.rfq .moderow .seg button{min-height:42px;font-size:13px}
-.rfq .qhint{margin:6px 4px 0;font-size:11.5px;color:#9db3d6;text-align:center}
-.rfq .qhint:empty{display:none}
-.rfq .landnote{margin:2px 4px 0;font-size:12px;font-weight:700;color:#f3dfa6}
+
 .dh .dtag{margin-inline-start:auto;font-style:normal;font-size:11px;font-weight:700;color:#f3dfa6;border:1px solid rgba(243,223,166,.35);border-radius:999px;padding:1px 8px;white-space:nowrap}
-/* The quote sheet grew (destination list, sea/land, four steps): keep it inside the screen, scroll its
-   middle and keep the title and the send button always in view. */
-#rfq.sheet.rfq{max-height:calc(100dvh - 20px);overflow:hidden}
-/* Compact sheet so the whole request fits on one phone screen without scrolling. */
-#rfq .rfq-body{gap:5px}
-#rfq .sheet-head{padding-top:14px;padding-bottom:4px;min-height:0}
-#rfq .dbox{min-height:44px}
-#rfq #pbox{padding:6px 10px;gap:10px;align-items:center}
-#rfq #pbox .pmeta{display:none}
-#rfq #pbox .pthumb{width:48px;height:48px;min-width:48px;border-radius:10px}
-#rfq #pbox strong{font-size:14px}
-#rfq .rlabel{display:flex;align-items:center;gap:8px;height:auto;min-height:22px;font-size:14px;margin:4px 0 0;padding:0;line-height:1.3}
-#rfq .rlabel i{width:20px;height:20px;font-size:11px}
-#rfq #modeL,#rfq #qtyHint{display:none}
-#rfq .moderow{margin-top:2px;gap:6px}
-#rfq .moderow .seg button,#rfq .terms .seg button{min-height:36px}
-#rfq .landnote{margin:0 2px;font-size:11.5px;line-height:1.5}
-#rfq .qty{min-height:44px}
-#rfq .trow{margin-top:0;padding:9px 12px 7px}
-#rfq .trow .tier{padding-bottom:7px}
-#rfq .lvnext{margin-top:4px;padding-top:0;border-top:0}
-#rfq .lvnext button{padding:0}
-#rfq .terms{padding:8px 10px}
-#rfq .terms .tpanel{padding:0;margin:0}
-#rfq .terms .helper{margin:6px 2px 0;font-size:11px;line-height:1.5;min-height:0}
-#rfq #noteD>summary{min-height:34px;padding-block:4px}
-#rfq .rfq-foot{padding-top:6px;padding-bottom:calc(8px + var(--safe-b))}
-/* The company is asked in the send step, so the notes box keeps only the notes. */
-#rfq .fld-opt:has(#rfqCo){display:none}
-#rfq #noteD .fld-opt{margin-top:0!important}
+
 #sbForm .sb-done{text-align:center;display:grid;gap:8px;padding-bottom:6px}#sbForm .sb-done .mk{margin:0 auto;width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:#2e7d5b33;color:#7fe0b0;font-size:26px}#sbForm .sb-done p{margin:0;font-size:13.5px;line-height:1.7;color:#dbe6f8}#sbForm .sb-done .btn{width:100%}#sbForm .sb-done .dref{font-size:15px}#sbForm .sb-done .dref b{font-size:20px;color:#f3dfa6}
 #sbForm .sb-done .dsteps{margin:10px auto 4px;padding-inline-start:20px;text-align:start;max-width:320px;font-size:13px;line-height:1.9;color:#c3d1ee}
 #sbForm .sb-done .dcopy{margin-inline-start:6px;padding:3px 10px;border-radius:99px;border:1px solid #ffffff33;background:none;color:#c3d1ee;font:600 12px var(--font)}
@@ -617,51 +574,7 @@ mark{background:#8fa6d638;color:#e4ecfb;border-radius:3px;padding:0 1px}
 #sbForm .sb-done .dsum{font-size:13px;color:#c3d1ee}
 #sbForm .sb-done .dwarn{margin:12px auto;max-width:340px;padding:10px 12px;border-radius:12px;border:1px solid #f3dfa64d;background:#f3dfa612;font-size:12.5px;line-height:1.7;color:#f3dfa6;text-align:start}
 .sb-privacy{margin:8px 2px 0;font-size:11px;color:#8da4c9;text-align:center}
-@media(max-height:820px){#rfq .rfq-body{gap:3px}#rfq .rlabel{margin-top:2px;min-height:20px;font-size:13.5px}#rfq .moderow .seg button,#rfq .terms .seg button{min-height:34px}#rfq .dbox,#rfq .qty{min-height:42px}#rfq .trow{padding:7px 10px 6px}#rfq .trow .tier{padding-bottom:5px}#rfq #pbox{padding:4px 8px}#rfq #pbox .pthumb{width:42px;height:42px;min-width:42px}#rfq .terms{padding:6px 8px}#rfq .terms .helper{margin-top:4px}#rfq #noteD>summary{min-height:30px}}
-#rfq.sheet.rfq .rfq-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:14px;scrollbar-width:thin}
-/* Levels: one card with the current level, a 7-step progress track and the step to the next level. */
-.rfq .trow{margin-top:10px;padding:12px 12px 10px;border-radius:12px;background:#ffffff08;border:1px solid #ffffff1f}
-.rfq .trow .tier{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:0 0 10px}
-.rfq .tier .lvname{font-size:14px;font-weight:800;color:#f3dfa6}
-.rfq .tier .lvrange{font-size:12px;font-weight:700;color:#c3d1ee;white-space:nowrap}
-.rfq .trow details.opt.lv>.levels.lvtrack{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;direction:rtl}
-.sheet.rfq .levels.lvtrack button{min-height:30px;padding:4px 0;border:0;border-radius:0;background:none;display:grid;gap:5px;justify-items:stretch;color:#7f95ba}
-.rfq .levels.lvtrack button[aria-pressed=true]{background:none;border:0}
-.rfq .lvtrack i{display:block;height:6px;border-radius:99px;background:#ffffff1f;transition:background .2s}
-.rfq .lvtrack button.done i{background:#c9a24a99}
-.rfq .lvtrack button.cur i{background:#f3dfa6;box-shadow:0 0 0 3px #f3dfa633}
-.rfq .trow details.opt.lv{margin:0!important;padding:0!important;border:0;min-height:0}
-.rfq .lvtrack b{font:800 10px var(--latin);text-align:center}
-.rfq .lvtrack button.cur b{color:#fff}
-.rfq .lvnext{margin:10px 0 0;padding-top:8px;border-top:1px solid #ffffff14;font-size:12px;color:#9db3d6}
-.rfq .lvnext button{background:none;border:0;padding:4px 0;color:#c3d1ee;font:600 12px var(--font);text-align:start;cursor:pointer}
-.rfq .lvnext button b{color:#f3dfa6;font-weight:800}
-.rfq #destQuick.dq:not(:empty){display:flex;margin-top:8px}
-.rfq .landnote:empty{display:none}
-.rfq .rlabel{display:flex;align-items:center;gap:8px;margin:18px 2px 8px;font-size:14px}
-.rfq .rlabel i{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--gold);color:#0b1f38;font:800 11px var(--latin);font-style:normal}
-.rfq .pbox{align-items:center;gap:12px;padding:8px;background:#ffffff08;border-color:#ffffff1f}
-.rfq .pthumb.photo{width:64px;height:64px;border-radius:10px;background:#ffffff10}
-.rfq .pthumb.photo img{width:100%;height:100%;object-fit:cover;display:block}
-.rfq .pinfo strong{font-size:15px}
-.rfq .pmeta{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
-.rfq .pmeta span{font-size:11px;padding:2px 8px;border-radius:999px;background:#ffffff10;border:1px solid #ffffff1a;color:#dbe6f8}
-.rfq .pmoq{display:block;margin-top:5px;font-size:11px;color:var(--gold)}
-.rfq .opt.lv>summary{display:none}
-.rfq .opt.lv{margin-top:8px}
-.sheet.rfq .levels{gap:4px}
-.sheet.rfq .levels button{min-height:52px;padding:4px 1px;border-radius:9px;gap:3px}
-.sheet.rfq .levels strong{font-size:10.5px}
-.sheet.rfq .levels span{font-size:9px;line-height:1.25}
-.rfq .tier{font-size:11.5px;color:#9db3d6;padding-top:6px}
-.rfq .terms{padding:12px;border-radius:12px;background:#ffffff08;border:1px solid #ffffff1f}
-.sheet.rfq .terms .grid2{grid-template-columns:1fr;gap:12px}
-.rfq .terms .label{font-size:12px;font-weight:700;color:#9db3d6}
-.rfq .terms .field{margin-top:0!important;gap:6px}
-.rfq .terms .tpanel>.grid2{margin-top:0}
-.rfq .terms .seg button{min-height:42px;font-size:12px;padding:0 4px;white-space:nowrap}
-.sheet.rfq .terms .seg[data-key=payment]{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}
-.rfq .terms .helper{margin:10px 2px 0;font-size:11.5px;line-height:1.7;color:#9db3d6}
+
 /* V15 — اكتشف */
 .finder{flex:none;position:relative;z-index:30;padding:8px 10px 2px}
 .searchbar{display:flex;align-items:center;gap:6px}
@@ -727,22 +640,15 @@ mark{background:#8fa6d638;color:#e4ecfb;border-radius:3px;padding:0 1px}
 .rstep{display:flex;align-items:center;gap:10px;margin:22px 0 10px;font-size:13px;font-weight:800;color:#e6eefb}
 .rstep i{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:800 12px var(--latin);font-style:normal;color:#051945;background:var(--sky)}
 .rstep small{margin-inline-start:auto;font-size:10px;font-weight:600;color:#8da4c9}
-.presets{display:flex;gap:6px;margin-top:10px}
-.presets button{flex:1;min-height:38px;border:1px solid #3e5880;background:#102746;border-radius:9px;color:#cfdcf2;font:700 13px var(--latin);transition:background .15s,border-color .15s}
-.presets button:hover{border-color:var(--line-hi)}
-.presets button[aria-pressed=true]{background:#31527c;border-color:var(--gold);color:#fff}
 .helper{margin:8px 2px 0;font-size:11px;line-height:1.7;color:#9fb3d8;min-height:36px}
 .helper b{color:#e4ecfb}
 .fld-opt{display:grid;gap:6px}
 .fld-opt .input{min-height:46px;font-size:15px}
 textarea.input{padding:12px 14px;min-height:76px;resize:vertical;line-height:1.6}
-.rfq-sum{flex:none;margin:0 20px 10px;padding:8px 12px;border:1px solid #3b5780;border-radius:11px;background:#0b2037;display:flex;align-items:baseline;gap:10px}
-.rfq-sum small{flex:none;font-size:10px;font-weight:700;color:#8da4c9}
-.rfq-sum p{margin:0;min-width:0;font-size:12.5px;font-weight:700;color:#f3f6fd;line-height:1.5}
-.rfq-sum p span{color:#9fb3d8;font-weight:600}
-.rfq-foot .btn svg,.sheet-foot .btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.rfq-foot .trust,.sheet-foot .trust{display:flex;justify-content:center;gap:14px;margin:8px 0 0;font-size:10.5px;color:#8da4c9}
-.rfq-foot .trust span::before,.sheet-foot .trust span::before{content:"✓";margin-inline-end:5px;color:#7fd1a5}
+
+.sheet-foot .btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sheet-foot .trust{display:flex;justify-content:center;gap:14px;margin:8px 0 0;font-size:10.5px;color:#8da4c9}
+.sheet-foot .trust span::before{content:"✓";margin-inline-end:5px;color:#7fd1a5}
 .way .sub{display:block;min-height:0;padding:0;border:0;border-radius:0;background:none}
 
 .dpick{display:grid;gap:8px}
@@ -783,44 +689,7 @@ details.opt.lv>:not(summary){margin-inline:0}
 .dq button.last{border-color:var(--gold)}
 .dq:empty{display:none}
 
-/* ===== نافذة طلب عرض السعر — إطار الرئيسية وبلا تمرير ===== */
-.sheet.rfq{max-height:none;overflow:visible;border-color:#6f9bf7;box-shadow:0 -22px 70px #000a,0 0 10px #6f9bf733}
-.sheet.rfq .rfq-head{padding:18px 18px 4px}
-.rfq-head .k{display:block;font-size:11px;color:var(--gold);font-weight:700;letter-spacing:.04em}
-.rfq-head strong{display:block;font-size:19px;line-height:1.3}
-.rfq-body{display:flex;flex-direction:column;gap:6px;padding:2px 18px 2px}.rfq .pmeta{flex-wrap:nowrap;overflow:hidden}.rfq .pmeta .sku{display:none}.rfq .rfq-head .k{display:none}.sheet.rfq .rfq-head{padding:20px 18px 2px}.rfq .rlabel{margin:0 0 4px}.rfq .tier{padding:4px 0 0}.rfq details.opt.lv>summary{min-height:24px}.rfq .trust,.rfq .brand-t{display:none}.rfq .rlabel{font-size:13px;margin:2px 2px 0}.trow{display:flex;align-items:center;justify-content:space-between;gap:8px}.trow .tier{padding:0;text-align:start;font-size:11.5px}.rfq .trow details.opt.lv{position:static}.rfq .trow details.opt.lv>summary{min-height:30px;white-space:nowrap}.rfq .trow details.opt.lv>.levels{top:auto;bottom:auto;margin-top:34px}.rfq .rfq-foot{padding-top:6px}
-.rfq-foot{flex:none;padding:8px 18px calc(12px + var(--safe-b))}
-.rfq .rlabel{margin:0 0 6px;font-size:14px}
-.rfq .pbox{padding:7px 9px;gap:10px}.rfq .pthumb{width:44px;height:52px}
-.rfq .pinfo strong{font-size:15px}.rfq .pmeta{margin-top:2px}
-.rfq .qty{grid-template-columns:46px minmax(0,1fr) 46px;padding:4px}.rfq .qty .mid{min-width:0;gap:6px;white-space:nowrap}.rfq .qty input{width:46px;min-width:0}.rfq .qty button{height:38px}.rfq .qty input{font-size:20px}
-.rfq .presets{margin-top:6px}.rfq .presets button{min-height:34px}
-.rfq .tier{padding:6px 0 0;font-size:11.5px}
-.rfq .dbox{min-height:48px}.rfq .dinput{height:46px}
-.rfq .dpick{position:relative;gap:6px}
-.rfq .dlist{position:absolute;z-index:12;top:52px;inset-inline:0;max-height:230px;box-shadow:0 16px 40px #000c}
-.rfq .dq button{min-height:34px;padding:4px 12px}
-.rfq .err{margin-top:4px}
-.rfq details.opt{margin-top:0;position:relative}
-.rfq details.opt>summary{min-height:42px;padding:9px 12px}
-.rfq details.opt+details.opt{margin-top:8px}
-.rfq details.opt:not(.lv)>.pop{position:absolute;z-index:14;inset-inline:0;bottom:calc(100% + 6px);margin:0;padding:12px 14px;background:#0b2037;border:1px solid #5676a3;border-radius:12px;box-shadow:0 -14px 40px #000c}
-.rfq details.opt.lv{margin:0}
-.rfq details.opt.lv>.levels{position:absolute;z-index:14;inset-inline:0;top:100%;margin:0;padding:8px;background:#0b2037;border:1px solid #5676a3;border-radius:12px;box-shadow:0 14px 40px #000c}
-.rfq details.opt.lv>summary{min-height:28px;padding:2px}
-.rfq .tier{padding-bottom:0}.rfq .pop .helper{min-height:0}.rfq textarea.input{min-height:60px}
-@media(max-height:700px){.rfq .pmeta,.rfq .dq,.rfq .trust{display:none}}
-
-/* تبسيط: بلا إطارات سريعة وبلا فواصل */
-.rfq .presets,.rfq .dq{display:none}
-.rfq .trow{display:block}.rfq .trow .tier{text-align:start;padding:2px 2px 6px}
-.rfq .trow details.opt.lv{position:static}
-.rfq .trow details.opt.lv>summary{display:none}
-.rfq .trow details.opt.lv>.levels{position:static;margin:0;padding:0;background:none;border:0;box-shadow:none;gap:2px}
-.rfq .levels button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;min-height:42px}
-.rfq .levels button[aria-pressed=true]{background:none;border-bottom-color:var(--gold);color:#fff}
-.rfq details.opt:not(.lv){border:0;background:none}
-.rfq details.opt:not(.lv)>summary{padding:8px 2px;min-height:40px;border-top:0}
+.trow{display:flex;align-items:center;justify-content:space-between;gap:8px}.trow .tier{padding:0;text-align:start;font-size:11.5px}
 
 /* The home page is one screen with no scrolling. Every idea appears once: the headline, the ask box,
    browsing the products, how it works, our commitment, contact, and who we are. */
@@ -1054,6 +923,80 @@ a.btn{text-decoration:none}
 #home :focus-visible{outline:2px solid #EAD9A8;outline-offset:3px}
 @media(max-width:360px){#home.active{padding-inline:16px!important}#home .hx-ct b{font-size:18px}}
 @media(max-height:700px){#home .hx-title{margin-top:18px}#home .hx-box{height:128px}#home .hx-cin{height:126px}#home .hx-ct{align-items:flex-start;padding-top:26px}#home .hx-ar{width:38px;height:38px;bottom:12px}#home .hx-card{margin-top:18px}#home .hx-fab a{width:42px;height:42px}}
+
+/* ===== Quote sheet (founder, 29 Dec 2026): dark blue with a peaked top, panels with two cut lower corners,
+   heptagon marks, one white button. Steps 2 to 4 open after the destination. ===== */
+#rfq{--line:#4a639a;--thin:#2f4a83;--panel:#0d2859;--on:#1c4186;--soft:#c9d4ec;--hept:polygon(50% 0%,89% 19%,99% 61%,72% 95%,28% 95%,1% 61%,11% 19%);--low:polygon(0 0,100% 0,100% calc(100% - 9px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 9px));
+  max-height:calc(100dvh - 20px);overflow:hidden;border:0;border-radius:0;box-shadow:none;background:linear-gradient(180deg,#0b2250,#051945);clip-path:polygon(50% 0,100% 16px,100% 100%,0 100%,0 16px);color:#fff;font-family:Readex,var(--font)}
+#rfq button,#rfq input,#rfq textarea{font-family:inherit}
+#rfq .q-head::before{display:none}
+#rfq .q-head{flex:none;display:flex;justify-content:space-between;align-items:center;padding:22px 18px 6px}
+#rfq .q-head strong{font-size:20px;font-weight:600}
+#rfq .q-head .x{width:44px;height:44px;margin-inline-end:-8px;padding:0;border:0;background:none;color:var(--soft);font-size:24px}
+#rfq .rfq-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 18px 18px;scrollbar-width:thin}
+#rfq .q-box{position:relative;isolation:isolate;background:var(--line);clip-path:var(--low);border:0;border-radius:0;box-shadow:none}
+#rfq .q-box::before{content:"";position:absolute;inset:1px;z-index:-1;background:var(--panel);clip-path:inherit}
+#rfq .q-prod{display:flex;align-items:center;gap:12px;padding:9px 12px}
+#rfq .q-prod .pthumb{flex:none;width:74px;height:74px;border-radius:9px;overflow:hidden;background:#fff}
+#rfq .q-prod .pthumb img{width:100%;height:100%;object-fit:contain;display:block}
+#rfq .q-info{min-width:0}#rfq .q-info strong{display:block;font-size:18px;font-weight:600;line-height:1.5}
+#rfq .q-info small{display:block;font-size:13.5px;line-height:1.65;color:var(--soft)}#rfq .q-info small span{white-space:nowrap}
+#rfq .q-h{display:flex;align-items:center;gap:9px;margin:16px 0 8px;font-size:16px;font-weight:600;line-height:1.5;color:#fff}
+#rfq .q-h i{flex:none;display:grid;place-items:center;width:24px;height:24px;background:var(--soft);color:#0b1b3a;font-size:13px;font-weight:700;font-style:normal;clip-path:var(--hept)}
+#rfq .q-sub{margin:12px 0 7px;font-size:14px;color:var(--soft)}
+#rfq .q-note{margin:8px 0 0;font-size:13px;line-height:1.6;color:var(--soft)}#rfq .q-note:empty{display:none}
+#rfq .err{margin:0 0 8px;font-size:14px;color:#ffb4b4}#rfq .err:empty{display:none}
+#rfq .dpick{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+#rfq .dbox{display:flex;align-items:center;gap:8px;min-height:52px;padding:0 16px}
+#rfq .dbox:focus-within{background:#dce6fb}#rfq .dpick.bad .dbox{background:#ffb4b4}
+#rfq .dinput{flex:1;min-width:0;height:52px;padding:0;border:0;outline:0;background:none;color:#fff;font-size:16px;font-weight:400}
+#rfq .dinput::placeholder{color:#9db0d8;font-weight:400}
+#rfq .dclr{width:44px;height:44px;margin-inline-end:-14px;border-radius:0;background:none;color:var(--soft);font-size:20px}
+#rfq .dlist{position:static;max-height:min(46dvh,340px);padding:4px;border:1px solid var(--line);border-radius:0;background:var(--panel);box-shadow:none}
+#rfq .dlist .dh{font-size:13px;font-weight:600;color:var(--soft)}#rfq .dopt{min-height:46px;border-radius:0;font-size:15px;font-weight:400}#rfq .dopt small{font-size:13px;font-weight:400;color:#9db0d8}
+#rfq .dopt:hover,#rfq .dopt[aria-selected=true]{background:var(--on)}#rfq .dh .dtag{font-size:13px;font-weight:400;border:0;padding:0;color:#9db0d8}
+#rfq .dq{display:flex;gap:7px;overflow-x:auto}#rfq .dq:empty,#rfq .dlist:not([hidden])+.dq{display:none}
+#rfq .dq button{min-height:44px;padding:6px 13px;border:1px solid var(--line);border-radius:0;background:var(--panel);font-size:14px;font-weight:400;color:#fff}#rfq .dq button small{font-size:13px;font-weight:400;color:#9db0d8}
+#rfq .q-two{display:grid;grid-template-columns:1fr 1fr;gap:0;padding:1px}
+#rfq .q-two button{min-height:48px;padding:4px 6px;border:0;border-radius:0;background:none;box-shadow:none;color:#fff;font-size:15px;font-weight:400}
+#rfq .q-two button+button{border-inline-start:1px solid var(--thin)}#rfq .q-two button[aria-checked=true]{background:var(--on);font-weight:600}
+#rfq .q-qty{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;align-items:stretch;min-height:84px;padding:1px}
+#rfq .q-qty>button{border:0;border-radius:0;background:none;color:#fff;font-size:26px}
+#rfq .q-qty>button:first-child{border-inline-end:1px solid var(--thin)}#rfq .q-qty>button:last-child{border-inline-start:1px solid var(--thin)}
+#rfq .q-qty .mid{display:grid;align-content:center;justify-items:center;gap:1px;padding:6px 4px;text-align:center}
+#rfq .q-n{display:flex;align-items:center;justify-content:center;gap:6px;font-size:15px}
+#rfq .q-n input{width:5ch;height:32px;padding:0;border:0;border-bottom:1px solid var(--line);outline:0;background:none;color:#fff;text-align:center;font-size:22px;font-weight:700;-moz-appearance:textfield;appearance:textfield}
+#rfq .q-n input:focus{border-color:#fff}#rfq .q-n input::-webkit-inner-spin-button{appearance:none}
+#rfq .q-qty b{font-size:14px;font-weight:600;color:var(--soft)}#rfq .q-qty small{font-size:13px;color:#9db0d8}#rfq .q-qty b:empty,#rfq .q-qty small:empty{display:none}
+#rfq .q-lv{margin-top:8px;padding:10px 14px 9px}#rfq .q-lt{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--soft)}
+#rfq .q-lt b{font-size:16px;font-weight:600;color:#f3dfa6}
+#rfq .q-hx{display:flex;justify-content:space-between;margin-top:9px}#rfq .q-hx span{display:grid;justify-items:center;align-items:center;grid-template-rows:27px auto;gap:3px;width:34px}
+#rfq .q-hx i{width:22px;height:22px;background:#2b4579;clip-path:var(--hept)}#rfq .q-hx em{font-style:normal;font-size:13px;font-weight:500;direction:ltr;color:#9db0d8}
+#rfq .q-hx .past i{background:#b99a4e}#rfq .q-hx .cur i{width:27px;height:27px;background:#f3dfa6}#rfq .q-hx .cur em{color:#f3dfa6;font-weight:700}
+#rfq .q-lv p{margin:7px 0 0;text-align:center;font-size:13px;color:#9db0d8}
+#rfq .q-opts{display:block;padding:1px}
+#rfq .q-o{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:52px;padding:9px 16px;border:0;border-top:1px solid var(--thin);border-radius:0;background:none;box-shadow:none;color:#fff;text-align:start;font-weight:400}
+#rfq .q-o:first-child{border-top:0}
+#rfq .q-o span{position:relative;display:block;min-width:0;padding-inline-start:30px}#rfq .q-o b{display:block;font-size:15px;font-weight:400;line-height:1.5}#rfq .q-o small{display:block;margin-top:2px;font-size:13px;font-weight:400;line-height:1.55;color:#dce6fb;text-wrap:balance}
+#rfq .q-o span::before,#rfq .q-o span::after{content:"";position:absolute;clip-path:var(--hept)}
+#rfq .q-o span::before{inset-inline-start:0;top:3px;width:17px;height:17px;background:#6f8ac4}#rfq .q-o span::after{inset-inline-start:1.5px;top:4.5px;width:14px;height:14px;background:var(--panel)}
+#rfq .q-o em{flex:none;font-style:normal;font-size:13px;font-weight:600;letter-spacing:.5px;color:#b8c6e4}
+#rfq .q-o[aria-checked=true]{background:var(--on)}#rfq .q-o[aria-checked=true] b{font-weight:600}#rfq .q-o[aria-checked=true] em{color:#dce6fb}#rfq .q-o[aria-checked=true] span::before,#rfq .q-o[aria-checked=true] span::after{background:#fff}
+#rfq .q-place{padding:0 16px 13px;background:var(--on)}#rfq .q-place p{margin:0 0 7px;font-size:13.5px;color:#dce6fb}
+#rfq .q-place .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#rfq .q-place .seg.four{grid-template-columns:1fr 1fr}
+#rfq .q-place button{min-height:44px;padding:4px;border:1px solid var(--line);border-radius:0;background:var(--panel);box-shadow:none;color:#fff;font-size:14px;font-weight:400}
+#rfq .q-place button[aria-checked=true]{background:#dce6fb;border-color:#dce6fb;color:#0b1b3a;font-weight:600}
+#rfq .q-notes{margin:8px 0 0}#rfq .q-notes summary{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0 2px;font-size:15px;cursor:pointer;list-style:none}#rfq .q-notes summary::-webkit-details-marker{display:none}#rfq .q-notes summary span{font-size:13px;color:var(--soft)}
+#rfq .q-notes textarea{display:block;width:100%;padding:12px 14px;background:var(--panel);border:1px solid var(--line);clip-path:none;outline:0;color:#fff;font-size:16px;line-height:1.6;resize:vertical}#rfq .q-notes textarea:focus{border-color:#dce6fb}
+#rfq .rfq-foot{flex:none;padding:10px 18px calc(14px + var(--safe-b))}#rfq .rfq-foot[hidden]{display:none}
+#rfq .q-go{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;padding:8px 12px;border:0;border-radius:0;background:#f2f2f4;color:#0b1b3a;font-size:17px;font-weight:600;clip-path:var(--low)}
+/* The contact step that follows wears the same clothes. */
+#sbVerify{border:0;border-radius:0;box-shadow:none;background:linear-gradient(180deg,#0b2250,#051945);clip-path:polygon(50% 0,100% 16px,100% 100%,0 100%,0 16px);color:#fff;font-family:Readex,var(--font)}
+#sbVerify button,#sbVerify input,#sbVerify select{font-family:inherit}
+#sbVerify .sheet-head{padding:22px 18px 6px}#sbVerify .sheet-head::before{display:none}#sbVerify .sheet-head strong{font-size:20px;font-weight:600}#sbVerify .sheet-head .x{width:44px;height:44px;margin-inline-end:-8px;border:0;background:none;color:#c9d4ec;font-size:24px}
+#sbVerify .sheet-body{padding:4px 18px calc(14px + var(--safe-b))}#sbVerify .hint{font-size:13.5px;line-height:1.7;color:#c9d4ec}#sbVerify .field{margin-top:14px}#sbVerify .field>label,#sbVerify .field>.label{display:block;margin-bottom:7px;font-size:15px;font-weight:600;color:#fff}#sbVerify .field label small{font-size:13px;font-weight:400;color:#c9d4ec}
+#sbVerify .input,#sbVerify .sb-cc{min-height:52px;border:1px solid #4a639a;border-radius:0;background:#0d2859;color:#fff;font-size:16px}#sbVerify .input:focus,#sbVerify .sb-cc:focus-within{border-color:#dce6fb;outline:0;box-shadow:none}
+#rfq button:focus-visible{outline:2px solid #fff;outline-offset:-3px}#rfq .q-place button[aria-checked=true]:focus-visible,#rfq .q-go:focus-visible{outline-color:#0b1b3a}
 </style>
 </head>
 <body>
@@ -1186,44 +1129,44 @@ a.btn{text-decoration:none}
 
 <!-- صفحة طلب عرض السعر -->
 <div class="sheet rfq" id="rfq" role="dialog" aria-modal="true" aria-labelledby="rfqTitle" aria-hidden="true" inert>
-  <div class="sheet-head rfq-head"><div><span class="k">طلب عرض سعر</span><strong id="rfqTitle">اطلب عرض سعر لهذا الصنف</strong></div><button class="x" data-act="close-sheet" aria-label="إغلاق">×</button></div>
+  <div class="sheet-head q-head"><strong id="rfqTitle">اطلب عرض سعر</strong><button class="x" data-act="close-sheet" aria-label="إغلاق">×</button></div>
   <div class="rfq-body">
-    <div class="pbox" id="pbox"></div>
+    <div class="q-box q-prod" id="pbox"></div>
 
-    <div class="rlabel"><i>1</i>إلى أين؟</div>
+    <h3 class="q-h"><i>1</i>إلى أين؟</h3>
+    <p class="err" id="destErr" role="alert"></p>
     <div id="destPick" class="dpick">
-      <div class="dbox" id="dBox">
-        <span class="dpin" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/></svg></span>
+      <div class="q-box dbox" id="dBox">
         <input id="destQ" class="dinput" type="text" role="combobox" aria-expanded="false" aria-controls="destList" aria-autocomplete="list" aria-label="وجهة التسليم" placeholder="اكتب الدولة أو الميناء…" autocomplete="off" autocapitalize="off" enterkeyhint="done">
         <button type="button" class="dclr" id="destClr" aria-label="مسح الوجهة" hidden>×</button>
       </div>
       <div class="dlist" id="destList" role="listbox" aria-label="اقتراحات الوجهة" hidden></div>
       <div class="dq" id="destQuick" role="group" aria-label="وجهات سريعة"></div>
     </div>
-    <p class="err" id="destErr" role="alert"></p><div class="moderow" id="modeRow" hidden><span class="label" id="modeL">طريقة الشحن</span><div class="seg" role="radiogroup" aria-labelledby="modeL" data-key="mode"><button type="button" role="radio" aria-checked="true" data-v="sea">بحراً · حاويات</button><button type="button" role="radio" aria-checked="false" data-v="land">براً · شاحنات</button></div><p class="landnote" id="landNote" aria-live="polite"></p></div>
 
-    <div class="rlabel"><i>2</i>كم تحتاج؟</div>
-    <div class="qty"><button type="button" data-act="qty" data-d="-1" aria-label="تقليل عدد الحاويات">−</button><div class="mid"><input id="qty" type="number" inputmode="numeric" min="1" step="1" value="1" aria-label="عدد الحاويات"><span id="qtyU">حاوية</span><span class="qtons" id="qtyT" aria-live="polite"></span></div><button type="button" data-act="qty" data-d="1" aria-label="زيادة عدد الحاويات">+</button></div>
-    <p class="qhint" id="qtyHint" aria-live="polite"></p><div class="presets" id="presets" role="group" aria-label="كميات شائعة"></div>
+    <div id="rfqMore" hidden>
+      <div id="modeRow" hidden><p class="q-sub" id="modeL">طريقة الشحن</p>
+      <div class="q-box q-two seg" role="radiogroup" aria-labelledby="modeL" data-key="mode"><button type="button" role="radio" aria-checked="true" data-v="sea">بحراً بالحاويات</button><button type="button" role="radio" aria-checked="false" data-v="land">براً بالشاحنات</button></div></div>
+      <p class="q-note" id="landNote" aria-live="polite"></p>
 
-    <div class="rlabel"><i>3</i><span id="incoL">التسليم</span></div>
-    <div class="terms" id="termsD"><b id="termSum" hidden>CIF · LC</b>
-      <div class="tpanel"><div class="seg" role="radiogroup" aria-labelledby="incoL" data-key="incoterm"><button type="button" role="radio" aria-checked="true" data-v="CIF" class="seaopt">CIF</button><button type="button" role="radio" aria-checked="false" data-v="CFR" class="seaopt">CFR</button><button type="button" role="radio" aria-checked="false" data-v="FOB" class="seaopt">FOB</button><button type="button" role="radio" aria-checked="false" data-v="DAP" class="landopt" hidden>تسليم الحدود · DAP</button><button type="button" role="radio" aria-checked="false" data-v="FCA" class="landopt" hidden>تسليم المطحن · FCA</button></div>
-      <p class="helper" id="termHelp" aria-live="polite"></p></div>
+      <h3 class="q-h"><i>2</i>كم تحتاج؟</h3>
+      <div class="q-box q-qty"><button type="button" data-act="qty" data-d="-1" id="qtyLess" aria-label="تقليل عدد الحاويات">−</button><div class="mid"><span class="q-n"><input id="qty" type="number" inputmode="numeric" min="1" max="9999" step="1" value="1" aria-label="عدد الحاويات"><span id="qtyU">حاوية</span></span><b id="qtyT" aria-live="polite"></b><small id="qtyHint"></small></div><button type="button" data-act="qty" data-d="1" id="qtyMore" aria-label="زيادة عدد الحاويات">+</button></div>
+      <div class="q-box q-lv"><div class="q-lt"><span>مستوى الطلب</span><b id="lvName" aria-live="polite"></b></div><div class="q-hx" id="lvBar" aria-hidden="true"></div><p id="lvHint"></p></div>
+
+      <h3 class="q-h" id="incoL"><i>3</i>شروط التسليم</h3>
+      <p class="err" id="termErr" role="alert"></p>
+      <div class="q-box q-opts seg" id="termBox" role="radiogroup" aria-labelledby="incoL" data-key="term"></div>
+
+      <h3 class="q-h" id="payL"><i>4</i>الدفع</h3>
+      <p class="err" id="payErr" role="alert"></p>
+      <div class="q-box q-opts seg" id="payBox" role="radiogroup" aria-labelledby="payL" data-key="payment"></div>
+
+      <details class="q-notes" id="noteD"><summary>إضافة ملاحظات<span>اختياري</span></summary>
+        <label class="sr-only" for="rfqNote">ملاحظات</label><textarea class="q-box" id="rfqNote" rows="3" maxlength="1000" placeholder="موعد التسليم المطلوب، مواصفات إضافية…"></textarea>
+      </details>
     </div>
-
-    <div class="rlabel"><i>4</i><span id="payL">الدفع</span></div>
-    <div class="terms" id="payD">
-      <div class="tpanel"><div class="seg" role="radiogroup" aria-labelledby="payL" data-key="payment"><button type="button" role="radio" aria-checked="true" data-v="LC — اعتماد مستندي">اعتماد مستندي</button><button type="button" role="radio" aria-checked="false" data-v="TT — تحويل بنكي">تحويل بنكي</button></div>
-      <p class="helper" id="payHelp" aria-live="polite"></p></div>
-    </div>
-
-    <details class="opt" id="noteD"><summary>إضافة ملاحظات<span class="ed">اختياري</span></summary>
-      <div class="pop"><div class="fld-opt"><label class="label" for="rfqCo">اسم الشركة أو الاسم</label><input class="input" id="rfqCo" autocomplete="organization" placeholder="مثال: شركة النور للتجارة"></div>
-      <div class="fld-opt" style="margin-top:10px"><label class="label" for="rfqNote">ملاحظات</label><textarea class="input" id="rfqNote" rows="2" placeholder="موعد التسليم المطلوب، مواصفات إضافية…"></textarea></div></div>
-    </details>
   </div>
-  <div class="rfq-foot"><button class="btn btn-primary" data-act="submit-rfq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4 18-7z"/></svg>التالي: بيانات التواصل</button><div class="trust"><span>بدون التزام بالشراء</span><span>نردّ بعرض مناسب</span></div></div>
+  <div class="rfq-foot" id="rfqFoot" hidden><button class="q-go" data-act="submit-rfq">التالي: بيانات التواصل <span aria-hidden="true">←</span></button></div>
 </div>
 
 <div class="zoom" id="zoom" role="dialog" aria-modal="true" aria-label="معاينة الصورة" hidden><button class="x" data-act="close-zoom" aria-label="إغلاق المعاينة">×</button><div class="zoombox" id="zoomBox"></div><div class="zoomcap" id="zoomCap"></div></div>
@@ -1254,7 +1197,7 @@ const STATUS={
 const FLOW=[['تقديم الاحتياج','يصل الطلب مباشرة إلى SEPTLION بعد كتابة اسمك ورقم واتساب'],['تقييم إمكانية التلبية','التحقق من المواصفات والكمية والوجهة والموردين والشروط بواسطة فريق SEPTLION'],['عرض السعر','يُصدر فقط بعد التحقق من القدرة والشروط التجارية'],['التنفيذ والمتابعة','بعد قبول العرض واستكمال الاتفاق']];
 
 /* ============ حالة التطبيق ============ */
-const S={cat:'الكل',sub:'الكل',brand:'الكل',size:'الكل',prefill:'',sort:'rel',view:store.get('septlion.preview.view.v1','feed'),q:'',items:[],idx:0,selected:null,qty:1,incoterm:'CIF',payment:'LC — اعتماد مستندي',trackId:null,needText:''};
+const S={cat:'الكل',sub:'الكل',brand:'الكل',size:'الكل',prefill:'',sort:'rel',view:store.get('septlion.preview.view.v1','feed'),q:'',items:[],idx:0,selected:null,qty:1,mode:'sea',term:'',place:'',incoterm:'',payment:'',trackId:null,needText:''};
 const app=$('#app');
 const ROUTES=['home','discover','orders','tracking','notifications','need','needDetails','needDone'];
 const NAVMAP={home:'home',discover:'discover',orders:'orders',tracking:'orders'};
@@ -1487,14 +1430,27 @@ $$('.sheet').forEach(sh=>{let y0=0,t=false;
 
 /* ============ نافذة طلب عرض السعر ============ */
 const qty=$('#qty');
+// The seven order levels, by the number of containers or trucks each one starts from.
+const LV_NAMES=['الأساسي','المتقدم','الموسّع','التجاري','التوريد المكثف','التوريد المؤسسي','الاستراتيجي'];
+const LV_FROM={sea:[1,8,21,51,101,251,501],land:[1,5,13,31,61,151,301]};
+const qtyN=()=>Math.min(9999,Math.max(1,parseInt(qty.value,10)||1)),group=n=>String(+n.toFixed(1)).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+// 1 container, 2 to 10 containers, then the single form again in Arabic; other languages have one plural.
+const unitWord=(n,land)=>(n>1&&n<11)||(n>1&&document.documentElement.lang!=='ar')?(land?'شاحنات':'حاويات'):(land?'شاحنة':'حاوية');
 function tierUpdate(){
-  const n=Math.max(1,parseInt(qty.value,10)||1);
-  const tpc=S.mode==='land'?truckT(dest.value):Number(qty.dataset.tpc)||0;$('#qtyT').textContent=tpc?`${+(n*tpc).toFixed(1)} طن`:'';
-  rfqSum();
+  const n=qtyN(),land=S.mode==='land',p=S.selected,t=land?truckT(dest.value):Number(qty.dataset.tpc)||0;
+  // Packs come from the pack weight of the chosen product; goods without a weight show the count only.
+  const kg=Number((/([\d.]+)\s*(?:كجم|كغ|كيلو)/.exec(p&&p.size||'')||[])[1])||0,packs=t&&kg?Math.round(n*t*1000/kg):0;
+  $('#qtyU').textContent=unitWord(n,land);
+  $('#qtyT').textContent=t?[group(n*t)+' طن',packs?group(packs)+' '+(/^شوال/.test(p.pack)?'شوال':'عبوة'):''].filter(Boolean).join(' · '):'';
+  $('#qtyHint').textContent=t?(land?'الشاحنة نحو ':'الحاوية ')+group(t)+' طن':land?'حمولة الشاحنة نؤكدها في عرض السعر':'';
+  const from=LV_FROM[land?'land':'sea'],i=from.filter(x=>n>=x).length-1;
+  $('#lvName').textContent='S'+(i+1)+' · '+LV_NAMES[i];
+  $('#lvBar').innerHTML=from.map((x,k)=>`<span class="${k===i?'cur':k<i?'past':''}"><i></i><em>${x}${k===6?'+':''}</em></span>`).join('');
+  $('#lvHint').textContent=land?'عدد الشاحنات الذي يبدأ منه كل مستوى':'عدد الحاويات الذي يبدأ منه كل مستوى';
 }
 
 /* حقل الوجهة الذكي: اكتب أي دولة أو ميناء، أو اختر من الاقتراحات، وأي نص حر مقبول */
-const DEST=[['جدة الإسلامي','السعودية','جده jeddah ksa saudi'],['الملك عبدالعزيز — الدمام','السعودية','dammam دمام'],['بورتسودان','السودان','port sudan بور سودان'],['وجهة داخلية','السودان','الخرطوم khartoum'],['جبل علي','الإمارات','jebel ali dubai دبي uae'],['خليفة','الإمارات','khalifa abu dhabi أبوظبي'],['الإسكندرية','مصر','alexandria اسكندريه'],['دمياط','مصر','damietta'],['السخنة','مصر','sokhna'],['دار السلام','تنزانيا','dar es salaam tanzania'],['تانغا','تنزانيا','tanga'],['مومباسا','كينيا','mombasa kenya'],['عدن','اليمن','aden yemen'],['الحديدة','اليمن','hodeidah'],['تيما','غانا','tema ghana'],['لاغوس','نيجيريا','lagos nigeria'],['ميناء جيبوتي','جيبوتي','djibouti'],['نجامينا — عبر دوالا','تشاد','ndjamena chad'],['ميناء دوالا — عبر الكاميرون','تشاد','douala cameroon الكاميرون'],['الشويخ','الكويت','kuwait shuwaikh'],['حمد','قطر','qatar hamad doha الدوحة'],['خليفة بن سلمان','البحرين','bahrain khalifa bin salman'],['صحار','عُمان','oman sohar عمان'],['صلالة','عُمان','salalah'],['العقبة','الأردن','jordan aqaba عمان amman'],['أم قصر','العراق','iraq umm qasr البصرة basra'],['اللاذقية','سوريا','syria latakia'],['طرطوس','سوريا','tartus'],['بيروت','لبنان','lebanon beirut'],['رام الله — عبر العقبة','فلسطين','palestine ramallah aqaba'],['مرسين','تركيا','turkey mersin'],['إسطنبول','تركيا','istanbul ambarli'],['طرابلس','ليبيا','libya tripoli'],['بنغازي','ليبيا','benghazi'],['مصراتة','ليبيا','misrata'],['رادس','تونس','tunisia rades تونس'],['الجزائر العاصمة','الجزائر','algeria algiers'],['وهران','الجزائر','oran'],['الدار البيضاء','المغرب','morocco casablanca'],['طنجة المتوسط','المغرب','tanger med'],['نواكشوط','موريتانيا','mauritania nouakchott'],['مصوع','إريتريا','eritrea massawa'],['مقديشو','الصومال','somalia mogadishu'],['بربرة','الصومال','berbera'],['أديس أبابا — عبر جيبوتي','إثيوبيا','ethiopia addis ababa djibouti'],['جوبا — عبر مومباسا','جنوب السودان','south sudan juba mombasa'],['كمبالا — عبر مومباسا','أوغندا','uganda kampala mombasa'],['كيغالي — عبر دار السلام','رواندا','rwanda kigali'],['بوجومبورا — عبر دار السلام','بوروندي','burundi bujumbura'],['موروني','جزر القمر','comoros moroni'],['فيكتوريا','سيشل','seychelles victoria'],['تاماتاف','مدغشقر','madagascar toamasina tamatave'],['بورت لويس','موريشيوس','mauritius port louis'],['داكار','السنغال','senegal dakar'],['بانجول','غامبيا','gambia banjul'],['بيساو','غينيا بيساو','guinea bissau'],['كوناكري','غينيا','guinea conakry'],['فريتاون','سيراليون','sierra leone freetown'],['مونروفيا','ليبيريا','liberia monrovia'],['أبيدجان','ساحل العاج','ivory coast cote divoire abidjan كوت ديفوار'],['لومي','توغو','togo lome'],['كوتونو','بنين','benin cotonou'],['برايا','الرأس الأخضر','cape verde praia'],['باماكو — عبر داكار أو أبيدجان','مالي','mali bamako'],['واغادوغو — عبر أبيدجان أو لومي','بوركينا فاسو','burkina faso ouagadougou'],['نيامي — عبر كوتونو أو لومي','النيجر','niger niamey'],['دوالا','الكاميرون','cameroon douala'],['كريبي','الكاميرون','kribi'],['بانغي — عبر دوالا','أفريقيا الوسطى','central african republic bangui'],['ليبرفيل — أوويندو','الغابون','gabon libreville owendo'],['مالابو','غينيا الاستوائية','equatorial guinea malabo'],['بوانت نوار','الكونغو','congo brazzaville pointe noire'],['ماتادي','الكونغو الديمقراطية','dr congo drc kinshasa matadi'],['ساو تومي','ساو تومي وبرينسيب','sao tome'],['لواندا','أنغولا','angola luanda'],['ديربان','جنوب أفريقيا','south africa durban'],['كيب تاون','جنوب أفريقيا','cape town'],['والفيس باي','ناميبيا','namibia walvis bay'],['مابوتو','موزمبيق','mozambique maputo'],['بيرا','موزمبيق','beira'],['لوساكا — عبر دار السلام أو ديربان','زامبيا','zambia lusaka'],['هراري — عبر بيرا أو ديربان','زيمبابوي','zimbabwe harare'],['ليلونغوي — عبر ناكالا أو بيرا','ملاوي','malawi lilongwe'],['غابورون — عبر ديربان أو والفيس باي','بوتسوانا','botswana gaborone'],['ماسيرو — عبر ديربان','ليسوتو','lesotho maseru'],['مبابان — عبر مابوتو أو ديربان','إسواتيني','eswatini swaziland mbabane']];
+const DEST=[['جدة الإسلامي','السعودية','جده jeddah ksa saudi'],['الملك عبدالعزيز — الدمام','السعودية','dammam دمام'],['بورتسودان','السودان','port sudan بور سودان الخرطوم khartoum'],['جبل علي','الإمارات','jebel ali dubai دبي uae'],['خليفة','الإمارات','khalifa abu dhabi أبوظبي'],['الإسكندرية','مصر','alexandria اسكندريه'],['دمياط','مصر','damietta'],['السخنة','مصر','sokhna'],['دار السلام','تنزانيا','dar es salaam tanzania'],['تانغا','تنزانيا','tanga'],['مومباسا','كينيا','mombasa kenya'],['عدن','اليمن','aden yemen'],['الحديدة','اليمن','hodeidah'],['تيما','غانا','tema ghana'],['لاغوس','نيجيريا','lagos nigeria'],['ميناء جيبوتي','جيبوتي','djibouti'],['نجامينا — عبر دوالا','تشاد','ndjamena chad'],['ميناء دوالا — عبر الكاميرون','تشاد','douala cameroon الكاميرون'],['الشويخ','الكويت','kuwait shuwaikh'],['حمد','قطر','qatar hamad doha الدوحة'],['خليفة بن سلمان','البحرين','bahrain khalifa bin salman'],['صحار','عُمان','oman sohar عمان'],['صلالة','عُمان','salalah'],['العقبة','الأردن','jordan aqaba عمان amman'],['أم قصر','العراق','iraq umm qasr البصرة basra'],['اللاذقية','سوريا','syria latakia'],['طرطوس','سوريا','tartus'],['بيروت','لبنان','lebanon beirut'],['رام الله — عبر العقبة','فلسطين','palestine ramallah aqaba'],['مرسين','تركيا','turkey mersin'],['إسطنبول','تركيا','istanbul ambarli'],['طرابلس','ليبيا','libya tripoli'],['بنغازي','ليبيا','benghazi'],['مصراتة','ليبيا','misrata'],['رادس','تونس','tunisia rades تونس'],['الجزائر العاصمة','الجزائر','algeria algiers'],['وهران','الجزائر','oran'],['الدار البيضاء','المغرب','morocco casablanca'],['طنجة المتوسط','المغرب','tanger med'],['نواكشوط','موريتانيا','mauritania nouakchott'],['مصوع','إريتريا','eritrea massawa'],['مقديشو','الصومال','somalia mogadishu'],['بربرة','الصومال','berbera'],['أديس أبابا — عبر جيبوتي','إثيوبيا','ethiopia addis ababa djibouti'],['جوبا — عبر مومباسا','جنوب السودان','south sudan juba mombasa'],['كمبالا — عبر مومباسا','أوغندا','uganda kampala mombasa'],['كيغالي — عبر دار السلام','رواندا','rwanda kigali'],['بوجومبورا — عبر دار السلام','بوروندي','burundi bujumbura'],['موروني','جزر القمر','comoros moroni'],['فيكتوريا','سيشل','seychelles victoria'],['تاماتاف','مدغشقر','madagascar toamasina tamatave'],['بورت لويس','موريشيوس','mauritius port louis'],['داكار','السنغال','senegal dakar'],['بانجول','غامبيا','gambia banjul'],['بيساو','غينيا بيساو','guinea bissau'],['كوناكري','غينيا','guinea conakry'],['فريتاون','سيراليون','sierra leone freetown'],['مونروفيا','ليبيريا','liberia monrovia'],['أبيدجان','ساحل العاج','ivory coast cote divoire abidjan كوت ديفوار'],['لومي','توغو','togo lome'],['كوتونو','بنين','benin cotonou'],['برايا','الرأس الأخضر','cape verde praia'],['باماكو — عبر داكار أو أبيدجان','مالي','mali bamako'],['واغادوغو — عبر أبيدجان أو لومي','بوركينا فاسو','burkina faso ouagadougou'],['نيامي — عبر كوتونو أو لومي','النيجر','niger niamey'],['دوالا','الكاميرون','cameroon douala'],['كريبي','الكاميرون','kribi'],['بانغي — عبر دوالا','أفريقيا الوسطى','central african republic bangui'],['ليبرفيل — أوويندو','الغابون','gabon libreville owendo'],['مالابو','غينيا الاستوائية','equatorial guinea malabo'],['بوانت نوار','الكونغو','congo brazzaville pointe noire'],['ماتادي','الكونغو الديمقراطية','dr congo drc kinshasa matadi'],['ساو تومي','ساو تومي وبرينسيب','sao tome'],['لواندا','أنغولا','angola luanda'],['ديربان','جنوب أفريقيا','south africa durban'],['كيب تاون','جنوب أفريقيا','cape town'],['والفيس باي','ناميبيا','namibia walvis bay'],['مابوتو','موزمبيق','mozambique maputo'],['بيرا','موزمبيق','beira'],['لوساكا — عبر دار السلام أو ديربان','زامبيا','zambia lusaka'],['هراري — عبر بيرا أو ديربان','زيمبابوي','zimbabwe harare'],['ليلونغوي — عبر ناكالا أو بيرا','ملاوي','malawi lilongwe'],['غابورون — عبر ديربان أو والفيس باي','بوتسوانا','botswana gaborone'],['ماسيرو — عبر ديربان','ليسوتو','lesotho maseru'],['مبابان — عبر مابوتو أو ديربان','إسواتيني','eswatini swaziland mbabane']];
 const DEST_POP=['جدة الإسلامي','بورتسودان','جبل علي','دار السلام','مومباسا','عدن','نجامينا — عبر دوالا'];
 const dest={value:''},port={value:''};   // الحالة: الدولة/الميناء (أو نص حر في dest)
 const LAST_KEY='septlion.lastDest';
@@ -1542,7 +1498,7 @@ function dRender(){
     if(o.h){h+=`<div class="dh" role="presentation">${o.h}</div>`;return}
     const id='dopt'+idx,sel=idx===dAct;
     h+=o.free?`<button type="button" data-track="destination-free" class="dopt free" id="${id}" role="option" aria-selected="${sel}" data-i="${idx}">استخدام «${esc(o.c)}» كوجهة</button>`
-      :`<button type="button" class="dopt" id="${id}" role="option" aria-selected="${sel}" data-i="${idx}">${o.p?`<span>${dHl(o.p,q)}</span>${o.g?'':`<small>${flagC(o.c)} ${dHl(o.c,q)}</small>`}`:o.b?`<span>${flagC(o.c)} ${esc(o.c)}</span>${dTag(o.c)?`<small>${dTag(o.c)}</small>`:''}`:o.g?'<span>أي ميناء — نقترح لك الأنسب</span>':`<span>${dHl(o.c,q)}</span><small>كل الموانئ</small>`}</button>`;
+      :`<button type="button" class="dopt" id="${id}" role="option" aria-selected="${sel}" data-i="${idx}">${o.p?`<span>${dHl(o.p,q)}</span>${o.g?'':`<small>${flagC(o.c)} ${dHl(o.c,q)}</small>`}`:o.b?`<span>${flagC(o.c)} ${esc(o.c)}</span>${dTag(o.c)?`<small>${dTag(o.c)}</small>`:''}`:o.g?`<span>${landFrom(o.c)?'كل البلد، بحراً أو براً':'أي ميناء — نقترح لك الأنسب'}</span>`:`<span>${dHl(o.c,q)}</span><small>كل الموانئ</small>`}</button>`;
     o.idx=idx;idx++;
   });
   dL.innerHTML=h||'<div class="dh">اكتب اسم الدولة أو الميناء</div>';
@@ -1559,11 +1515,12 @@ function dQuick(){
   $('#destQuick').innerHTML=dest.value?'':L.slice(0,6).map((o,i)=>`<button type="button" class="${o.last?'last':''}" data-i="${i}" data-c="${esc(o.c)}" data-p="${esc(o.p)}">${o.mine?flagC(o.c)+' ':''}${esc(o.p||o.c)} <small>${o.last?'آخر وجهة':o.mine?'':flagC(o.c)+' '+esc(o.c)}</small></button>`).join('');
 }
 $('#destQuick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)dPick({c:b.dataset.c,p:b.dataset.p})});
-function dSync(){dBox.classList.toggle('ok',!!dest.value);dClr.hidden=!dest.value&&!dQ.value;dQuick();rfqSum()}
+function dSync(){dBox.classList.toggle('ok',!!dest.value);dClr.hidden=!dest.value&&!dQ.value;dQuick()}
 Object.assign(FLAG_ISO,{'الكويت':'KW','قطر':'QA','البحرين':'BH','عُمان':'OM','الأردن':'JO','العراق':'IQ','سوريا':'SY','لبنان':'LB','فلسطين':'PS','تركيا':'TR','ليبيا':'LY','تونس':'TN','الجزائر':'DZ','المغرب':'MA','موريتانيا':'MR','إريتريا':'ER','الصومال':'SO','إثيوبيا':'ET','جنوب السودان':'SS','أوغندا':'UG','رواندا':'RW','بوروندي':'BI','جزر القمر':'KM','سيشل':'SC','مدغشقر':'MG','موريشيوس':'MU','السنغال':'SN','غامبيا':'GM','غينيا بيساو':'GW','غينيا':'GN','سيراليون':'SL','ليبيريا':'LR','ساحل العاج':'CI','توغو':'TG','بنين':'BJ','الرأس الأخضر':'CV','مالي':'ML','بوركينا فاسو':'BF','النيجر':'NE','الكاميرون':'CM','أفريقيا الوسطى':'CF','الغابون':'GA','غينيا الاستوائية':'GQ','الكونغو':'CG','الكونغو الديمقراطية':'CD','ساو تومي وبرينسيب':'ST','أنغولا':'AO','جنوب أفريقيا':'ZA','ناميبيا':'NA','موزمبيق':'MZ','زامبيا':'ZM','زيمبابوي':'ZW','ملاوي':'MW','بوتسوانا':'BW','ليسوتو':'LS','إسواتيني':'SZ'});
 // Countries a mill in Egypt reaches by truck, with the route used (same routes as the market pages).
-const LAND={'السودان':'أرقين أو أشكيت أو أوسيف','ليبيا':'منفذ السلوم','تونس':'ليبيا ومعبر رأس جدير','الأردن':'عبّارة الشاحنات نويبع–العقبة','السعودية':'عبّارة الشاحنات سفاجا–ضبا','الكويت':'السعودية ومنفذ النويصيب','قطر':'السعودية ومنفذ سلوى–أبو سمرة','البحرين':'السعودية وجسر الملك فهد','الإمارات':'السعودية ومنفذ البطحاء–الغويفات','عُمان':'السعودية أو الإمارات','العراق':'الأردن ومنفذ الكرامة–طريبيل','سوريا':'الأردن ومنفذ جابر–نصيب','لبنان':'الأردن وسوريا','اليمن':'السعودية ومنفذ الوديعة'},TRUCK_T=62.5;
-// The truck load is known for Sudan and Libya (founder); elsewhere the road limit differs, so no tonnage is shown.
+const LAND={'السودان':'أرقين أو أشكيت أو أوسيف','ليبيا':'منفذ السلوم','تونس':'ليبيا ومعبر رأس جدير','الأردن':'عبّارة الشاحنات نويبع–العقبة','السعودية':'عبّارة الشاحنات سفاجا–ضبا','الكويت':'السعودية ومنفذ النويصيب','قطر':'السعودية ومنفذ سلوى–أبو سمرة','البحرين':'السعودية وجسر الملك فهد','الإمارات':'السعودية ومنفذ البطحاء–الغويفات','عُمان':'السعودية أو الإمارات','العراق':'الأردن ومنفذ الكرامة–طريبيل','سوريا':'الأردن ومنفذ جابر–نصيب','لبنان':'الأردن وسوريا','اليمن':'السعودية ومنفذ الوديعة'},TRUCK_T=40;
+// About 40 t a truck to Sudan and Libya (founder, Dec 2026, after Egypt's axle-load decree 907/2026);
+// elsewhere the road limit differs, so no tonnage is shown.
 const truckT=c=>['السودان','ليبيا'].includes((c||'').trim())?TRUCK_T:0;
 // Suggest the buyer's own country, guessed on the phone with no outside service: first from the
 // phone's time zone (set by the network, so it follows where the phone is), then from the region
@@ -1596,26 +1553,64 @@ dPick=function(o){
     return dPick0({c:o.c,p:ports.length===1?ports[0][0]:''})}
   return dPick0(o);
 };
+// The truck routes above leave from Egypt, so goods loaded in another country go by sea only.
+const landFrom=c=>Object.prototype.hasOwnProperty.call(LAND,c)&&(!S.selected||S.selected.from==='مصر')?LAND[c]:'';
+// Where a buyer can choose the crossing or the city (founder, 29 Dec 2026). Other countries have one route.
+const CROSS={'السودان':['أرقين','قسطل - أشكيت','أوسيف','الأنسب لي'],'ليبيا':['منفذ السلوم']};
+const CITY={'السودان':['الخرطوم','أم درمان','مدني','عطبرة','دنقلا'],'ليبيا':['طبرق','بنغازي','مصراتة','طرابلس'],'السعودية':['تبوك','المدينة المنورة','جدة','الرياض'],'الأردن':['العقبة','عمّان','الزرقاء','إربد']};
+const placesOf=(o,c)=>(o.at==='border'?CROSS:o.at==='city'?CITY:{})[c]||[];
+// Delivery terms: what each one means under Incoterms 2020. Under CIF and CFR the risk passes at loading,
+// so they are worded as paid shipping, never as delivery at the arrival port.
+function termList(){
+  const p=S.selected||{},c=dest.value.trim(),from=p.from||'مصر';
+  return S.mode==='land'?[
+    {k:'FCA',at:'',code:'FCA',t:'التسليم في '+(p.loadAt||'المصنع')+'، على شاحنتك',d:'نحمّل على شاحنتك في '+from+' وننهي تخليص التصدير، والنقل وتخليص الاستيراد عليك'},
+    {k:'border',at:'border',code:'DAP',t:'التسليم عند المعبر',d:(CROSS[c]||[]).length===1?'النقل علينا حتى '+CROSS[c][0]+'، وتخليص الاستيراد عليك':'النقل علينا حتى المعبر، وتخليص الاستيراد عليك',q:'أي معبر؟'},
+    ...(CITY[c]?[{k:'city',at:'city',code:'DAP',t:'التسليم في مدينتك',d:'النقل علينا حتى مدينتك، وتخليص الاستيراد عليك',q:'أي مدينة؟'}]:[]),
+  ]:[
+    {k:'CIF',code:'CIF',t:'الشحن حتى ميناء الوصول، مع التأمين',d:'ندفع الشحن والتأمين، وتنتقل المخاطر إليك عند التحميل على السفينة'},
+    {k:'CFR',code:'CFR',t:'الشحن حتى ميناء الوصول، دون تأمين',d:'ندفع الشحن والتأمين عليك، وتنتقل المخاطر إليك عند التحميل على السفينة'},
+    {k:'FOB',code:'FOB',t:'التسليم على السفينة في ميناء الشحن',d:'نسلّم على السفينة في '+from+'، والشحن البحري والتأمين عليك'},
+  ];
+}
+const termOf=k=>termList().find(o=>o.k===k)||{};
+const PAY_LIST=[{k:'LC — اعتماد مستندي',code:'LC',t:'اعتماد مستندي',d:'بكامل القيمة'},{k:'TT — تحويل بنكي',code:'TT',t:'تحويل بنكي',d:'مقدّم عند التعاقد والباقي قبل الشحن، حسب العقد'}];
+function optsHTML(list,cur){
+  return list.map(o=>{const on=o.k===cur,ps=on&&o.at?placesOf(o,dest.value.trim()):[];
+    return `<button type="button" class="q-o" role="radio" aria-checked="${on}" data-v="${esc(o.k)}"><span><b>${esc(o.t)}</b>${on?`<small>${esc(o.d)}</small>`:''}</span><em dir="ltr">${o.code}</em></button>`+
+      (ps.length>1?`<div class="q-place"><p id="placeL">${o.q}</p><div class="seg${ps.length===4?' four':''}" role="radiogroup" aria-labelledby="placeL" data-key="place">${ps.map(v=>`<button type="button" role="radio" aria-checked="${v===S.place}" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div></div>`:'')}).join('');
+}
+function optsRender(){
+  // Redrawn on every choice: the focus goes back to the button that was pressed.
+  const a=document.activeElement,box=a&&a.closest&&a.closest('#termBox .seg,#termBox,#payBox'),v=box&&a.dataset.v,key=box&&box.dataset.key;
+  $('#termBox').innerHTML=optsHTML(termList(),S.term);$('#payBox').innerHTML=optsHTML(PAY_LIST,S.payment);
+  if(v){const b=$$(`#rfq .seg[data-key="${key}"] button`).find(x=>x.dataset.v===v);if(b)b.focus({preventScroll:true})}
+}
 function landUpdate(){
-  const c=(dest.value||'').trim(),via=Object.prototype.hasOwnProperty.call(LAND,c)?LAND[c]:'';
-  const tr=!via&&Object.prototype.hasOwnProperty.call(TRANSIT,c);
-  $('#modeRow').hidden=!via&&!tr;$('#modeL').hidden=$('#modeRow .seg').hidden=!via;
-  if(!via&&S.mode!=='sea')setSeg('mode','sea');
-  $('#landNote').textContent=via?'براً عبر '+via+(truckT(c)?' · الشاحنة ≈ '+TRUCK_T+' طن':''):Object.prototype.hasOwnProperty.call(TRANSIT,c)?'الشحن '+TRANSIT[c]+'.':'';
+  const c=(dest.value||'').trim(),via=landFrom(c),on=!!c;
+  $('#rfqMore').hidden=$('#rfqFoot').hidden=!on;
+  $('#modeRow').hidden=!via;
+  setSeg('mode',via?S.mode:'sea');
 }
 function modeApply(){
-  const land=S.mode==='land';
-  $$('#rfq .seaopt').forEach(b=>b.hidden=land);$$('#rfq .landopt').forEach(b=>b.hidden=!land);
-  if(land&&!['DAP','FCA'].includes(S.incoterm))setSeg('incoterm','DAP');
-  if(!land&&['DAP','FCA'].includes(S.incoterm))setSeg('incoterm','CIF');
-  $('#qtyU').textContent=land?'شاحنة':'حاوية';qty.setAttribute('aria-label',land?'عدد الشاحنات':'عدد الحاويات');
-  $('#qtyHint').textContent=land&&truckT(dest.value)?'الشاحنة ≈ '+TRUCK_T+' طن':'';
-  tierUpdate();
+  const land=S.mode==='land',c=(dest.value||'').trim(),via=landFrom(c);
+  if(S.term&&!termOf(S.term).k)S.term='';
+  const o=termOf(S.term),ps=o.k?placesOf(o,c):[];
+  S.place=ps.length===1?ps[0]:ps.includes(S.place)?S.place:'';
+  S.incoterm=o.code||'';
+  // The route is written only where there is no crossing to choose, and only for the way chosen.
+  $('#landNote').textContent=land?(CROSS[c]?'':'براً عبر '+via):Object.prototype.hasOwnProperty.call(TRANSIT,c)?'الشحن '+TRANSIT[c]+'.':'';
+  // The port belongs to the sea: by truck the destination is the country and the place chosen below.
+  if(land&&port.value){S.seaPort=port.value;port.value=''}else if(!land&&S.seaPort){port.value=S.seaPort;S.seaPort=''}
+  if(dest.value&&document.activeElement!==dQ)dQ.value=destLabel();
+  qty.setAttribute('aria-label',land?'عدد الشاحنات':'عدد الحاويات');
+  $('#qtyLess').setAttribute('aria-label',land?'تقليل عدد الشاحنات':'تقليل عدد الحاويات');$('#qtyMore').setAttribute('aria-label',land?'زيادة عدد الشاحنات':'زيادة عدد الحاويات');
+  optsRender();tierUpdate();
 }
 function setDest(c,p,keepText){
   dest.value=c||'';port.value=p||'';
   if(!keepText)dQ.value=destLabel();
-  dSync();landUpdate();
+  S.place=S.seaPort='';dSync();landUpdate();
 }
 function dPick(o){
   setDest(o.c,o.p);dClose();$('#destPick').classList.remove('bad');$('#destErr').textContent='';
@@ -1623,7 +1618,7 @@ function dPick(o){
   dQ.blur();
 }
 dQ.addEventListener('focus',()=>{if(dest.value)dQ.select();dOpen()});
-dQ.addEventListener('input',()=>{dest.value='';port.value='';dAct=-1;dOpen();dSync()});
+dQ.addEventListener('input',()=>{dest.value='';port.value='';dAct=-1;dOpen();dSync();landUpdate()});
 dQ.addEventListener('keydown',e=>{
   const ch=dChoices();
   if(e.key==='ArrowDown'){e.preventDefault();if(dL.hidden)dOpen();dAct=Math.min(ch.length-1,dAct+1);dRender();$('#dopt'+dAct)?.scrollIntoView({block:'nearest'})}
@@ -1636,30 +1631,28 @@ dL.addEventListener('click',e=>{const b=e.target.closest('.dopt');if(b)dPick(dCh
 dClr.addEventListener('click',()=>{setDest('','');dQ.value='';dQ.focus()});
 dQ.addEventListener('blur',()=>{setTimeout(()=>{if(document.activeElement!==dQ){dClose();if(!dest.value&&dQ.value.trim().length>=2){setDest(dQ.value.trim(),'',true)}dQ.value=destLabel()||dQ.value;dSync()}},120)});
 qty.addEventListener('input',tierUpdate);
-$('#presets').innerHTML=[1,5,10,20,50].map(n=>`<button type="button" data-act="qtyset" data-v="${n}" aria-pressed="false">${n}</button>`).join('');
 
 function openRfq(id,trigger){
   S.selected=PRODUCTS.find(p=>p.id===id)||null; if(!S.selected) return;
-  const p=S.selected;
-  $('#pbox').innerHTML=`<div class="pthumb${p.imgs&&p.imgs.length?' photo':''}" aria-hidden="true">${p.imgs&&p.imgs.length?`<img src="${esc(p.imgs[0])}" alt="" loading="lazy" decoding="async">`:art(p)}</div><div class="pinfo">${p.brand!==NO_BRAND?`<span class="brand-t">${esc(p.brand)}</span>`:''}<strong>${esc(p.name)} · ${esc(p.size||'')}</strong><div class="pmeta">${fieldsOf(p).filter(f=>f.card!==false&&!f.wide).slice(0,3).map(f=>`<span>${esc(f.v)}</span>`).join('')}</div>${(fieldsOf(p).find(f=>f.wide)||{}).v?`<small class="pmoq">${esc(fieldsOf(p).find(f=>f.wide).v)}</small>`:''}</div>`;qty.dataset.tpc=p.tpc||'';
-  try{$('#rfqCo').value=localStorage.getItem('septlion.company')||''}catch{$('#rfqCo').value=''}$('#rfqNote').value='';
-  qty.value=1; $$('#rfq details.opt:not(.lv)').forEach(d=>d.open=false);if($('#rfqCo').value)$('#noteD').open=true;dClose();$('#destPick').classList.remove('bad');$('#destErr').textContent='';setDest('','');
-  setSeg('incoterm','CIF'); setSeg('payment','LC — اعتماد مستندي'); tierUpdate();
+  const p=S.selected,fact=k=>(fieldsOf(p).find(f=>f.zl===k)||{}).v||'',origin=fact('المنشأ');
+  // Name, what it is and its pack, then the two facts that tell it apart. All from the product's own data.
+  $('#pbox').innerHTML=`<div class="pthumb${p.imgs&&p.imgs.length?' photo':''}" aria-hidden="true">${p.imgs&&p.imgs.length?`<img src="${esc(p.imgs[0])}" alt="" decoding="async">`:art(p)}</div><div class="q-info"><strong>${esc(p.name)}</strong>${[[p.type||(/دقيق (?:ال)?قمح/.test(p.kw)?'دقيق قمح':''),[String(p.pack||'').split(' ')[0],p.size].filter(Boolean).join(' ')],[fact('الدرجة')||fact('البروتين'),origin]].map(r=>r.filter(Boolean)).filter(r=>r.length).map(r=>`<small>${r.map(v=>`<span>${esc(v)}</span>`).join(' · ')}</small>`).join('')}</div>`;qty.dataset.tpc=p.tpc||'';
+  $('#rfqNote').value='';$('#noteD').open=false;['destErr','termErr','payErr'].forEach(id=>$('#'+id).textContent='');
+  qty.value=1;S.mode='sea';S.term=S.place=S.incoterm=S.payment='';dClose();$('#destPick').classList.remove('bad');setDest('','');$('#rfq .rfq-body').scrollTop=0;
   open($('#rfq'),trigger);
 }
-const TERMS={DAP:'<b>DAP</b> — نسلّم بالشاحنات عند المنفذ الحدودي، والتخليص على المشتري.',FCA:'<b>FCA</b> — تستلم البضاعة محمّلة على شاحنتك من المطحن في مصر.',CIF:'<b>CIF</b> — السعر يشمل الشحن والتأمين حتى ميناء الوصول.',CFR:'<b>CFR</b> — السعر يشمل الشحن حتى ميناء الوصول، والتأمين على المشتري.',FOB:'<b>FOB</b> — التسليم على ظهر السفينة في ميناء الشحن، والشحن على المشتري.'};
-const PAYS={LC:'<b>LC</b> — اعتماد مستندي بكامل القيمة.',TT:'<b>TT</b> — تحويل بنكي: مقدّم عند التعاقد والباقي قبل الشحن، حسب العقد.'};
-function rfqSum(){
-  const n=Math.max(1,parseInt(qty.value,10)||1);
-  $('#termSum').textContent=`${S.incoterm||''} · ${(S.payment||'').split(' ')[0]}`;
-  $('#termHelp').innerHTML=TERMS[S.incoterm]||'';$('#payHelp').innerHTML=PAYS[(S.payment||'').split(' ')[0]]||'';
-  $$('#presets button').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.v)===n)));
+function setSeg(key,v){
+  S[key]=v;
+  if(key==='mode'){$$('#rfq .seg[data-key="mode"] button').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.v===v)));return modeApply()}
+  if(key==='term'){S.place='';$('#termErr').textContent='';return modeApply()}
+  if(key==='place')$('#termErr').textContent='';
+  if(key==='payment')$('#payErr').textContent='';
+  optsRender();
 }
-function setSeg(key,v){S[key]=v;$$(`.seg[data-key="${key}"] button`).forEach(b=>b.setAttribute('aria-checked',String(b.dataset.v===v)));rfqSum();if(key==='mode')modeApply();else if(key==='incoterm')tierUpdate()}
 const CONTACT={wa:'249123667159',mail:'info@septlion.com',tel:'+249 12 366 7159'};
 function reqText(x){
   const L=['طلب عرض سعر — سبتليون',`رقم الطلب: ${x.id}`];
-  if(x.kind==='sku'){L.push(`الصنف: ${x.title}`);if(x.description)L.push(`الوصف: ${x.description}`);L.push(`الكمية: ${x.qty} ${x.mode==='land'?'شاحنة'+(truckT(x.dest)?' (≈ '+TRUCK_T+' طن للشاحنة)':''):'حاوية'}`,`الشحن: ${x.mode==='land'?'بري':'بحري'}`,`الوجهة: ${x.dest}${x.port?' — '+x.port:''}`,`التسليم: ${x.incoterm}`,`الدفع: ${x.payment}`);if(x.company)L.push(`الشركة: ${x.company}`);if(x.note)L.push(`ملاحظات: ${x.note}`)}
+  if(x.kind==='sku'){L.push(`الصنف: ${x.title}`);if(x.description)L.push(`الوصف: ${x.description}`);L.push(`الكمية: ${x.qty} ${x.mode==='land'?'شاحنة'+(truckT(x.dest)?' (نحو '+TRUCK_T+' طن للشاحنة)':''):'حاوية'}`,`الشحن: ${x.mode==='land'?'بري':'بحري'}`,`الوجهة: ${x.dest}${x.port?' — '+x.port:''}`,`التسليم: ${x.incoterm}`);if(x.place)L.push(`${x.delivery==='city'?'المدينة':'المعبر'}: ${x.place}`);L.push(`الدفع: ${x.payment}`);if(x.company)L.push(`الشركة: ${x.company}`);if(x.note)L.push(`ملاحظات: ${x.note}`)}
   else{L.push(`الاحتياج: ${x.description}`);if(x.quantity)L.push(`الكمية: ${x.quantity}`);if(x.destination)L.push(`الوجهة: ${x.destination}`);if(x.terms)L.push(`شروط أخرى: ${x.terms}`);if(x.phone)L.push(`واتساب العميل: ${x.phone}`)}
   return L.join('\n');
 }
@@ -1672,11 +1665,15 @@ const ICO_SEND='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10 14
 const reqBtns=x=>`<div class="sendbox">${cbtn('pri ml',ICO_SEND,'يصل مباشرة إلى فريق سبتليون','إرسال الطلب',`type="button" data-act="send-platform" data-id="${esc(x.id)}"`)}<button class="btn-link" style="justify-self:center;color:var(--sky,#9db3d6);font-weight:500" data-act="send-wa" data-id="${esc(x.id)}">أو أرسله عبر واتساب</button></div>`;
 function submitRfq(){
   const n=Number(qty.value),p=S.selected;
-  if(!dest.value){$('#destPick').classList.add('bad');$('#destErr').textContent='اكتب وجهة التسليم أو اخترها من الاقتراحات.';dQ.focus();return}
-  if(!Number.isSafeInteger(n)||n<1){qty.focus();toast('يرجى تحديد عدد صحيح من الحاويات.');return}
+  const bad=(id,msg,el)=>{$('#'+id).textContent=msg;$('#'+id).scrollIntoView({block:'center'});if(el)el.focus({preventScroll:true})};
+  if(!dest.value){$('#destPick').classList.add('bad');bad('destErr','اكتب وجهة التسليم أو اخترها من الاقتراحات.',dQ);return}
+  if(!Number.isSafeInteger(n)||n<1||n>9999){qty.focus();toast(S.mode==='land'?'يرجى تحديد عدد صحيح من الشاحنات.':'يرجى تحديد عدد صحيح من الحاويات.');return}
+  const o=termOf(S.term);
+  if(!o.k)return bad('termErr','اختر شرط التسليم.',$('#termBox button'));
+  if(placesOf(o,dest.value.trim()).length>1&&!S.place)return bad('termErr',o.at==='city'?'اختر المدينة.':'اختر المعبر.',$('#termBox .q-place button'));
+  if(!S.payment)return bad('payErr','اختر طريقة الدفع.',$('#payBox button'));
   const list=store.get(REQ_KEY,[]);
-  const x={id:'RFQ-'+Date.now().toString().slice(-7),kind:'sku',productId:p?p.id:'',title:p?`${p.name} — ${p.size}`:'احتياج جديد',description:p?p.desc:'',dest:dest.value,port:port.value,qty:n,mode:S.mode==='land'?'land':'sea',incoterm:S.incoterm,payment:S.payment,company:$('#rfqCo').value.trim(),note:$('#rfqNote').value.trim(),evaluation:'pending',sent:false,createdAt:new Date().toISOString()};
-  try{x.company?localStorage.setItem('septlion.company',x.company):localStorage.removeItem('septlion.company')}catch{}
+  const x={id:'RFQ-'+Date.now().toString().slice(-7),kind:'sku',productId:p?p.id:'',title:p?`${p.name} — ${p.size}`:'احتياج جديد',description:p?p.desc:'',dest:dest.value,port:port.value,qty:n,mode:S.mode==='land'?'land':'sea',incoterm:S.incoterm,delivery:S.mode==='land'?termOf(S.term).at:'',place:S.place,payment:S.payment,note:$('#rfqNote').value.trim(),evaluation:'pending',sent:false,createdAt:new Date().toISOString()};
   list.unshift(x);
   store.set(REQ_KEY,list); closeSheets(true);
   SeptlionBridge.submit(x);
@@ -1691,7 +1688,7 @@ function renderOrders(){
   $('#ordersEmpty').hidden=account||list.length>0;
   $('#orderList').innerHTML=(account?`<article class="card"><div class="card-head"><strong>طلبات حسابك</strong></div><p>طلباتك وعروض الأسعار ومراحل التنفيذ.</p><a class="btn btn-primary" href="/my-septlion/">افتح حسابك <span class="arrow">←</span></a></article>`:'')+(list.length?`<p class="hint" style="margin:16px 2px 10px">طلباتك محفوظة على هذا الجهاز. يصلنا الطلب فور إرساله، ونرد عليك عبر واتساب.</p>`+list.map(x=>{
     const st=STATUS[x.evaluation]||STATUS.pending;
-    const meta=x.kind==='sku'?`${esc(x.dest)}${x.port?' · '+esc(x.port):''} · ${esc(x.qty)} ${x.mode==='land'?'شاحنة':'حاوية'} · ${esc(x.incoterm)}`:esc(x.description);
+    const meta=x.kind==='sku'?`${esc(x.dest)}${x.port?' · '+esc(x.port):''} · ${esc(x.qty)} ${x.mode==='land'?'شاحنة':'حاوية'} · ${esc(x.incoterm)}${x.place?' · '+esc(x.place):''}`:esc(x.description);
     return `<article class="card"><div class="card-head"><strong>${esc(x.title||x.id)}</strong><span class="latin" style="font-size:10px;color:var(--sky);letter-spacing:.06em">${esc(x.id)}</span></div><p>${meta}</p><span class="state" data-s="${esc(x.evaluation||'pending')}">${esc(stLabel(x,st))}</span>${x.sent?'':reqBtns(x)}<button class="btn btn-ghost" style="margin-top:8px" data-act="track" data-id="${esc(x.id)}">عرض حالة الطلب <span class="arrow">←</span></button></article>`}).join(''):'');
 }
 function renderTrack(){
@@ -1798,8 +1795,7 @@ document.addEventListener('click',e=>{
     case 'clear-recent': store.set(RECENT_KEY,[]);renderSearchSheet();break;
     case 'jump':{saveRecent(S.q);closeSheets(true);if(S.view==='grid'){S.view='feed';store.set('septlion.preview.view.v1','feed');renderFeed()}const i=S.items.findIndex(p=>p.id===a.dataset.id),f=$('#feed');$('#q').blur();if(i>=0)f.scrollTo({top:i*f.clientHeight,behavior:'smooth'});break}
     case 'request': openRfq(a.dataset.id,a);break;
-    case 'qty': qty.value=Math.max(1,(parseInt(qty.value,10)||1)+Number(a.dataset.d));tierUpdate();break;
-    case 'qtyset': qty.value=a.dataset.v;tierUpdate();break;
+    case 'qty': qty.value=Math.min(9999,Math.max(1,qtyN()+Number(a.dataset.d)));tierUpdate();break;
     case 'submit-rfq': submitRfq();break;
     case 'copy':{const v=a.dataset.v;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('تم نسخ '+v),()=>toast(v));break}
     case 'send-platform':{const x=reqById(a.dataset.id);x&&SeptlionBridge.submit(x);break}
@@ -1840,7 +1836,7 @@ function normalize(d){
     const p={id,name:str(r.name),cat:str(r.sector||r.cat)||'عام',sub:str(r.sub)||'عام',type,brand:brand||NO_BRAND,pack,size,price:str(r.price),
       art:(r.art==='sack'||r.art==='bottle')?r.art:'none',short:str(r.short),tag:str(r.tag),kw:str(r.kw),
       imgs:(Array.isArray(r.imgs)?r.imgs:[]).map(str).filter(Boolean).map(u=>/^(https?:|\/|data:)/.test(u)?u:'/new-app/'+u),
-      tpc:Number(r.tpc)>0?Number(r.tpc):0,fields:(Array.isArray(r.fields)?r.fields:[]).map(f=>({ic:str(f&&f.ic)||'dot',l:str(f&&f.l),v:str(f&&f.v),g:str(f&&f.g),zl:str(f&&f.zl),zv:str(f&&f.zv)||str(f&&f.v),zoom:!(f&&f.zoom===false),card:!(f&&f.card===false),wide:!!(f&&f.wide)})).filter(f=>f.v)};
+      tpc:Number(r.tpc)>0?Number(r.tpc):0,from:str(r.from)||'مصر',loadAt:str(r.loadAt)||'المصنع',fields:(Array.isArray(r.fields)?r.fields:[]).map(f=>({ic:str(f&&f.ic)||'dot',l:str(f&&f.l),v:str(f&&f.v),g:str(f&&f.g),zl:str(f&&f.zl),zv:str(f&&f.zv)||str(f&&f.v),zoom:!(f&&f.zoom===false),card:!(f&&f.card===false),wide:!!(f&&f.wide)})).filter(f=>f.v)};
     p.desc=[type,[pack,size].filter(Boolean).join(' ')].filter(Boolean).join(' · ');
     p.sku=str(r.sku)||id.toUpperCase();
     return p}).filter(Boolean);

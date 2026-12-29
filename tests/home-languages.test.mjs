@@ -44,7 +44,7 @@ test('every destination of the client has an English name', async () => {
   assert.ok(rows.length > 60);
   for (const to of Object.values(BOTH)) assert.deepEqual(rows.flatMap(r => [r[1], r[2]]).filter(t => AR.test(to(t))), []);
   const land = client.match(/const LAND=\{(.*?)\}/)[1], transit = client.match(/const TRANSIT=\{(.*?)\};/)[1];
-  for (const to of Object.values(BOTH)) assert.deepEqual([...land.matchAll(/:'([^']+)'/g)].map(m => 'براً عبر ' + m[1] + ' · الشاحنة ≈ 62.5 طن').filter(t => AR.test(to(t))), []);
+  for (const to of Object.values(BOTH)) assert.deepEqual([...land.matchAll(/:'([^']+)'/g)].map(m => 'براً عبر ' + m[1]).filter(t => AR.test(to(t))), []);
   for (const to of Object.values(BOTH)) assert.deepEqual([...transit.matchAll(/:'([^']+)'/g)].map(m => 'الشحن ' + m[1] + '.').filter(t => AR.test(to(t))), []);
 });
 
@@ -61,4 +61,14 @@ test('numbers and catalog wording', () => {
   assert.equal(toFrench('🇸🇳 السنغال — داكار'), '🇸🇳 Sénégal — Dakar');
   // A visitor's own Arabic words stay as typed.
   assert.equal(toEnglish('أريد شحنة مستعجلة جداً'), 'أريد شحنة مستعجلة جداً');
+});
+
+test('the quotation sheet reads in English and French: terms, crossings, cities, levels and counts', async () => {
+  const client = await read('sites/customer-client/public/index.html');
+  const part = client.slice(client.indexOf('const LV_NAMES'), client.indexOf('const DEST=')) + client.slice(client.indexOf('const CROSS='), client.indexOf('function optsRender')) + client.slice(client.indexOf('function submitRfq'), client.indexOf('const x={id', client.indexOf('function submitRfq')));
+  const texts = [...part.replace(/\/\/.*$/gm, '').matchAll(/'([^'\n]*[\u0600-\u06FF][^'\n]*)'/g)].map(m => m[1]).filter(t => !/^(التسليم في |نحمّل على شاحنتك في |نسلّم على السفينة في |النقل علينا حتى | وننهي .*|، .*| طن|الشاحنة نحو |الحاوية |عبوة|LC — .*|TT — .*)$/.test(t));
+  assert.ok(texts.length > 60);
+  texts.push('التسليم في المصنع، على شاحنتك', 'نحمّل على شاحنتك في مصر وننهي تخليص التصدير، والنقل وتخليص الاستيراد عليك', 'نسلّم على السفينة في مصر، والشحن البحري والتأمين عليك', '240 طن · 9,600 شوال', 'الشاحنة نحو 40 طن', 'الحاوية 24 طن', 'S2 · المتقدم', 'شاحنة (نحو 40 طن للشاحنة)');
+  for (const to of Object.values(BOTH)) assert.deepEqual(texts.filter(t => AR.test(to(t))), []);
+  assert.equal(toEnglish('التسليم في المصنع، على شاحنتك'), 'At the factory, on your truck');
 });

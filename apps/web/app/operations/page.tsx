@@ -10,9 +10,11 @@ type SavedOffer={offer:{currency:string;validUntil:string|null};revision:{snapsh
 const UNITS:Record<string,[string,string]>={FCL:['حاوية','سعر الحاوية'],MT:['طن','سعر الطن'],KG:['كجم','سعر الكيلوجرام']};
 // The founder's own WhatsApp opens with this text; they press send. No price in it: the link shows the offer.
 const offerText=(lang:string,name:string,ref:string,url:string)=>lang==='en'?`Hello ${name}, your Septlion quote for request ${ref} is ready. Open it here: ${url}`:lang==='fr'?`Bonjour ${name}, votre offre Septlion pour la demande ${ref} est prête. Ouvrez-la ici : ${url}`:`مرحبًا ${name}، عرض سعر سبتليون لطلبك ${ref} جاهز. افتحه من هنا: ${url}`;
+// What to settle before pricing a truck request (founder and trade research, Dec 2026). For the team only.
+const TRUCK_NOTE=(note?:string|null)=>/حتى المعبر: أوسيف/.test(note||'')?'أوسيف: تُنقل البضاعة إلى شاحنة سودانية. احسب تكلفة النقل بين الشاحنتين، وحدد في العرض مكان التسليم.':/حتى مدينة المشتري/.test(note||'')?'أكّد مع المخلّص أن الشاحنة المصرية تصل إلى هذه المدينة. إن لم تصل، احسب تكلفة النقل إلى شاحنة محلية. واكتب في العرض العنوان، ومن يفرّغ، وأيام الانتظار.':'';
 type Tab='requests'|'deals'|'system';
 type Filter='new'|'sent'|'all';
-const PAY:Record<string,string>={LC:'اعتماد مستندي (L/C)','L/C':'اعتماد مستندي (L/C)',TT:'تحويل بنكي (TT)',OPEN_ACCOUNT:'حساب مفتوح'};
+const PAY:Record<string,string>={LC:'اعتماد مستندي (L/C)','L/C':'اعتماد مستندي (L/C)',TT:'تحويل بنكي (TT)','T/T':'تحويل بنكي (T/T)',OPEN_ACCOUNT:'حساب مفتوح'};
 
 export default function Operations(){
  const[tab,setTab]=useState<Tab>('requests'),[filter,setFilter]=useState<Filter>('new'),[showTest,setShowTest]=useState(false);
@@ -98,6 +100,7 @@ export default function Operations(){
         <div><dt>شرط التسليم</dt><dd>{q.incoterm||detail.rfq.incoterm||'—'}</dd></div>
         <div><dt>الدفع المفضّل</dt><dd>{PAY[q.paymentPreference||'']||q.paymentPreference||'—'}</dd></div>
         {q.buyerNote&&<div style={{gridColumn:'1/-1'}}><dt>ملاحظة العميل والشحن</dt><dd>{q.buyerNote}</dd></div>}
+        {TRUCK_NOTE(q.buyerNote)&&<div style={{gridColumn:'1/-1'}}><dt>قبل التسعير</dt><dd>{TRUCK_NOTE(q.buyerNote)}</dd></div>}
         <div><dt>وصل</dt><dd>{ago((detail.rfq as any).createdAt)||'—'}</dd></div>
        </dl>
       </div>

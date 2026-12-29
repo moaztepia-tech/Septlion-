@@ -3,7 +3,6 @@
 // there. This form sends it to submit-demand-rfq, where it is saved and the team is alerted.
 // The choices are the ones the client's own quotation sheet offers: the catalog products with
 // their pack and an exact number of containers (or trucks where a truck can reach the country).
-// The S-1 to S-7 order levels are the team's own scale and are not shown to buyers.
 import {esc, englishProduct} from './customer-seo.mjs';
 import {CLIENT, ICON_WA} from './seo-theme.mjs';
 import {COMPANY_COPY, companyPath} from './company-pages.mjs';
@@ -23,7 +22,7 @@ export const DIAL = {
 };
 const truck = /TRUCK_T=([\d.]+)/.exec(CLIENT)?.[1];
 if (!truck) throw new Error('Home page: truck load not found');
-// The founder gave 62.5 t for Sudan and Libya. Road limits differ elsewhere, so those forms count trucks only.
+// About 40 t for Sudan and Libya (founder, Dec 2026). Road limits differ elsewhere, so those forms count trucks only.
 const TRUCK_T = Number(truck), TRUCK_KNOWN = ['sudan', 'libya'];
 // Numbers in these countries keep their leading zero after the calling code.
 const KEEPS_ZERO = new Set([225, 229, 242]);

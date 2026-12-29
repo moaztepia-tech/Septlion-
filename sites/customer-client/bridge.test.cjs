@@ -111,9 +111,9 @@ test('a land request keeps its trucks and its land term', () => {
   assert.match(kw.notes, /2 شاحنة \(حمولة الشاحنة يحددها الفريق\) · FCA/); assert.match(kw.notes, /لغة المشتري: الإنجليزية/);
   const sd = B.buildIntake({ ...x, dest: 'السودان', incoterm: 'DAP' }, who, {});
   assert.equal(sd.incoterm, 'DAP');
-  assert.match(sd.notes, /نحو 125 طن\) · DAP/); assert.doesNotMatch(sd.notes, /لغة/);
+  assert.match(sd.notes, /نحو 80 طن\) · DAP/); assert.doesNotMatch(sd.notes, /لغة/);
   const signed = B.buildInput({ ...x, note: 'عاجل' }, who, {}, null);
-  assert.deepEqual(signed.knownFacts.shipping, { mode: 'land', trucks: 2, term: 'FCA', tonsConfirmed: false });
+  assert.deepEqual(signed.knownFacts.shipping, { mode: 'land', trucks: 2, term: 'FCA', delivery: undefined, place: undefined, tonsConfirmed: false });
   assert.match(signed.knownFacts.note, /FCA · عاجل/);
 });
 
@@ -212,5 +212,21 @@ test('tons per container read thousands and the single-pack count', () => {
 
 test('a truck request keeps the term the buyer chose', () => {
   const i = B.buildInput({ id: 'RFQ-1', kind: 'sku', productId: '', title: 'دقيق', dest: 'السودان', port: 'أرقين', qty: 2, mode: 'land', incoterm: 'FCA', payment: 'TT' }, { name: 'أحمد', company: 'شركة', email: 'a@example.com', whatsapp: '+249912345678' }, {}, null, 'k');
-  assert.equal(i.incoterm, 'FCA'); assert.equal(i.quantity, 125); assert.match(i.knownFacts.note, /2 شاحنة/);
+  assert.equal(i.incoterm, 'FCA'); assert.equal(i.quantity, 80); assert.match(i.knownFacts.note, /2 شاحنة/);
+});
+
+test('the team reads which delivery a truck buyer chose: the crossing or the city, and its name', () => {
+  const x = { id: 'RFQ-2', kind: 'sku', title: 'دقيق', dest: 'السودان', qty: 6, mode: 'land', incoterm: 'DAP', payment: 'TT' }, who = { name: 'أحمد', company: 'شركة', email: 'a@example.com', whatsapp: '+249912345678' };
+  assert.match(B.buildIntake({ ...x, delivery: 'border', place: 'أوسيف' }, who, {}).notes, /نحو 240 طن\) · DAP حتى المعبر: أوسيف · الدفع: تحويل بنكي/);
+  const city = B.buildInput({ ...x, delivery: 'city', place: 'الخرطوم' }, who, {}, null);
+  assert.match(city.knownFacts.note, /DAP حتى مدينة المشتري: الخرطوم/); assert.equal(city.knownFacts.shipping.place, 'الخرطوم'); assert.equal(city.quantity, 240);
+  assert.doesNotMatch(B.buildIntake({ ...x, incoterm: 'FCA', delivery: '', place: '' }, who, {}).notes, /حتى/);
+  assert.match(B.buildIntake({ ...x, mode: 'sea', incoterm: 'CFR' }, who, {}).notes, /^الشحن: بحري/);
+});
+
+test('a product says where it leaves from, and Egypt and the factory are the defaults', () => {
+  const item = specifications => B.fromPlatform([{ id: 'p', name: 'زيت', skus: [{ id: 'sku-oil-1', name: 'زيت 1 لتر', specifications }] }]).products[0];
+  assert.deepEqual([item({}).from, item({}).loadAt], ['مصر', 'المصنع']);
+  const tr = item({ origin: 'أوكرانيا', exportCountry: 'تركيا', loadingPlace: 'المخزن' });
+  assert.deepEqual([tr.from, tr.loadAt], ['تركيا', 'المخزن']);
 });

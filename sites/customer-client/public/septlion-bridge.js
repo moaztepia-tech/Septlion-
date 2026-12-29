@@ -16,11 +16,14 @@
   const SUPABASE_KEY = 'sb_publishable_u6QtC_XIPHKn08EuWosI4g_DL8DdgbD';
   const SESSION_KEY = 'septlion_session';
   const INCOTERMS = ['CIF', 'CFR', 'FOB'];
-  // Land terms the quote sheet offers. A truck carries 62.5 t to Sudan and Libya (founder);
+  // Land terms the quote sheet offers. A truck carries about 40 t to Sudan and Libya (founder, Dec 2026);
   // elsewhere the legal load differs, so the request counts trucks and the team confirms the tons.
-  const LAND_TERMS = ['DAP', 'FCA'], TRUCK_TONS = 62.5, TRUCK_LOAD_KNOWN = ['السودان', 'ليبيا'];
+  const LAND_TERMS = ['DAP', 'FCA'], TRUCK_TONS = 40, TRUCK_LOAD_KNOWN = ['السودان', 'ليبيا'];
   const landTerm = x => LAND_TERMS.includes(x.incoterm) ? x.incoterm : 'DAP';
-  const landNote = (x, n) => 'الشحن: بري · ' + n + ' شاحنة' + (TRUCK_LOAD_KNOWN.includes(clean(x.dest)) ? ' (نحو ' + n * TRUCK_TONS + ' طن)' : ' (حمولة الشاحنة يحددها الفريق)') + ' · ' + landTerm(x);
+  const landNote = (x, n) => 'الشحن: بري · ' + n + ' شاحنة' + (TRUCK_LOAD_KNOWN.includes(clean(x.dest)) ? ' (نحو ' + n * TRUCK_TONS + ' طن)' : ' (حمولة الشاحنة يحددها الفريق)') + ' · ' + landTerm(x) + landPlace(x);
+  // DAP is one code for two offers, so the team reads which one: the crossing or the buyer's city, and its name.
+  const landPlace = x => landTerm(x) !== 'DAP' ? '' : x.delivery === 'city' ? ' حتى مدينة المشتري' + (clean(x.place, 60) ? ': ' + clean(x.place, 60) : '') : x.delivery === 'border' ? ' حتى المعبر' + (clean(x.place, 60) ? ': ' + clean(x.place, 60) : '') : '';
+  const SEA_NOTE = 'الشحن: بحري';
 
   // How buyers pay, as the founder approved it (26 Dec 2026); the catalog's older wording is shown as this.
   const PAYMENT_TEXT = 'اعتماد مستندي بكامل القيمة، أو تحويل بنكي: مقدّم عند التعاقد والباقي قبل الشحن، حسب العقد';
@@ -110,13 +113,13 @@
         deliveryCountry: clean(x.dest, 120) || null, deliveryPort: clean(x.port, 90) || null, unit: 'FCL', containerCount: n,
         incoterm: INCOTERMS.includes(x.incoterm) ? x.incoterm : 'CIF', paymentPreference: paymentCode(x.payment),
         packing: clean(x.description, 300) || null,
-        knownFacts: { note: clean(x.note, 1000) || undefined, localProductId: x.productId || undefined },
+        knownFacts: { note: [SEA_NOTE, clean(x.note, 1000)].filter(Boolean).join(' · '), localProductId: x.productId || undefined },
       }, land ? {
         // By land: the platform counts tons, so the number of trucks is written in the note and kept
         // in the facts. The buyer's own term (DAP border / FCA mill) is the one that is saved.
         quantity: n * TRUCK_TONS, unit: 'MT', containerCount: null, incoterm: landTerm(x),
         knownFacts: { note: [landNote(x, n), clean(x.note, 1000)].filter(Boolean).join(' · '), localProductId: x.productId || undefined,
-          shipping: { mode: 'land', trucks: n, term: landTerm(x), tonsConfirmed: TRUCK_LOAD_KNOWN.includes(clean(x.dest)) } },
+          shipping: { mode: 'land', trucks: n, term: landTerm(x), delivery: clean(x.delivery, 20) || undefined, place: clean(x.place, 60) || undefined, tonsConfirmed: TRUCK_LOAD_KNOWN.includes(clean(x.dest)) } },
       } : {});
       const ref = catalogRef(x.productId);
       const sku = ref && catalog && catalog.find(p => p.id === ref.productId && (p.skus || []).some(s => s.id === ref.skuId));
@@ -163,7 +166,7 @@
         product: clean(x.title, 300), country, destinationPort: clean(x.port, 160) || undefined,
         quantity: x.mode === 'land' ? n + (n === 1 ? ' truck' : ' trucks') : n + ' FCL', packing: clean(x.description, 120) || undefined,
         incoterm: x.mode === 'land' ? landTerm(x) : INCOTERMS.includes(x.incoterm) ? x.incoterm : 'CIF',
-        notes: [x.mode === 'land' && landNote(x, n), pay && 'الدفع: ' + pay, clean(x.note, 1000), langNote(extra)].filter(Boolean).join(' · ') || undefined,
+        notes: [x.mode === 'land' ? landNote(x, n) : SEA_NOTE, pay && 'الدفع: ' + pay, clean(x.note, 1000), langNote(extra)].filter(Boolean).join(' · ') || undefined,
       });
     }
     const q = parseQuantity(x.quantity) || (extra.amount ? { amount: Number(digits(extra.amount)), unit: extra.unit } : null);
@@ -363,11 +366,13 @@
         // The card shows at most six; pad it from the details so it never looks empty.
         while (card.length < 6 && more.length) card.push(more.shift());
         const fields = card.concat(wide, more, zoomOnly);
+        // Where the goods leave from: the quote sheet names it in the delivery terms, and offers trucks only from Egypt.
+        const from = clean(spec.exportCountry, 40) || clean(spec.origin, 40) || 'مصر', loadAt = clean(spec.loadingPlace, 40) || 'المصنع';
         products.push({
           id, sku: clean(sku.skuCode, 60) || undefined, sector, sub, name,
           type: clean(spec.type, 120), brand: clean(spec.brand, 60), pack, size,
           art: spec.art === 'bottle' ? 'bottle' : 'sack', short: clean(spec.short, 40), tag: clean(spec.tag, 40),
-          kw: [clean(prod.description, 600), clean(sku.name, 160)].filter(Boolean).join(' '), imgs, fields, tpc,
+          kw: [clean(prod.description, 600), clean(sku.name, 160)].filter(Boolean).join(' '), imgs, fields, tpc, from, loadAt,
         });
       });
     });
@@ -742,7 +747,7 @@
     if (box) {
       const t = sheet.querySelector('#sbTitle'); if (t) t.textContent = 'تم استلام طلبك';
       const x = current, unit = x.mode === 'land' ? 'شاحنة' : 'حاوية';
-      const sum = x.kind === 'sku' ? [x.title, x.qty ? x.qty + ' ' + unit : '', [x.dest, x.port].filter(Boolean).join(' — '), x.incoterm].filter(Boolean).join(' · ') : (x.title || '');
+      const sum = x.kind === 'sku' ? [x.title, x.qty ? x.qty + ' ' + unit : '', [x.dest, x.port].filter(Boolean).join(' — '), x.incoterm, x.place].filter(Boolean).join(' · ') : (x.title || '');
       box.innerHTML = '<div class="sb-done"><div class="mk">✓</div>' +
         (ref ? '<p class="dref">رقم الطلب <b class="latin" id="dRef">' + escH(ref) + '</b> <button type="button" class="dcopy" data-copy="' + escH(ref) + '">نسخ</button></p>' : '') +
         (sum ? '<p class="dsum">' + escH(sum) + '</p>' : '') +
