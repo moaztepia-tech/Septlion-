@@ -77,9 +77,9 @@ const css = `<style>.pp h1{text-align:center;max-width:none;margin:18px 0 12px}.
 const countriesIn = lang => MARKETS.filter(m => m.slug !== 'egypt').map(m => [m.slug, countryName(m, lang), m.names.en]).sort((a, b) => a[1].localeCompare(b[1], lang));
 const waLink = text => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
 const WA_TEXT = {
-  ar: s => `مرحباً SEPTLION،\nأحتاج عرض سعر: ${s}.\nالعبوة: …\nالكمية (عدد الحاويات): …\nميناء الوصول: …`,
-  en: s => `Hello SEPTLION,\nI need a quotation: ${s}.\nPack: …\nQuantity (containers): …\nDestination port: …`,
-  fr: s => `Bonjour SEPTLION,\nJe souhaite une cotation : ${s}.\nEmballage : …\nQuantité (conteneurs) : …\nPort de destination : …`,
+  ar: s => `مرحباً SEPTLION، أريد عرض سعر: ${s}.`,
+  en: s => `Hello SEPTLION, I would like a quotation: ${s}.`,
+  fr: s => `Bonjour SEPTLION, je souhaite une cotation : ${s}.`,
 };
 const FLOUR = {ar: 'دقيق قمح زولانا', en: 'ZOLLANA wheat flour', fr: 'farine de blé ZOLLANA'};
 const HOW = {ar: 'كيف يتم الطلب', en: 'How to order', fr: 'Comment commander'};
