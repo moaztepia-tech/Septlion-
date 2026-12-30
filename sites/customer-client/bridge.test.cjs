@@ -239,3 +239,9 @@ test('a product the mill has not confirmed is marked on request and shows no qua
   assert.ok(card.includes('المواصفة في العرض') && card.includes('التوفر في العرض'));
   assert.ok(!card.some(v => /بروتين/.test(v)));
 });
+
+test('packs of one product share a group, so the page shows one card with its sizes', () => {
+  const list = B.fromPlatform([{ id: 'prod-a', name: 'زولانا أساسي', skus: [50, 25].map(k => ({ id: 'sku-asasi-' + k, specifications: { packing: `شوال منسوج ${k} كجم`, size: `${k} كجم` } })) },
+    { id: 'prod-b', name: 'زولانا خبازو', skus: [{ id: 'sku-khabbazo-50', specifications: { size: '50 كجم' } }] }]).products;
+  assert.deepEqual(list.map(p => p.group), ['prod-a', 'prod-a', 'prod-b']);
+});

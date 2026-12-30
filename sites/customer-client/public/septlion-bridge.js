@@ -372,12 +372,12 @@
         // Where the goods leave from: the quote sheet names it in the delivery terms, and offers trucks only from Egypt.
         const from = clean(spec.exportCountry, 40) || clean(spec.origin, 40) || 'مصر', loadAt = clean(spec.loadingPlace, 40) || 'المصنع';
         products.push({
-          id, sku: clean(sku.skuCode, 60) || undefined, sector, sub, name,
+          id, group: String(prod.id), sku: clean(sku.skuCode, 60) || undefined, sector, sub, name,
           type: clean(spec.type, 120), brand: clean(spec.brand, 60), pack, size,
           art: spec.art === 'bottle' ? 'bottle' : 'sack', short: clean(spec.short, 40), tag: clean(spec.tag, 40),
           kw: [clean(prod.description, 600), clean(sku.name, 160)].filter(Boolean).join(' '), imgs, fields, tpc, from, loadAt,
           // "حسب الطلب": the mill has not confirmed this one yet, so the card says so on the photo.
-          avail: clean(spec.availability, 24),
+          avail: clean(spec.availability, 24), shrinkFirst: spec.firstPhoto === 'شرنك',
         });
       });
     });
