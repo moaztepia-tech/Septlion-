@@ -230,3 +230,18 @@ test('a product says where it leaves from, and Egypt and the factory are the def
   const tr = item({ origin: 'أوكرانيا', exportCountry: 'تركيا', loadingPlace: 'المخزن' });
   assert.deepEqual([tr.from, tr.loadAt], ['تركيا', 'المخزن']);
 });
+
+test('a product the mill has not confirmed is marked on request and shows no quality figures', () => {
+  const [p] = B.fromPlatform([{ id: 'prod-x', name: 'زولانا سميد', skus: [{ id: 'sku-semolina-25', name: 'زولانا سميد 25 كجم',
+    specifications: { availability: 'حسب الطلب', grade: 'سميد قمح', packing: 'شوال منسوج 25 كجم', container: '20 قدماً', delivery: 'FOB مصر أو CIF ميناؤك', documents: 'شهادة تحليل · شهادة منشأ · شهادة صحية' } }] }]).products;
+  assert.equal(p.avail, 'حسب الطلب');
+  const card = p.fields.filter(f => f.card !== false && !f.wide).slice(0, 6).map(f => f.v);
+  assert.ok(card.includes('المواصفة في العرض') && card.includes('التوفر في العرض'));
+  assert.ok(!card.some(v => /بروتين/.test(v)));
+});
+
+test('packs of one product share a group, so the page shows one card with its sizes', () => {
+  const list = B.fromPlatform([{ id: 'prod-a', name: 'زولانا أساسي', skus: [50, 25].map(k => ({ id: 'sku-asasi-' + k, specifications: { packing: `شوال منسوج ${k} كجم`, size: `${k} كجم` } })) },
+    { id: 'prod-b', name: 'زولانا خبازو', skus: [{ id: 'sku-khabbazo-50', specifications: { size: '50 كجم' } }] }]).products;
+  assert.deepEqual(list.map(p => p.group), ['prod-a', 'prod-a', 'prod-b']);
+});

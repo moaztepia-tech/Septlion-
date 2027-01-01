@@ -363,16 +363,21 @@
         // in the enlarged quality list, so a new product needs no code change.
         Object.keys(spec).filter(k => /[\u0600-\u06FF]/.test(k) && typeof spec[k] !== 'object')
           .forEach(k => { const v = clean(spec[k], 80), l = clean(k, 40); if (v && l) more.push(f('dot', '', l + ' ' + v, 'q', l, v)); });
+        // Not confirmed by the mill yet: say what the quotation will settle, instead of padding the
+        // card with long document names or with figures nobody has confirmed.
+        if (val('availability', 24)) for (const l of ['المواصفة', 'التوفر']) if (card.length < 6) card.push(Object.assign(f('grade', l, l + ' في العرض', 'q', l, 'في العرض'), { zoom: true }));
         // The card shows at most six; pad it from the details so it never looks empty.
         while (card.length < 6 && more.length) card.push(more.shift());
         const fields = card.concat(wide, more, zoomOnly);
         // Where the goods leave from: the quote sheet names it in the delivery terms, and offers trucks only from Egypt.
         const from = clean(spec.exportCountry, 40) || clean(spec.origin, 40) || 'مصر', loadAt = clean(spec.loadingPlace, 40) || 'المصنع';
         products.push({
-          id, sku: clean(sku.skuCode, 60) || undefined, sector, sub, name,
+          id, group: String(prod.id), sku: clean(sku.skuCode, 60) || undefined, sector, sub, name,
           type: clean(spec.type, 120), brand: clean(spec.brand, 60), pack, size,
           art: spec.art === 'bottle' ? 'bottle' : 'sack', short: clean(spec.short, 40), tag: clean(spec.tag, 40),
           kw: [clean(prod.description, 600), clean(sku.name, 160)].filter(Boolean).join(' '), imgs, fields, tpc, from, loadAt,
+          // "حسب الطلب": the mill has not confirmed this one yet, so the card says so on the photo.
+          avail: clean(spec.availability, 24), shrinkFirst: spec.firstPhoto === 'شرنك',
         });
       });
     });
